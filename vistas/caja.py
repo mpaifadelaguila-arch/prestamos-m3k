@@ -1,4 +1,4 @@
-"""Caja: saldo, cómo se formó, movimientos manuales, historial con saldo y capital base con auditoría."""
+"""Caja: cuánto tienes, cómo se formó, registrar entradas o salidas y los últimos movimientos."""
 
 import streamlit as st
 
@@ -11,6 +11,8 @@ import operaciones as ops
 
 
 TONO_TIPO = {"Cobro": "ok", "Aporte de capital": "ok", "Desembolso": "info", "Retiro": "aviso", "Gasto": "aviso", "Pago de servicio": "aviso"}
+NOMBRE_TIPO = {"Desembolso": "Préstamo entregado"}
+RECIENTES = 15
 
 
 def _monto_coloreado(importe: float) -> ui.Raw:
@@ -22,24 +24,21 @@ def mostrar() -> None:
     db = datos.cargar()
     hoy = calc.hoy()
     r = calc.resumen_caja(db)
-    ui.encabezado("Caja", "Todo el dinero que entra y sale del negocio")
+    ui.encabezado("Caja", "Cuánto dinero tienes y por qué")
 
-    entradas, salidas = r["cobrado"] + r["aportes"], r["desembolsado"] + r["salidas"]
-    ui.kpis([
-        {"etiqueta": "Saldo disponible", "valor": ui.soles(r["liquidez"]), "heroe": True, "tono": "ok" if r["liquidez"] >= 0 else "malo",
-         "nota": "Lo que hay hoy en caja"},
-        {"etiqueta": "Ha entrado", "valor": ui.soles(entradas), "tono": "ok", "nota": "Cobros y aportes"},
-        {"etiqueta": "Ha salido", "valor": ui.soles(salidas), "tono": "aviso", "nota": "Créditos, retiros y gastos"},
-    ])
-
-    # ---- cómo se formó el saldo: cada fuente aparece una sola vez ----
+    # ---- cuánto tienes y cómo se formó, lado a lado ----
     por_tipo = {t: round(sum(m["monto"] for m in db["movimientos"] if not m.get("anulado") and m["tipo"] == t), 2) for t in ops.TIPOS_MOVIMIENTO}
-    filas = [("Capital base", r["capital_base"], "mas"), ("Cobros a clientes", r["cobrado"], "mas")]
-    filas += [("Aportes de capital", por_tipo["aporte"], "mas")] if por_tipo["aporte"] else []
-    filas += [("Créditos entregados", r["desembolsado"], "menos")]
-    filas += [(n, por_tipo[t], "menos") for t, n in (("retiro", "Retiros de capital"), ("gasto", "Gastos"), ("servicio", "Pago de servicios")) if por_tipo[t]]
-    filas += [("Saldo disponible", r["liquidez"], "total")]
-    st.markdown(g.panel("¿Cómo se formó tu saldo?", g.cascada(filas)), unsafe_allow_html=True)
+    otros = por_tipo["retiro"] + por_tipo["gasto"] + por_tipo["servicio"]
+    filas = [("Tu capital inicial", r["capital_base"], "mas"), ("Te pagaron los clientes", r["cobrado"], "mas")]
+    filas += [("Pusiste más capital", por_tipo["aporte"], "mas")] if por_tipo["aporte"] else []
+    filas += [("Prestaste", r["desembolsado"], "menos")]
+    filas += [("Retiraste o gastaste", otros, "menos")] if otros else []
+    filas += [("Tienes en caja", r["liquidez"], "total")]
+    izq, der = st.columns([2, 3], vertical_alignment="center")
+    with izq:
+        ui.kpis([{"etiqueta": "Tienes en caja", "valor": ui.soles(r["liquidez"]), "heroe": True, "tono": "ok" if r["liquidez"] >= 0 else "malo",
+                  "icono": "🏦", "nota": "Dinero disponible hoy para prestar"}])
+    der.markdown(g.panel("¿De dónde sale ese dinero?", g.cascada(filas)), unsafe_allow_html=True)
 
     with st.expander("Registrar entrada o salida de dinero", expanded=not db["movimientos"] and not db["prestamos"], icon=":material/add_circle:"):
         with st.form("form_movimiento", clear_on_submit=True):
@@ -58,25 +57,30 @@ def mostrar() -> None:
                     ui.avisar("ok", "Movimiento registrado.")
                     st.rerun()
 
-    st.subheader("Historial", anchor=False)
-    historial = calc.movimientos_con_saldo(db)  # el saldo se calcula con todo el historial, antes de filtrar
-    filtros = {"Todo": None, "Cobros": ("Cobro",), "Créditos": ("Desembolso",), "Aportes": ("Aporte de capital",),
-               "Retiros y gastos": ("Retiro", "Gasto", "Pago de servicio")}
-    filtro = nav.pestanas(list(filtros), "filtro_caja")
-    if filtros[filtro]:
-        historial = [h for h in historial if h["tipo"] in filtros[filtro]]
+    st.subheader("Últimos movimientos", anchor=False)
+    historial = list(reversed(calc.movimientos_con_saldo(db)))  # el saldo se calcula con todo el historial; se muestra lo más reciente primero
+    filtro = nav.pestanas(["Todo", "Entradas", "Salidas"], "filtro_caja",
+                          iconos={"Entradas": ":material/south_west:", "Salidas": ":material/north_east:"})
+    if filtro == "Entradas":
+        historial = [h for h in historial if h["monto"] > 0]
+    elif filtro == "Salidas":
+        historial = [h for h in historial if h["monto"] < 0]
     if not historial:
-        ui.vacio("Sin movimientos", "Los desembolsos, cobros y movimientos manuales aparecerán aquí.", "🏦")
+        ui.vacio("Sin movimientos", "Los préstamos, cobros y movimientos que registres aparecerán aquí.", "🏦")
     else:
-        ui.tabla(["Fecha", "Tipo", "Detalle", "Folio", "Monto", "Saldo"],
-                 [[ui.fecha_txt(h["fecha"]), ui.chip(h["tipo"], TONO_TIPO.get(h["tipo"], "neutro")), h["detalle"], h["folio"] or "—",
-                   _monto_coloreado(h["monto"]), ui.soles(h["saldo"])] for h in historial[-200:]],
-                 numericas=(4, 5), sin_corte=(0, 3), etiqueta="Historial de caja", apilar=True)
-        st.caption("«Saldo» es lo que quedaba en caja después de cada movimiento." + (f" Se muestran los 200 más recientes de {len(historial)}." if len(historial) > 200 else ""))
+        todos = st.session_state.get("caja_ver_todo", False)
+        mostrados = historial if todos else historial[:RECIENTES]
+        ui.tabla(["Fecha", "Qué pasó", "Detalle", "Monto", "Quedó en caja"],
+                 [[ui.fecha_txt(h["fecha"]), ui.chip(NOMBRE_TIPO.get(h["tipo"], h["tipo"]), TONO_TIPO.get(h["tipo"], "neutro")), h["detalle"],
+                   _monto_coloreado(h["monto"]), ui.soles(h["saldo"])] for h in mostrados],
+                 numericas=(3, 4), sin_corte=(0,), etiqueta="Últimos movimientos", apilar=True)
+        if len(historial) > RECIENTES:
+            st.toggle(f"Ver los {len(historial)} movimientos", key="caja_ver_todo")
 
     manuales = [m for m in db["movimientos"] if not m.get("anulado")]
-    if manuales:
-        with st.expander("Anular un movimiento manual"):
+    with st.expander("Corregir un error", icon=":material/build:"):
+        if manuales:
+            st.markdown("**Anular una entrada o salida que registraste mal**")
             etiquetas = {m["id"]: f"{ui.fecha_txt(m['fecha'])} · {ops.TIPOS_MOVIMIENTO[m['tipo']].split(' (')[0]} · {ui.soles(m['monto'])} · {m.get('detalle', '')}" for m in manuales}
             elegido = st.selectbox("Movimiento", list(etiquetas), format_func=etiquetas.get)
             if st.button("Anular movimiento", key="anular_mov"):
@@ -84,18 +88,17 @@ def mostrar() -> None:
                 datos.guardar(db)
                 ui.avisar("ok", "Movimiento anulado.")
                 st.rerun()
-
-    with st.expander("Cambiar el capital base"):
-        st.caption("Es el punto de partida de la liquidez. Para aportes o retiros normales usa «Registrar movimiento»; "
-                   "este cambio exige un motivo y queda en la auditoría.")
-        nuevo = st.number_input("Nuevo capital base (S/)", min_value=0.0, value=float(r["capital_base"]), step=100.0, format="%.2f")
+            st.divider()
+        st.markdown("**Cambiar tu capital inicial**")
+        st.caption("Solo si lo anotaste mal al empezar. Para meter o sacar dinero usa «Registrar entrada o salida». Pide un motivo y queda registrado.")
+        nuevo = st.number_input("Nuevo capital inicial (S/)", min_value=0.0, value=float(r["capital_base"]), step=100.0, format="%.2f")
         motivo = st.text_input("Motivo", key="motivo_base")
-        if st.button("Guardar capital base"):
+        if st.button("Guardar capital inicial"):
             try:
                 ops.cambiar_capital_base(db, nuevo, motivo)
             except ValueError as e:
                 st.error(str(e))
             else:
                 datos.guardar(db)
-                ui.avisar("ok", "Capital base actualizado.")
+                ui.avisar("ok", "Capital inicial actualizado.")
                 st.rerun()

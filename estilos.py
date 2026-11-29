@@ -758,6 +758,9 @@ html body .stApp [class*="st-key-barra_movil"] {{ display:none !important; }}
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-filtro_caja__"]) > [data-testid="stColumn"]:not(:has(button)),
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-vista_prestamos__"]) > [data-testid="stColumn"]:not(:has(button)) {{ display:none !important; }}
   html body .stApp [class*="st-key-filtro_"] button p, html body .stApp [class*="st-key-vista_prestamos__"] button p {{ font-size:.8rem !important; white-space:normal; }}
+  /* Caja: los 3 filtros (Todo, Entradas, Salidas) caben en una sola fila */
+  html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-filtro_caja__"]) {{ flex-wrap:nowrap !important; }}
+  html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-filtro_caja__"]) > [data-testid="stColumn"] {{ flex:1 1 0 !important; }}
 }}
 /* ===== Pulido visual (estilo fintech: jerarquía clara, números grandes, bordes suaves, un solo acento) ===== */
 html body .stApp {{ --radio:14px; --linea:#242628; }}
