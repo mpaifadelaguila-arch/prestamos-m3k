@@ -90,7 +90,7 @@ def mostrar() -> None:
         if fila["hoy"] > 0:
             detalle.append(f"{ui.soles(fila['hoy'])} vence hoy")
         with st.container(key=f"tarj_cob_{i}"):
-            c1, c2, c3 = st.columns([4, 4, 1.3], vertical_alignment="center")
+            c1, c2, c3 = st.columns([3.2, 4.8, 1.3], vertical_alignment="center")
             c1.markdown(
                 f'<b>{ui.esc(fila["cliente"].get("nombre", "—"))}</b><br><small style="color:{ui.TEXTO_SUAVE}">Préstamo {pr["numero"]:04d} · '
                 f'{ui.esc(comun.nombre_modalidad(pr["modalidad"]))} · {ui.esc(fila["cliente"].get("telefono") or "sin teléfono")}</small>',

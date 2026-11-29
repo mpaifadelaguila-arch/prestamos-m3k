@@ -207,7 +207,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [role="tab"]:
 .m3k-dia .m {{ font-size:1.12rem; font-weight:700; margin:.1rem 0; }} .m3k-dia .n {{ font-size:.76rem; color:var(--suave); }}
 .m3k-dia .qs {{ margin-top:.35rem; border-top:1px dashed var(--borde); padding-top:.3rem; }}
 .m3k-dia .q {{ display:flex; justify-content:space-between; gap:.4rem; font-size:.76rem; color:#D4D4D8; line-height:1.5; }}
-.m3k-dia .q span {{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }} .m3k-dia .q b {{ color:var(--texto); font-weight:600; }}
+.m3k-dia .q span {{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }} .m3k-dia .q b {{ color:var(--texto); font-weight:600; white-space:nowrap; flex:none; }}
 .m3k-dia .nivel {{ height:4px; background:#2A2A2D; border-radius:99px; margin-top:.5rem; overflow:hidden; }}
 .m3k-dia .nivel i {{ display:block; height:100%; background:var(--info); border-radius:99px; transform-origin:left; animation:m3k-ancho .4s cubic-bezier(.23,1,.32,1) both; }}
 .m3k-sem {{ display:grid; grid-template-columns:repeat(6,1fr); gap:.5rem; align-items:start; }}
@@ -858,8 +858,11 @@ html body .stApp [class*="st-key-tarj_cob_"] {{ padding:.75rem 1rem; }}
 /* Botón «Cobrar» de la cobranza: el texto nunca se parte en varias líneas */
 html body .stApp [class*="st-key-tarj_cob_"] .stButton button {{ white-space:nowrap; min-width:6.5rem; padding-left:.6rem; padding-right:.6rem; }}
 html body .stApp [class*="st-key-tarj_cob_"] .stButton button p {{ white-space:nowrap; }}
+/* Cobranza: «Recordar por WhatsApp» en su propio renglón, alineado a la izquierda */
+html body .stApp [class*="st-key-tarj_cob_"] .m3k-recordar {{ display:table; margin:.4rem 0 0; }}
 @media (min-width: 641px) {{
-  html body .stApp [class*="st-key-tarj_cob_"] [data-testid="stColumn"] {{ flex:1 1 0 !important; min-width:0; }}
+  html body .stApp [class*="st-key-tarj_cob_"] [data-testid="stColumn"] {{ flex:2 1 0 !important; min-width:0; }}
+  html body .stApp [class*="st-key-tarj_cob_"] [data-testid="stColumn"]:nth-child(2) {{ flex:3 1 0 !important; }}
   html body .stApp [class*="st-key-tarj_cob_"] [data-testid="stColumn"]:last-child {{ flex:0 0 auto !important; width:auto !important; }}
   /* Pestañas y filtros (Caja, Resultados, Préstamos, Clientes…): cada botón del ancho de su texto, en una sola línea */
   html body .stApp [class*="st-key-pestfila_"] [data-testid="stHorizontalBlock"] {{ flex-wrap:wrap; gap:.6rem; }}
