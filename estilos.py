@@ -840,6 +840,13 @@ html body .stApp [class*="st-key-tarj_"]:hover {{ border-color:#34382E; }}
 html body .stApp [class*="st-key-tarj_cuota_"] {{ padding:.7rem 1rem; }}
 html body .stApp [class*="st-key-tarj_cuota_"]:has(input:checked) {{ border-color:#B8F53A; background:linear-gradient(180deg,#182010,#11160B); }}
 html body .stApp [class*="st-key-tarj_cob_"] {{ padding:.75rem 1rem; }}
+/* Botón «Cobrar» de la cobranza: el texto nunca se parte en varias líneas */
+html body .stApp [class*="st-key-tarj_cob_"] .stButton button {{ white-space:nowrap; min-width:6.5rem; padding-left:.6rem; padding-right:.6rem; }}
+html body .stApp [class*="st-key-tarj_cob_"] .stButton button p {{ white-space:nowrap; }}
+@media (min-width: 641px) {{
+  html body .stApp [class*="st-key-tarj_cob_"] [data-testid="stColumn"] {{ flex:1 1 0 !important; min-width:0; }}
+  html body .stApp [class*="st-key-tarj_cob_"] [data-testid="stColumn"]:last-child {{ flex:0 0 auto !important; width:auto !important; }}
+}}
 html body .stApp .num, html body .stApp .m3k-hero .v, html body .stApp .m3k-hero .v2, html body .stApp .m3k-kpi .v, html body .stApp .m3k-cred .saldo span {{ font-feature-settings:"tnum" 1, "ss01" 1; }}
 /* ===== Iconos de línea (un solo juego) ===== */
 html body .stApp svg.svg {{ width:1.1em; height:1.1em; vertical-align:-.17em; flex:none; }}
