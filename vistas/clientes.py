@@ -81,9 +81,9 @@ def mostrar() -> None:
         return
 
     orden = sorted(lista, key=lambda x: x["nombre"].lower())
-    for ini in range(0, len(orden), 2):
-        columnas = st.columns(2)
-        for columna, c in zip(columnas, orden[ini:ini + 2]):
+    for ini in range(0, len(orden), 3):  # 3 por fila en la web; en el celular se apilan
+        columnas = st.columns(3)
+        for columna, c in zip(columnas, orden[ini:ini + 3]):
             with columna:
                 r = resumen[c["id"]]
                 suyos, activos = r["suyos"], r["activos"]
@@ -102,19 +102,19 @@ def mostrar() -> None:
                 def dato(icono, etq, val):
                     return (f'<div class="it"><i class="ic">{icono}</i><div><em>{etq}</em>'
                             f'<b>{ui.esc(val) if val else "—"}</b></div></div>')
-                contacto = (dato("badge", "DNI", c["dni"]) + dato("call", "Teléfono", c.get("telefono"))
+                contacto = (f'<div class="f-par">{dato("badge", "DNI", c["dni"])}{dato("call", "Teléfono", c.get("telefono"))}</div>'
                             + dato("location_on", "Dirección", c.get("direccion")))
                 activo_txt = "Activo" if c["activo"] else "Inactivo"
                 with st.container(key=f"ficha_{c['id']}"):
+                    # nombre arriba junto a las iniciales; los datos van en un panel compacto (DNI y teléfono lado a lado)
                     st.markdown(
                         f'<div class="f-notch"><span class="f-pill {clase}">{estado}</span></div>'
-                        f'<div class="f-cab"><div class="av">{ui.esc(iniciales)}</div><span>Cliente</span></div>'
-                        f'<div class="f-panel"><div class="f-est"><span>• {activo_txt.upper()}</span>'
-                        f'<i class="ic">{"check_circle" if c["activo"] else "pause_circle"}</i></div>{contacto}</div>'
-                        f'<div class="f-nom"><b>{ui.esc(c["nombre"])}</b><small>{sub}</small></div>',
+                        f'<div class="f-cab"><div class="av">{ui.esc(iniciales)}</div>'
+                        f'<div class="f-tit"><b>{ui.esc(c["nombre"])}</b><small>{activo_txt} · {sub}</small></div></div>'
+                        f'<div class="f-panel">{contacto}</div>',
                         unsafe_allow_html=True,
                     )
-                    b1, b2 = st.columns(2)
+                    b1, b2 = st.columns([1, 1.3])
                     if b1.button("Créditos", key=f"vc_{c['id']}", disabled=not suyos, icon=":material/receipt_long:", use_container_width=True):
                         st.session_state["_vista_prestamos"] = "Cartera"
                         st.session_state["filtro_prestamo"] = "Todos"

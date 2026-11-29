@@ -272,6 +272,21 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [role="tab"]:
 .f-panel em {{ display:block; font-style:normal; font-size:.66rem; letter-spacing:.05em; text-transform:uppercase; color:var(--suave); }}
 .f-panel b {{ display:block; color:#B8F53A; font-weight:600; font-size:.95rem; }}
 .f-nom {{ text-align:center; padding:1rem 1rem 1rem; }} .f-nom b {{ display:block; color:var(--texto); font-size:1.1rem; }} .f-nom small {{ color:var(--suave); }}
+/* Ficha compacta: nombre en la cabecera (deja sitio a la etiqueta de estado) y datos en menos alto */
+.f-cab {{ padding:.85rem 6.6rem .75rem 1rem; align-items:flex-start; }}
+.f-notch {{ padding:7px 8px 9px 10px; }}
+.f-notch .f-pill {{ font-size:.7rem; padding:5px 11px; }}
+[class*="st-key-ficha_"] .stButton button {{ padding-left:.5rem; padding-right:.5rem; }}
+[class*="st-key-ficha_"] .stButton button p {{ white-space:nowrap !important; }}
+.f-cab .av {{ flex:none; }}
+.f-tit {{ min-width:0; }} .f-tit b {{ display:block; font-size:1rem; line-height:1.25; color:var(--texto); }}
+.f-tit small {{ display:block; margin-top:.15rem; color:var(--suave); font-weight:400; font-size:.78rem; }}
+.f-panel {{ gap:.55rem; padding:.7rem .85rem; margin-bottom:.75rem; }}
+.f-panel .it {{ gap:.55rem; min-width:0; }}
+.f-panel .it > div {{ min-width:0; }}
+.f-panel .it .ic {{ width:30px; height:30px; font-size:17px; border-radius:9px; }}
+.f-panel b {{ font-size:.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }}
+.f-par {{ display:grid; grid-template-columns:1fr 1fr; gap:.55rem; }}
 [class*="st-key-ficha_"] [data-testid="stHorizontalBlock"] {{ padding:0 .8rem; margin-top:.2rem; }}
 [class*="st-key-ficha_"] [data-testid="stHorizontalBlock"] button {{ border-radius:999px; }}
 html body .stApp [class*="st-key-nc_"] button:not(:disabled) {{ background:#B8F53A !important; border-color:#B8F53A !important; }}
