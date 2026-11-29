@@ -116,7 +116,7 @@ def dona(segmentos: list[dict], centro: str, centro_sub: str) -> str:
                     f'style="stroke-dasharray:{largo:.2f} {c - largo:.2f};stroke-dashoffset:{-acum:.2f};--c:{c:.2f};animation-delay:{i * 0.12:.2f}s"/>')
         acum += largo
         etiqueta = s.get("etiqueta") or (s["nombre"] if s.get("gravedad", 0) == 0 else f'Atraso {s["nombre"]}')
-        items.append(f'<li><i style="background:{color}"></i><span>{ui.esc(etiqueta)}</span><b class="num">{ui.soles(s["monto"])}</b>'
+        items.append(f'<li><i style="background:{color}"></i><span>{ui.esc(etiqueta)}</span><b class="num" style="white-space:nowrap">{ui.soles(s["monto"])}</b>'
                      f'<em>{s["monto"] / total * 100:.0f} %</em></li>')
     svg = (f'<svg viewBox="0 0 120 120" width="150" height="150" role="img" aria-label="Cartera por antigüedad">'
            f'<circle cx="60" cy="60" r="{r}" fill="none" stroke="#2A2A2D" stroke-width="16"/>{"".join(aros)}'

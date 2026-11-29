@@ -846,6 +846,26 @@ html body .stApp [class*="st-key-tarj_cob_"] .stButton button p {{ white-space:n
 @media (min-width: 641px) {{
   html body .stApp [class*="st-key-tarj_cob_"] [data-testid="stColumn"] {{ flex:1 1 0 !important; min-width:0; }}
   html body .stApp [class*="st-key-tarj_cob_"] [data-testid="stColumn"]:last-child {{ flex:0 0 auto !important; width:auto !important; }}
+  /* Pestañas y filtros (Caja, Resultados, Préstamos, Clientes…): cada botón del ancho de su texto, en una sola línea */
+  html body .stApp [class*="st-key-pestfila_"] [data-testid="stHorizontalBlock"] {{ flex-wrap:wrap; gap:.6rem; }}
+  html body .stApp [class*="st-key-pestfila_"] [data-testid="stColumn"] {{ flex:0 0 auto !important; width:auto !important; min-width:7.5rem; }}
+  html body .stApp [class*="st-key-pestfila_"] [data-testid="stColumn"]:last-child {{ display:none; }}
+  html body .stApp [class*="st-key-pestfila_"] .stButton button {{ padding-left:1.1rem; padding-right:1.1rem; }}
+  html body .stApp [class*="st-key-pestfila_"] .stButton button p {{ white-space:nowrap !important; }}
+  /* Subtítulo del encabezado: termina antes de la foto para que se lea bien */
+  html body .stApp .m3k-cab p {{ max-width:30rem; text-wrap:pretty; }}
+  /* Dona: algo más compacta para que montos y porcentajes quepan en la tarjeta */
+  html body .stApp .m3k-dona {{ gap:.8rem; }}
+  html body .stApp .m3k-dona svg {{ width:130px; height:130px; }}
+  html body .stApp .m3k-dona li {{ grid-template-columns:10px minmax(0,1fr) auto auto; gap:.45rem; }}
+}}
+/* Celular: las pestañas y filtros van en fila (se acomodan en 1-2 renglones) en vez de un botón por renglón */
+@media (max-width: 640px) {{
+  html body .stApp [class*="st-key-pestfila_"] [data-testid="stHorizontalBlock"] {{ flex-direction:row !important; flex-wrap:wrap !important; gap:.45rem !important; }}
+  html body .stApp [class*="st-key-pestfila_"] [data-testid="stColumn"] {{ flex:1 1 auto !important; width:auto !important; min-width:0 !important; }}
+  html body .stApp [class*="st-key-pestfila_"] [data-testid="stColumn"]:last-child {{ display:none !important; }}
+  html body .stApp [class*="st-key-pestfila_"] .stButton button {{ min-height:40px; padding:.35rem .75rem; }}
+  html body .stApp [class*="st-key-pestfila_"] .stButton button p {{ white-space:nowrap !important; font-size:.88rem; }}
 }}
 html body .stApp .num, html body .stApp .m3k-hero .v, html body .stApp .m3k-hero .v2, html body .stApp .m3k-kpi .v, html body .stApp .m3k-cred .saldo span {{ font-feature-settings:"tnum" 1, "ss01" 1; }}
 /* ===== Iconos de línea (un solo juego) ===== */
