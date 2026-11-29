@@ -653,7 +653,6 @@ html body .stApp [data-testid="stLinkButton"] a:hover {{ border-color:#B8F53A !i
 /* logos de Yape, Plin y WhatsApp en los botones correspondientes */
 [class*="st-key-nc_entrega__1"] button p::before, [class*="st-key-mp_"][class*="__1"] button p::before {{ content:''; display:inline-block; width:22px; height:22px; margin-right:.5rem; vertical-align:-6px; background:{_LOGO_YAPE} center / contain no-repeat; }}
 [class*="st-key-nc_entrega__2"] button p::before, [class*="st-key-mp_"][class*="__2"] button p::before {{ content:''; display:inline-block; width:22px; height:22px; margin-right:.5rem; vertical-align:-6px; background:{_LOGO_PLIN} center / contain no-repeat; }}
-[class*="st-key-wa_chat"] p::before {{ content:''; display:inline-block; width:22px; height:22px; margin-right:.5rem; vertical-align:-6px; background:{_LOGO_WA} center / contain no-repeat; }}
 /* botones de método (Efectivo, Yape, Plin, Transferencia): el texto no se parte por la mitad */
 html body .stApp [class*="st-key-nc_entrega__"] button, html body .stApp [class*="st-key-mp_"][class*="__"] button {{ padding-left:.25rem !important; padding-right:.25rem !important; }}
 html body .stApp [class*="st-key-nc_entrega__"] button p, html body .stApp [class*="st-key-mp_"][class*="__"] button p {{ white-space:nowrap !important; word-break:normal !important; overflow-wrap:normal !important; hyphens:none !important; font-size:.8rem !important; }}
@@ -1012,9 +1011,6 @@ html body .stApp [data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria
 [data-testid="stDialog"] .m3k-recibo {{ zoom:.82; max-width:none; }}
 [data-testid="stDialog"] [data-testid="stDownloadButton"] button {{ background:#16223C !important; color:#F4F4F2 !important; border:1px solid #2B3A5F !important; }}
 [data-testid="stDialog"] [data-testid="stDownloadButton"] button * {{ color:#F4F4F2 !important; }}
-[data-testid="stDialog"] [class*="st-key-wa_chat"] a {{ background:#16223C !important; color:#F4F4F2 !important; border:1px solid #2B3A5F !important; box-shadow:none !important; }}
-[data-testid="stDialog"] [class*="st-key-wa_chat"] a * {{ background:transparent !important; color:#F4F4F2 !important; border:0 !important; box-shadow:none !important; outline:0 !important; }}
-[data-testid="stDialog"] [class*="st-key-wa_chat"] > div, [data-testid="stDialog"] [class*="st-key-wa_chat"] [data-testid="stElementContainer"] {{ background:transparent !important; border:0 !important; padding:0 !important; box-shadow:none !important; }}
 [data-testid="stDialog"] [data-testid="stFormSubmitButton"] button, [data-testid="stDialog"] [data-testid="stFormSubmitButton"] button * {{ color:#0A1A05 !important; }}
 
 /* ventanas flotantes: fondo oscuro garantizado (la base del tema es clara y el cuadro vive fuera de .stApp) */

@@ -151,14 +151,11 @@ def _detalle(db: dict, reg: dict) -> None:
     der.download_button("Descargar PDF", _pdf_recibo(datos_recibo), file_name=f"{reg['folio']}.pdf", mime="application/pdf",
                        icon=":material/picture_as_pdf:", use_container_width=True)
     with der:
-        componentes.html(compartir.html_compartir(png, f"{reg['folio']}.png", texto_wa), height=70)
-    with der.container(key="wa_chat"):
-        if enlace:
-            st.link_button("Abrir chat de WhatsApp", enlace, use_container_width=True)
-        else:
-            st.button("Abrir chat de WhatsApp", disabled=True, use_container_width=True, key="wa_chat_off",
-                      help="Este cliente no tiene un teléfono válido. Agrégalo en Clientes.")
-    der.caption("En el celular, «Compartir imagen» abre WhatsApp con el recibo listo. En la computadora, descarga la imagen, abre el chat y adjúntala.")
+        componentes.html(compartir.html_compartir(png, f"{reg['folio']}.png", texto_wa, enlace, cli_sel.get("nombre", "")), height=86)
+    if enlace:
+        der.caption("Un solo paso: copia el recibo y abre el chat del cliente con el mensaje escrito. Solo falta pegar la imagen.")
+    else:
+        der.caption("Este cliente no tiene un teléfono válido (agrégalo en Clientes): el botón abre el menú de compartir y eliges el chat a mano.")
 
     if reg["tipo"] == "pago" and not reg["anulado"]:
         with der.expander("Anular este cobro"):
