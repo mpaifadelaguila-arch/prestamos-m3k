@@ -1063,11 +1063,11 @@ html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] button[kind="primary
 /* ===== Inicio: figura a la derecha del banner, solo en pantallas anchas ===== */
 .m3k-hero .fig {{ display:none; }}
 @media (min-width: 1100px) {{
-  html body .stApp .m3k-hero.con-fig {{ grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 250px; }}
-  html body .stApp .m3k-hero.con-fig .fig {{ display:block; align-self:center; justify-self:center; width:250px; height:250px; object-fit:contain; margin:-.9rem 0; position:relative; z-index:1;
-    filter:drop-shadow(0 10px 22px rgba(0,0,0,.5)); pointer-events:none; animation:m3k-flota 6s ease-in-out infinite; }}
+  html body .stApp .m3k-hero.con-fig {{ grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 210px; }}
+  html body .stApp .m3k-hero.con-fig .fig {{ display:block; position:absolute; right:1.4rem; bottom:0; height:calc(100% - .4rem); width:auto; z-index:1;
+    filter:drop-shadow(0 10px 24px rgba(0,0,0,.55)); pointer-events:none; transform-origin:50% 100%; animation:m3k-respira-fig 6s ease-in-out infinite; }}
 }}
-@keyframes m3k-flota {{ 0%, 100% {{ transform:translateY(0); }} 50% {{ transform:translateY(-6px); }} }}
+@keyframes m3k-respira-fig {{ 0%, 100% {{ transform:scale(1); }} 50% {{ transform:scale(1.02); }} }}
 @media (prefers-reduced-motion: reduce) {{ html body .stApp .m3k-hero .fig {{ animation:none !important; }} }}
 </style>
 """
