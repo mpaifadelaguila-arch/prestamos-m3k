@@ -275,8 +275,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [role="tab"]:
 /* Ficha compacta: nombre en la cabecera (deja sitio a la etiqueta de estado) y datos en menos alto */
 /* deja sitio a la etiqueta de estado de la esquina (Al día, Con atraso…) */
 .f-cab {{ padding:.9rem 7.4rem .75rem 1rem; align-items:flex-start; }}
-/* fichas de una misma fila con el mismo alto: los botones quedan alineados abajo */
-[data-testid="stColumn"]:has(> [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] > [class*="st-key-ficha_"]) > [data-testid="stVerticalBlock"] {{ height:100%; }}
+/* fichas de una misma fila con el mismo alto (botones alineados abajo); si una se abre para editar, las demás no se estiran */
+[data-testid="stHorizontalBlock"]:has([class*="st-key-ficha_"] details[open]) {{ align-items:flex-start !important; }}
+[data-testid="stHorizontalBlock"]:not(:has([class*="st-key-ficha_"] details[open])) > [data-testid="stColumn"]:has(> [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] > [class*="st-key-ficha_"]) > [data-testid="stVerticalBlock"] {{ height:100%; }}
 [data-testid="stLayoutWrapper"]:has(> [class*="st-key-ficha_"]) {{ flex:1 1 auto; display:flex; flex-direction:column; }}
 [class*="st-key-ficha_"] {{ flex:1 1 auto; }}
 [class*="st-key-ficha_"] > :first-child {{ flex:1 1 auto; }}
