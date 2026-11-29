@@ -1029,7 +1029,7 @@ html body .stApp [data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria
 [data-testid="stDialog"] .m3k-recibo .anul {{ color:#B3261E !important; }}
 [data-testid="stDialog"] [data-testid="stCaptionContainer"] * {{ color:#B6BED0 !important; }}
 /* ===== Nuevo préstamo: una imagen central que cambia con la modalidad y las tres opciones alrededor, en órbita ===== */
-html body .stApp .st-key-orbita {{ position:relative; flex:0 0 auto !important; height:320px !important; min-height:320px; gap:0 !important; }}
+html body .stApp .st-key-orbita {{ position:relative; flex:0 0 auto !important; height:340px !important; min-height:340px; gap:0 !important; }}
 .st-key-orbita div:has(.m3k-orbita) {{ height:100%; margin:0 !important; }}
 .st-key-orbita [data-testid="stElementContainer"]:has(.m3k-orbita) {{ position:absolute; inset:0; }}
 .m3k-orbita {{ position:absolute; inset:0; pointer-events:none; }}
@@ -1046,9 +1046,9 @@ html body .stApp .st-key-orbita {{ position:relative; flex:0 0 auto !important; 
 @keyframes m3k-centro {{ from {{ opacity:0; transform:scale(.86) rotate(-8deg); }} to {{ opacity:1; transform:none; }} }}
 html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] {{ position:absolute !important; z-index:3; width:max-content !important; margin:0 !important; transform:translate(-50%,-50%); }}
 html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] p {{ white-space:nowrap !important; }}
-html body .stApp .st-key-orbita .st-key-modo_btn_diario {{ left:calc(50% - 105px); top:calc(50% - 128px); }}
-html body .stApp .st-key-orbita .st-key-modo_btn_semanal {{ left:calc(50% + 105px); top:calc(50% - 128px); }}
-html body .stApp .st-key-orbita .st-key-modo_btn_mensual {{ left:50%; top:calc(50% + 134px); }}
+html body .stApp .st-key-orbita .st-key-modo_btn_diario {{ left:calc(50% - 105px); top:calc(50% - 132px); }}
+html body .stApp .st-key-orbita .st-key-modo_btn_semanal {{ left:calc(50% + 105px); top:calc(50% - 132px); }}
+html body .stApp .st-key-orbita .st-key-modo_btn_mensual {{ left:50%; top:calc(50% + 152px); }}
 html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] button {{ width:auto !important; white-space:nowrap; border-radius:999px !important; padding:.5rem 1rem !important; min-height:0;
   box-shadow:0 8px 20px rgba(0,0,0,.4); transition:transform .2s cubic-bezier(.23,1,.32,1), box-shadow .2s cubic-bezier(.23,1,.32,1); }}
 html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] button[kind="secondary"] {{ background:#111A2E !important; border:1px solid #2C3B63 !important; }}
