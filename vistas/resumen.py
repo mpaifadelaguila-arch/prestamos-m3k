@@ -15,6 +15,8 @@ def mostrar() -> None:
     if not (db["prestamos"] or db["movimientos"] or db["config"]["capital_base"]):
         ui.vacio("Aún no hay información", "Registra un crédito, un cobro o un aporte de capital.", "📊")
         return
+    reportes.de_un_vistazo(db, hoy)
+    st.subheader("Por periodo", anchor=False)
     reportes.cuerpo(db, hoy)
     st.divider()
     with st.expander("Cierre del mes", icon=":material/lock:"):

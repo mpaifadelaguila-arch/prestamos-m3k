@@ -29,6 +29,41 @@ def _rango(nombre: str, hoy: date) -> tuple[date, date]:
     return c1.date_input("Desde", value=primero, format="DD/MM/YYYY"), c2.date_input("Hasta", value=hoy, format="DD/MM/YYYY")
 
 
+def de_un_vistazo(db: dict, hoy: date) -> None:
+    """Desde que empezaste, en 4 cifras: tu capital, lo que prestaste, lo que cobraste y lo que ganaste (cuadran entre sí)."""
+    evals = calc.evaluar_cartera(db, hoy)
+    ind = calc.indicadores(db, evals, hoy)
+    caja = calc.resumen_caja(db)
+    vivos = [p for p in db["prestamos"] if not p.get("anulado")]
+    movs = [m for m in db["movimientos"] if not m.get("anulado")]
+    retiros = round(sum(m["monto"] for m in movs if m["tipo"] == "retiro"), 2)
+    gastos = round(sum(m["monto"] for m in movs if m["tipo"] in ("gasto", "servicio")), 2)
+    puesto = round(caja["capital_base"] + caja["aportes"], 2)
+    capital_vuelto = round(sum(evals[p["id"]]["capital_recuperado"] for p in vivos), 2)
+    ganado = float(ind["ganancia_realizada"])
+    ganancia = round(ganado - gastos, 2)
+    capital_hoy = round(float(caja["liquidez"]) + float(ind["capital_en_calle"]), 2)
+    interes_falta = round(float(ind["por_cobrar"]) - float(ind["capital_en_calle"]), 2)
+
+    st.subheader("Desde que empezaste", anchor=False)
+    ui.kpis([
+        {"etiqueta": "Tu capital hoy", "valor": ui.soles(capital_hoy), "heroe": True, "tono": "ok", "icono": "💼",
+         "nota": f"{ui.soles(caja['liquidez'])} en caja + {ui.soles(ind['capital_en_calle'])} prestado"},
+        {"etiqueta": "Prestaste", "valor": ui.soles(caja["desembolsado"]), "tono": "info", "icono": "📤",
+         "nota": f"{len(vivos)} préstamo(s) · aún en la calle {ui.soles(ind['capital_en_calle'])}"},
+        {"etiqueta": "Cobraste", "valor": ui.soles(caja["cobrado"]), "tono": "ok", "icono": "📥",
+         "nota": f"{ui.soles(capital_vuelto)} de capital que volvió + {ui.soles(ganado)} de ganancia"},
+        {"etiqueta": "Ganancia", "valor": ui.soles(ganancia), "tono": "ok" if ganancia >= 0 else "malo", "icono": "📈",
+         "nota": "Intereses y mora ya cobrados" + (f", menos {ui.soles(gastos)} de gastos" if gastos else "")
+                 + (f" · falta cobrar {ui.soles(interes_falta)}" if interes_falta > 0 else "")},
+    ])
+    cuenta = f"Pusiste {ui.soles(puesto)}"
+    if retiros:
+        cuenta += f" − retiraste {ui.soles(retiros)}"
+    cuenta += f" {'+' if ganancia >= 0 else '−'} ganaste {ui.soles(abs(ganancia))} = **tu capital hoy, {ui.soles(capital_hoy)}**."
+    st.caption(cuenta.replace("$", "\\$"))
+
+
 def cuerpo(db: dict, hoy: date) -> None:
     """Lo justo para entender cómo va el negocio: 4 cifras, de dónde sale la ganancia, la caja, las semanas y las modalidades."""
     import contabilidad as cont
