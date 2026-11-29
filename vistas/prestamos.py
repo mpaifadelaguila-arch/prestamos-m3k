@@ -294,16 +294,10 @@ def mostrar() -> None:
     destino = st.session_state.pop("_vista_prestamos", None)
     if destino:
         st.session_state["vista_prestamos"] = destino
-    vista = st.session_state.get("vista_prestamos", "Cartera")
-    if vista == "Cartera":
-        _, c_boton = st.columns([3, 1])
-        if c_boton.button("Nuevo préstamo", key="np_abrir", icon=":material/add_circle:", use_container_width=True):
-            st.session_state["vista_prestamos"] = "Nuevo crédito"
-            st.rerun()
-    else:
-        if st.button("Volver a la lista", key="np_volver", icon=":material/arrow_back:"):
-            st.session_state["vista_prestamos"] = "Cartera"
-            st.rerun()
+    # primero el nuevo préstamo (lo que más se hace); después la lista y el detalle de los préstamos
+    vista = nav.pestanas(["Nuevo crédito", "Cartera"], "vista_prestamos",
+                         etiquetas={"Nuevo crédito": "Nuevo préstamo", "Cartera": f"Mis préstamos ({len(db['prestamos'])})"},
+                         iconos={"Nuevo crédito": ":material/add_circle:", "Cartera": ":material/list_alt:"})
     st.divider()
     if vista == "Cartera":
         _cartera(db, evals)
