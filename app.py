@@ -98,8 +98,8 @@ if _logo.exists() and hasattr(st, "logo"):
 
 navegacion = st.navigation({
     "Operación": [paginas[k] for k in ("inicio", "cobros", "prestamos", "clientes")],
-    "Contabilidad": [paginas["resumen"]],
     "Control": [paginas[k] for k in ("caja", "recibos")],
+    "Contabilidad": [paginas["resumen"]],
     "Aplicación": [paginas["config"]],
 })
 
