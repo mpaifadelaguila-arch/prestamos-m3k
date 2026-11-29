@@ -273,12 +273,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [role="tab"]:
 .f-panel b {{ display:block; color:#B8F53A; font-weight:600; font-size:.95rem; }}
 .f-nom {{ text-align:center; padding:1rem 1rem 1rem; }} .f-nom b {{ display:block; color:var(--texto); font-size:1.1rem; }} .f-nom small {{ color:var(--suave); }}
 /* Ficha compacta: nombre en la cabecera (deja sitio a la etiqueta de estado) y datos en menos alto */
-.f-cab {{ padding:.9rem 1rem .75rem; align-items:flex-start; }}
-/* etiqueta de estado (Al día, Con atraso…) junto a la línea de estado: el nombre usa todo el ancho */
-.f-tit small {{ display:flex; align-items:center; flex-wrap:wrap; gap:.3rem .45rem; }}
-.f-tit .f-pill {{ display:inline-block; font-size:.68rem; font-weight:700; line-height:1.2; padding:3px 9px; border-radius:99px; background:#B8F53A; color:#0A1A05 !important; }}
-.f-tit .f-pill.mal {{ background:#F0997B; color:#3A1408 !important; }}
-.f-tit .f-pill.off {{ background:#2A2A2D; color:#E4E4E8 !important; }}
+/* deja sitio a la etiqueta de estado de la esquina (Al día, Con atraso…) */
+.f-cab {{ padding:.9rem 7.4rem .75rem 1rem; align-items:flex-start; }}
 /* fichas de una misma fila con el mismo alto: los botones quedan alineados abajo */
 [data-testid="stColumn"]:has(> [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] > [class*="st-key-ficha_"]) > [data-testid="stVerticalBlock"] {{ height:100%; }}
 [data-testid="stLayoutWrapper"]:has(> [class*="st-key-ficha_"]) {{ flex:1 1 auto; display:flex; flex-direction:column; }}

@@ -108,9 +108,9 @@ def mostrar() -> None:
                 with st.container(key=f"ficha_{c['id']}"):
                     # nombre arriba junto a las iniciales; los datos van en un panel compacto (DNI y teléfono lado a lado)
                     st.markdown(
+                        f'<div class="f-notch"><span class="f-pill {clase}">{estado}</span></div>'
                         f'<div class="f-cab"><div class="av">{ui.esc(iniciales)}</div>'
-                        f'<div class="f-tit"><b>{ui.esc(c["nombre"])}</b>'
-                        f'<small><span class="f-pill {clase}">{estado}</span>{activo_txt} · {sub}</small></div></div>'
+                        f'<div class="f-tit"><b>{ui.esc(c["nombre"])}</b><small>{activo_txt} · {sub}</small></div></div>'
                         f'<div class="f-panel">{contacto}</div>',
                         unsafe_allow_html=True,
                     )
