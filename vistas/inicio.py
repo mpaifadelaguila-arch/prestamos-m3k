@@ -16,10 +16,16 @@ from vistas import comun
 
 _CIFRAS_JS = r"""<script>(function(){try{var w=window.parent,d=w.document;
 if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-function una(el){var t=el.textContent.trim();if(el.dataset.contado===t)return;el.dataset.contado=t;
+function una(el){var t=el.textContent.trim();
+/* mientras sube, el texto es provisional: no tomarlo como cifra nueva (si no, se quedaba a medias) */
+if(el.dataset.escrito===t)return;if(el.dataset.contado===t)return;el.dataset.contado=t;
 var m=t.match(/^(S\/\s*)(-?[\d,]*\.?\d+)$/);if(!m)return;var fin=parseFloat(m[2].replace(/,/g,''));if(!isFinite(fin)||fin===0)return;
-var t0=null,dur=650;function paso(ts){if(t0===null)t0=ts;var p=Math.min((ts-t0)/dur,1),e=1-Math.pow(1-p,4);
-el.textContent=p<1?m[1]+(fin*e).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):t;if(p<1)w.requestAnimationFrame(paso);}
+var t0=null,dur=650;function fija(){el.textContent=t;el.dataset.escrito='';}
+setTimeout(function(){if(el.dataset.contado===t)fija();},dur+400); /* seguro: siempre termina en la cifra exacta */
+function paso(ts){if(el.dataset.contado!==t)return; /* la pantalla se actualizó: manda la nueva cifra */
+if(el.textContent.trim()!==t&&el.textContent.trim()!==el.dataset.escrito)return;
+if(t0===null)t0=ts;var p=Math.min((ts-t0)/dur,1),e=1-Math.pow(1-p,4);
+if(p<1){var s=m[1]+(fin*e).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});el.dataset.escrito=s;el.textContent=s;w.requestAnimationFrame(paso);}else fija();}
 w.requestAnimationFrame(paso);}
 function todas(){d.querySelectorAll('.m3k-hero .v,.m3k-hero .v2').forEach(una);}
 todas();setTimeout(todas,150);setTimeout(todas,500);}catch(e){}})();</script>"""
