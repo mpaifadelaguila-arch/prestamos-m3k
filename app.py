@@ -22,8 +22,8 @@ import estilos  # noqa: E402
 from vistas import (caja, clientes, cobros, configuracion, cuentas_por_cobrar, inicio,  # noqa: E402
                     prestamos, recibos, resumen)  # noqa: E402
 
-if "paleta" not in st.session_state and st.query_params.get("paleta") in estilos.PALETAS:
-    st.session_state["paleta"] = st.query_params["paleta"]
+if "paleta" in st.query_params:  # enlaces viejos con ?paleta=…: se ignora y se limpia la dirección
+    del st.query_params["paleta"]
 estilos.aplicar()
 
 _LUZ_JS = r"""<script>(function(){try{var w=window.parent,d=w.document;

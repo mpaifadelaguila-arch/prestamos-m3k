@@ -935,6 +935,17 @@ html body .stApp .m3k-simula li svg.svg {{ color:#B8F53A; margin-right:.2rem; }}
 .stButton button:active, .stFormSubmitButton button:active, .stDownloadButton button:active {{ transform:scale(.97) !important; }}
 [data-testid="stExpander"] details[open] > div {{ animation:m3k-abre .22s cubic-bezier(.23,1,.32,1) both; }}
 [data-testid="stPopoverBody"], [data-baseweb="popover"] > div {{ animation:m3k-abre .18s cubic-bezier(.23,1,.32,1) both; }}
+/* Menú «Más» del celular: fondo oscuro como el resto de la app (vive fuera de .stApp y salía en blanco) */
+html body [data-testid="stPopoverBody"] {{ background:#161617 !important; border:1px solid #2A2A2D !important; border-radius:16px !important; box-shadow:0 18px 40px rgba(0,0,0,.55) !important; padding:.5rem !important; }}
+html body [data-testid="stPopoverBody"] a, html body [data-testid="stPopoverBody"] a * {{ color:#F4F4F2 !important; -webkit-text-fill-color:#F4F4F2 !important; text-decoration:none !important; }}
+html body [data-testid="stPopoverBody"] a {{ border-radius:10px; padding:.55rem .7rem !important; }}
+html body [data-testid="stPopoverBody"] a:hover, html body [data-testid="stPopoverBody"] a:active {{ background:#252527 !important; }}
+html body [data-testid="stPopoverBody"] button {{ background:#1F1F21 !important; border:1px solid #38383C !important; color:#F4F4F2 !important; }}
+html body [data-testid="stPopoverBody"] button * {{ color:#F4F4F2 !important; }}
+@media (max-width: 640px) {{
+  /* se abre justo encima del botón «Más» de la barra inferior */
+  html body [data-testid="stPopoverBody"] {{ position:fixed !important; top:auto !important; left:auto !important; right:10px !important; bottom:78px !important; transform:none !important; }}
+}}
 [data-testid="stToast"], [data-testid="stAlert"] {{ animation:m3k-aviso .25s cubic-bezier(.23,1,.32,1) both; }}
 @media (hover:hover) {{ [class*="st-key-tarj_"]:hover {{ transform:translateY(-1px); transition:transform .2s ease; }} }}
 
@@ -1059,11 +1070,8 @@ def _recolorear(css: str, pal: dict) -> str:
 
 
 def aplicar() -> None:
-    nombre = st.session_state.get("paleta", PALETA_POR_DEFECTO)
+    nombre = PALETA_POR_DEFECTO  # paleta fija: Azul medianoche (el selector de colores se quitó)
     pal = PALETAS.get(nombre)
-    if pal is None:
-        st.markdown(CSS, unsafe_allow_html=True)
-        return
     if nombre not in _CSS_POR_PALETA:
         _CSS_POR_PALETA[nombre] = _recolorear(CSS, pal)
     st.markdown(_CSS_POR_PALETA[nombre], unsafe_allow_html=True)
@@ -1320,7 +1328,6 @@ def barra_movil(paginas: dict) -> None:
             with st.popover("Más", icon="🗂️", use_container_width=True):
                 for clave, etiqueta, icono in mas:
                     st.page_link(paginas[clave], label=etiqueta, icon=icono, use_container_width=True)
-                selector_paleta("paleta_movil")
                 if st.button("Cerrar sesión", icon=":material/logout:", key="salir_movil", use_container_width=True):
                     st.session_state.clear()
                     st.rerun()
