@@ -63,8 +63,10 @@ def mostrar() -> None:
     total_cap = en_caja + en_calle
     pct_caja = round(100 * max(en_caja, 0) / total_cap) if total_cap > 0 and en_caja > 0 else 0
     vencido_cls = "malo" if ind["vencido"] > 0 else "ok"
+    foto = ui.foto_src("inicio_figura.webp")  # figura decorativa a la derecha (solo en pantallas anchas)
+    figura = f'<img class="fig" alt="" src="{foto}">' if foto else ""
     st.markdown(
-        f'<div class="m3k-hero"><div class="izq">'
+        f'<div class="m3k-hero{" con-fig" if foto else ""}"><div class="izq">'
         f'<div class="e">Capital total</div><div class="v num">{ui.esc(ui.soles(total_cap))}</div>'
         f'<div class="barra"><i style="width:{pct_caja}%"></i></div>'
         f'<div class="leyenda"><span><b class="d1"></b>Para prestar <strong class="num">{ui.esc(ui.soles(en_caja))}</strong></span>'
@@ -75,7 +77,7 @@ def mostrar() -> None:
         f'<small>{ind["cobros_hoy_n"]} cuota(s) vencen hoy</small></div>'
         f'<div class="mini {vencido_cls}"><div class="e">Vencido</div><div class="v2 num">{ui.esc(ui.soles(ind["vencido"]))}</div>'
         f'<small>{"Cuotas atrasadas" if ind["vencido"] > 0 else "Nadie atrasado"}</small></div>'
-        f'</div></div>', unsafe_allow_html=True)
+        f'</div>{figura}</div>', unsafe_allow_html=True)
     componentes.html(_CIFRAS_JS, height=0)
 
     st.subheader("Cobranza", anchor=False)

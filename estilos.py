@@ -88,7 +88,24 @@ def _logo_uri(nombre: str) -> str:
     return f"url(data:image/png;base64,{datos})"
 
 
-_LOGO_YAPE, _LOGO_PLIN, _LOGO_WA = _logo_uri("yape"), _logo_uri("plin"), _logo_uri("whatsapp")
+_FOTOS: dict[str, str] = {}
+
+
+def foto_src(nombre: str) -> str:
+    """Foto de assets/fotos lista para <img src> (incrustada); cadena vacía si falta el archivo."""
+    if nombre not in _FOTOS:
+        import base64
+        from pathlib import Path
+        tipo = "jpeg" if nombre.endswith(".jpg") else "webp"
+        try:
+            datos = base64.b64encode((Path(__file__).parent / "assets" / "fotos" / nombre).read_bytes()).decode()
+            _FOTOS[nombre] = f"data:image/{tipo};base64,{datos}"
+        except OSError:
+            _FOTOS[nombre] = ""
+    return _FOTOS[nombre]
+
+
+_LOGO_YAPE, _LOGO_PLIN, _LOGO_WA =_logo_uri("yape"), _logo_uri("plin"), _logo_uri("whatsapp")
 SECCIONES_CONTABILIDAD = {"Resultados", "Cuentas por cobrar"}
 SECCIONES_CONTROL = {"Caja", "Recibos"}
 SECCIONES_APLICACION = {"Configuración"}
@@ -660,13 +677,13 @@ html body .stApp [class*="st-key-barra_movil"] {{ display:none !important; }}
   html body .stApp .m3k-cab .marca {{ font-size:.62rem; letter-spacing:.08em; }}
   html body .stApp [data-testid="stToolbarActions"] {{ display:none !important; }}
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_entrega__"]),
-  html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_modalidad__"]),
+  html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-modo_"]),
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_meses__"]),
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_cuando__"]),
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-mp_"]),
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-vc_"]) {{ flex-direction:row !important; flex-wrap:nowrap !important; gap:.4rem !important; }}
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_entrega__"]) > [data-testid="stColumn"],
-  html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_modalidad__"]) > [data-testid="stColumn"],
+  html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-modo_"]) > [data-testid="stColumn"],
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_meses__"]) > [data-testid="stColumn"],
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_cuando__"]) > [data-testid="stColumn"],
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-mp_"]) > [data-testid="stColumn"],
@@ -709,13 +726,20 @@ html body .stApp [class*="st-key-barra_movil"] {{ display:none !important; }}
   html body .stApp [class*="st-key-barra_movil"] [data-testid="stIconEmoji"], html body .stApp [class*="st-key-barra_movil"] [data-testid="stIconMaterial"] {{ display:block !important; flex:none !important; width:auto !important; height:auto !important; min-height:0 !important; font-size:1.5rem !important; line-height:1.3 !important; margin:0 0 .15rem !important; padding:0 !important; }}
   html body .stApp [class*="st-key-barra_movil"] a[data-testid="stPageLink-NavLink"] p, html body .stApp [class*="st-key-barra_movil"] [data-testid="stPopover"] button p {{ display:block !important; flex:none !important; margin:0 !important; padding:0 !important; font-size:.72rem !important; line-height:1.25 !important; height:auto !important; white-space:nowrap !important; }}
   html body .stApp [class*="st-key-barra_movil"] a[data-testid="stPageLink-NavLink"] > div, html body .stApp [class*="st-key-barra_movil"] [data-testid="stPopover"] button > div {{ gap:.15rem !important; height:auto !important; }}
-  /* Nuevo crédito: solo la modalidad elegida, compacta (los botones de arriba cambian de una a otra) */
-  html body .stApp .m3k-modos {{ display:block; margin:.2rem 0 .8rem; }}
-  html body .stApp .m3k-modo:not(.sel) {{ display:none; }}
-  html body .stApp .m3k-modo {{ padding:.7rem .85rem; transform:none !important; }}
-  html body .stApp .m3k-modo .ico {{ width:34px; height:34px; font-size:1.1rem; border-radius:10px; margin-bottom:.35rem; }}
+  /* Nuevo crédito: las tres modalidades como fichas pequeñas (foto y nombre) y el detalle de la elegida debajo */
+  html body .stApp [class*="st-key-modo_"] .m3k-modo {{ padding:.5rem .3rem .55rem; transform:none !important; }}
+  html body .stApp .st-key-modos_fila [data-testid="stHorizontalBlock"] {{ flex-direction:row !important; flex-wrap:nowrap !important; gap:.45rem !important; }}
+  html body .stApp .st-key-modos_fila [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {{ min-width:0 !important; width:auto !important; flex:1 1 0 !important; }}
+  html body .stApp [class*="st-key-modo_"] .m3k-modo .cab {{ flex-direction:column; align-items:center; gap:.3rem; text-align:center; margin:0; }}
+  html body .stApp [class*="st-key-modo_"] .m3k-modo .marca {{ top:.3rem; right:.3rem; width:18px; height:18px; font-size:.65rem; }}
+  html body .stApp [class*="st-key-modo_"] .m3k-modo .foto {{ width:56px; height:56px; }}
+  html body .stApp [class*="st-key-modo_"] .m3k-modo :is(.sub, .det) {{ display:none; }}
+  html body .stApp [class*="st-key-modo_"] .m3k-modo b {{ font-size:.9rem; }}
+  html body .stApp .m3k-modo-det {{ display:block; margin:.5rem 0 .8rem; }}
+  html body .stApp .m3k-modo-det .m3k-modo {{ padding:.7rem .85rem; }}
+  html body .stApp .m3k-modo-det .m3k-modo .foto {{ width:44px; height:44px; }}
+  html body .stApp .m3k-modo-det .m3k-modo .marca {{ display:none; }}
   html body .stApp .m3k-modo ul {{ font-size:.8rem; line-height:1.45; }}
-  html body .stApp .m3k-modo .sub {{ margin:.05rem 0 .35rem; }}
   /* accesos directos de Inicio: 2 por línea */
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-qa_"]) {{ display:flex !important; flex-direction:row !important; flex-wrap:wrap !important; gap:.4rem !important; }}
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-qa_"]) > [data-testid="stColumn"] {{ min-width:0 !important; width:auto !important; flex:1 1 calc(50% - .4rem) !important; }}
@@ -1017,6 +1041,37 @@ html body .stApp [data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria
 [data-testid="stDialog"] .m3k-recibo {{ background:#F4F4F2 !important; }}
 [data-testid="stDialog"] .m3k-recibo .anul {{ color:#B3261E !important; }}
 [data-testid="stDialog"] [data-testid="stCaptionContainer"] * {{ color:#B6BED0 !important; }}
+/* ===== Nuevo préstamo: modalidades como tarjetas con foto; toda la tarjeta se pulsa (un botón invisible la cubre) ===== */
+.m3k-modo-det {{ display:none; }}
+.st-key-modos_fila [data-testid="stHorizontalBlock"] {{ align-items:stretch !important; }}
+.st-key-modos_fila [data-testid="stColumn"] div:has(.m3k-modo) {{ height:100%; margin:0 !important; }}
+[class*="st-key-modo_"]:not([class*="st-key-modo_btn_"]) {{ position:relative; gap:0 !important; }}
+[class*="st-key-modo_"] .m3k-modo {{ height:100%; box-sizing:border-box; margin:0; }}
+html body .stApp [class*="st-key-modo_btn_"] {{ position:absolute !important; inset:0; z-index:2; margin:0 !important; }}
+html body .stApp [class*="st-key-modo_btn_"] :is(.stButton, [data-testid="stTooltipHoverTarget"], button) {{ height:100% !important; width:100% !important; }}
+html body .stApp [class*="st-key-modo_btn_"] button {{ opacity:0 !important; cursor:pointer; }}
+.m3k-modo {{ position:relative; }}
+.m3k-modo .cab {{ display:flex; flex-direction:column; align-items:flex-start; gap:.35rem; margin-bottom:.35rem; }}
+.m3k-modo-det .m3k-modo .cab {{ flex-direction:row; align-items:center; gap:.7rem; }}
+.m3k-modo .foto {{ width:68px; height:68px; object-fit:contain; flex:none; filter:saturate(.85); transition:transform .25s cubic-bezier(.23,1,.32,1), filter .25s cubic-bezier(.23,1,.32,1); }}
+.m3k-modo.sel .foto {{ filter:none; }}
+.m3k-modo .marca {{ position:absolute; top:.5rem; right:.5rem; width:22px; height:22px; border-radius:50%; background:#B8F53A; color:#0A1A05; font-size:.75rem; font-weight:800;
+  display:flex; align-items:center; justify-content:center; opacity:0; transform:scale(.6); transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); }}
+.m3k-modo.sel .marca {{ opacity:1; transform:none; }}
+.m3k-modo.sel {{ box-shadow:0 0 0 3px rgba(184,245,58,.14), 0 10px 26px rgba(0,0,0,.35); }}
+[class*="st-key-modo_"]:has(button:focus-visible) .m3k-modo {{ outline:2px solid #B8F53A; outline-offset:2px; }}
+@media (hover:hover) {{
+  [class*="st-key-modo_"]:hover .m3k-modo {{ border-color:#B8F53A; transform:translateY(-2px); }}
+  [class*="st-key-modo_"]:hover .m3k-modo .foto {{ transform:scale(1.06); filter:none; }}
+}}
+@media (prefers-reduced-motion: reduce) {{ .m3k-modo .foto, .m3k-modo .marca {{ transition:none; }} }}
+/* ===== Inicio: figura a la derecha del banner, solo en pantallas anchas ===== */
+.m3k-hero .fig {{ display:none; }}
+@media (min-width: 1100px) {{
+  html body .stApp .m3k-hero.con-fig {{ grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 150px; }}
+  html body .stApp .m3k-hero.con-fig .fig {{ display:block; align-self:end; justify-self:center; width:150px; height:auto; margin:-.4rem 0 -1.3rem; position:relative; z-index:1;
+    filter:drop-shadow(0 8px 18px rgba(0,0,0,.45)); pointer-events:none; }}
+}}
 </style>
 """
 
@@ -1296,6 +1351,17 @@ def acceso_cabecera() -> None:
     """Marca y saludo de bienvenida, sobre el formulario de la clave."""
     # en el acceso la franja de arriba es transparente: así no corta el resplandor del logo (en el resto de la app es sólida)
     st.markdown('<style>html body .stApp [data-testid="stHeader"] { background:transparent !important; }</style>', unsafe_allow_html=True)
+    foto = foto_src("acceso_fondo.jpg")
+    if foto:  # foto de billetes de fondo, con un velo azul medianoche para que la clave se lea bien
+        st.markdown(
+            '<style>html body .stApp [data-testid="stMain"] { background:transparent !important; }'
+            'html body .stApp [data-testid="stAppViewContainer"] { background:'
+            'radial-gradient(ellipse 46% 70% at 50% 45%, rgba(12,19,34,.94) 0%, rgba(12,19,34,.82) 55%, rgba(12,19,34,.45) 100%),'
+            f'linear-gradient(180deg, rgba(12,19,34,.25), rgba(12,19,34,.75)), url({foto}) center / cover no-repeat fixed, #0C1322 !important; }}'
+            '@media (max-width: 640px) { html body .stApp [data-testid="stAppViewContainer"] { background:'
+            'linear-gradient(180deg, rgba(12,19,34,.30) 0, rgba(12,19,34,.70) 150px, #0C1322 250px),'
+            f'url({foto}) center top / auto 260px no-repeat scroll, #0C1322 !important; }} }}</style>',
+            unsafe_allow_html=True)
     st.markdown(f'<div class="m3k-login">{_logo_html()}<div class="marca">M3K · PRÉSTAMOS</div>'
                 f'<h1>{saludo_del_dia()}, <span>Monthy</span></h1>'
                 '<p>Monthy Paifa Del Aguila · M3K Préstamos<br>Acceso privado. Ingresa tu clave.</p>'

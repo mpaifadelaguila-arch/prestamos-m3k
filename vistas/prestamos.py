@@ -111,26 +111,50 @@ def _paso(n: int, titulo: str) -> None:
     st.markdown(f'<div class="m3k-paso"><span>{n}</span><b>{titulo}</b></div>', unsafe_allow_html=True)
 
 
-def _tarjetas_modalidades(elegida: str, monto: float, tasa: float) -> str:
-    """Tarjetas con icono que explican cada modalidad, con un ejemplo calculado sobre el monto escrito."""
+FOTOS_MODALIDAD = {"diario": "modo_diario.webp", "semanal": "modo_semanal.webp", "mensual": "modo_mensual.webp"}
+
+
+def _tarjeta_modalidad(clave: str, elegida: str, monto: float, tasa: float) -> str:
+    """Tarjeta con foto que explica una modalidad, con un ejemplo calculado sobre el monto escrito."""
     datos = {
         "diario": ("📅", "Lunes a sábado", ["24 cuotas, una por día de trabajo", f"{tasa:g} % en total", "Los domingos no se cuentan"]),
         "semanal": ("🗓️", "Cada 7 días", ["4 cuotas semanales", f"{tasa:g} % en total", "Cuotas iguales"]),
         "mensual": ("🌙", "De 1 a 3 meses", [f"{tasa:g} % por mes", "Solo interés; el capital va en la última cuota", "Se elige al entregar"]),
     }
-    tarjetas = []
-    for clave in calc.modalidades_ofrecidas():
-        icono, sub, puntos = datos[clave]
-        if clave == "mensual":
-            cuota = ui.soles(monto * tasa / 100)  # interés de un mes
-        else:
-            cuota = ui.soles(calc.generar_cronograma(monto, tasa, clave, calc.hoy())[0]["monto"])
-        ejemplo = f"{ui.soles(monto)} → <strong>{cuota}</strong> " + ("al mes" if clave == "mensual" else "por cuota")
-        lista = "".join(f"<li>{ui.esc(x)}</li>" for x in puntos)
-        sel = " sel" if clave == elegida else ""
-        tarjetas.append(f'<div class="m3k-modo{sel}"><div class="ico">{ui.ico(icono)}</div><b>{ui.esc(calc.MODALIDADES[clave]["nombre"])}</b>'
-                        f'<div class="sub">{ui.esc(sub)}</div><ul>{lista}</ul><div class="ej">{ejemplo}</div></div>')
-    return f'<div class="m3k-modos">{"".join(tarjetas)}</div>'
+    icono, sub, puntos = datos[clave]
+    if clave == "mensual":
+        cuota = ui.soles(monto * tasa / 100)  # interés de un mes
+    else:
+        cuota = ui.soles(calc.generar_cronograma(monto, tasa, clave, calc.hoy())[0]["monto"])
+    ejemplo = f"{ui.soles(monto)} → <strong>{cuota}</strong> " + ("al mes" if clave == "mensual" else "por cuota")
+    lista = "".join(f"<li>{ui.esc(x)}</li>" for x in puntos)
+    sel = " sel" if clave == elegida else ""
+    foto = ui.foto_src(FOTOS_MODALIDAD.get(clave, ""))
+    figura = f'<img class="foto" alt="" src="{foto}">' if foto else f'<div class="ico">{ui.ico(icono)}</div>'
+    return (f'<div class="m3k-modo{sel}"><div class="cab">{figura}<div><b>{ui.esc(calc.MODALIDADES[clave]["nombre"])}</b>'
+            f'<div class="sub">{ui.esc(sub)}</div></div><span class="marca">✓</span></div>'
+            f'<div class="det"><ul>{lista}</ul><div class="ej">{ejemplo}</div></div></div>')
+
+
+def _elegir_modalidad(clave: str) -> None:
+    st.session_state["nc_modalidad"] = clave
+
+
+def _modalidades(monto: float, tasa: float) -> str:
+    """Las modalidades como tarjetas con foto: toda la tarjeta es un botón (un botón invisible la cubre)."""
+    opciones = calc.modalidades_ofrecidas()
+    if st.session_state.get("nc_modalidad") not in opciones:
+        st.session_state["nc_modalidad"] = opciones[0]
+    elegida = st.session_state["nc_modalidad"]
+    with st.container(key="modos_fila"):
+        for col, clave in zip(st.columns(len(opciones), gap="small"), opciones):
+            with col, st.container(key=f"modo_{clave}"):
+                st.markdown(_tarjeta_modalidad(clave, elegida, monto, tasa), unsafe_allow_html=True)
+                st.button(f"Elegir {calc.MODALIDADES[clave]['nombre']}", key=f"modo_btn_{clave}",
+                          on_click=_elegir_modalidad, args=(clave,), use_container_width=True)
+    # en el celular las tarjetas quedan pequeñas (foto y nombre) y el detalle de la elegida va debajo
+    st.markdown(f'<div class="m3k-modo-det">{_tarjeta_modalidad(elegida, elegida, monto, tasa)}</div>', unsafe_allow_html=True)
+    return elegida
 
 
 def _nuevo(db: dict, hoy, evals: dict) -> None:
@@ -175,11 +199,7 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
 
         with st.container(key="tarj_pago"):
             _paso(2, "¿Cómo se paga?")
-            modalidad = nav.pestanas(calc.modalidades_ofrecidas(), "nc_modalidad",
-                                     etiquetas={k: calc.MODALIDADES[k]["nombre"] for k in calc.modalidades_ofrecidas()},
-                                     iconos={"diario": ":material/today:", "semanal": ":material/date_range:", "mensual": ":material/calendar_month:"},
-                                     ancho_completo=True)
-            st.markdown(_tarjetas_modalidades(modalidad, monto if monto > 0 else 1000.0, tasa), unsafe_allow_html=True)
+            modalidad = _modalidades(monto if monto > 0 else 1000.0, tasa)
             meses, fin_de_mes = None, False
             if modalidad == "mensual":
                 c_mes, c_cuando = st.columns(2)
