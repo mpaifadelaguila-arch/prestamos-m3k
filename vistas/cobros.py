@@ -120,10 +120,11 @@ def mostrar() -> None:
         # ---- elegir cuotas: se cobran siempre de la más antigua a la más nueva ----
         st.subheader("¿Qué cuotas se cobran?", anchor=False)
         _inicializar_seleccion(sel, pendientes)
-        a1, a2, a3 = st.columns(3)
-        a1.button("Vencidas", on_click=_atajo, args=(sel, pendientes, "vencidas"), icon=":material/schedule:", use_container_width=True)
-        a2.button("Próxima", on_click=_atajo, args=(sel, pendientes, "proxima"), icon=":material/looks_one:", use_container_width=True)
-        a3.button("Todas", on_click=_atajo, args=(sel, pendientes, "todas"), icon=":material/done_all:", use_container_width=True)
+        with st.container(key="atajos_cobro"):  # en el celular los tres botones van en una sola fila (ver estilos.py)
+            a1, a2, a3 = st.columns(3)
+            a1.button("Vencidas", on_click=_atajo, args=(sel, pendientes, "vencidas"), icon=":material/schedule:", use_container_width=True)
+            a2.button("Próxima", on_click=_atajo, args=(sel, pendientes, "proxima"), icon=":material/looks_one:", use_container_width=True)
+            a3.button("Todas", on_click=_atajo, args=(sel, pendientes, "todas"), icon=":material/done_all:", use_container_width=True)
         st.caption("Marca una cuota y se marcan también las anteriores, porque siempre se cobra desde la más antigua.")
 
         pagadas = [c for c in ev_f["cuotas"] if c["saldo"] <= 0.004]
@@ -141,7 +142,7 @@ def mostrar() -> None:
             else:
                 cuando, tono = f"vence en {dias} día(s)", ui.TEXTO_SUAVE
             with st.container(key=f"tarj_cuota_{c['n']}"):
-                fila = st.columns([1.6, 2.6, 2, 1.6], vertical_alignment="center")
+                fila = st.columns([2.2, 2.6, 1.8, 1.6], vertical_alignment="center")
                 fila[0].checkbox(f"Cuota {c['n']} de {len(ev_f['cuotas'])}", key=_clave(sel, c["n"]), on_change=_al_marcar, args=(sel, pendientes, c["n"]))
                 fila[1].markdown(f'<b>{ui.fecha_dia(c["vence"])}</b><br><small style="color:{tono};font-weight:600">{cuando}</small>', unsafe_allow_html=True)
                 detalle = f"Pagado {ui.soles(c['pagado'])} de {ui.soles(c['monto'])}" if c["pagado"] > 0.004 else ""
@@ -179,7 +180,7 @@ def mostrar() -> None:
                 f'<div class="m3k-fila" style="--tono:{ui.TONOS["ok"] if monto > 0 else ui.TONOS["neutro"]}"><div>'
                 f'<small>Vas a cobrar</small><b class="num" style="font-size:1.5rem">{ui.soles(monto)}</b>'
                 f'<small>{"Mora " + ui.soles(a_mora) + " + " if a_mora else ""}cuotas {ui.soles(a_cuotas)} · {detalle_cuotas}</small></div>'
-                f'<div class="num"><small>Quedará pendiente</small><b style="display:block">{ui.soles(max(0.0, round(deuda_total - monto, 2)))}</b></div></div>',
+                f'<div class="num"><small style="white-space:nowrap">Quedará pendiente</small><b style="display:block">{ui.soles(max(0.0, round(deuda_total - monto, 2)))}</b></div></div>',
                 unsafe_allow_html=True,
             )
 

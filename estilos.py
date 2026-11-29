@@ -853,6 +853,7 @@ html body .stApp ::selection {{ background:rgba(184,245,58,.3); }}
 html body .stApp [class*="st-key-tarj_"] {{ background:linear-gradient(180deg,#141516,#101112); border:1px solid #25282A; border-radius:16px; padding:1rem 1.15rem; margin-bottom:.15rem; transition:border-color .18s cubic-bezier(.23,1,.32,1); }}
 html body .stApp [class*="st-key-tarj_"]:hover {{ border-color:#34382E; }}
 html body .stApp [class*="st-key-tarj_cuota_"] {{ padding:.7rem 1rem; }}
+html body .stApp [class*="st-key-tarj_cuota_"] [data-testid="stCheckbox"] label p {{ white-space:nowrap; }}
 html body .stApp [class*="st-key-tarj_cuota_"]:has(input:checked) {{ border-color:#B8F53A; background:linear-gradient(180deg,#182010,#11160B); }}
 html body .stApp [class*="st-key-tarj_cob_"] {{ padding:.75rem 1rem; }}
 /* Botón «Cobrar» de la cobranza: el texto nunca se parte en varias líneas */
@@ -884,6 +885,18 @@ html body .stApp [class*="st-key-tarj_cob_"] .m3k-recordar {{ display:table; mar
   html body .stApp [class*="st-key-pestfila_"] [data-testid="stColumn"]:last-child {{ display:none !important; }}
   html body .stApp [class*="st-key-pestfila_"] .stButton button {{ min-height:40px; padding:.35rem .75rem; }}
   html body .stApp [class*="st-key-pestfila_"] .stButton button p {{ white-space:nowrap !important; font-size:.88rem; }}
+  /* Registrar cobro: Vencidas / Próxima / Todas en una fila */
+  html body .stApp .st-key-atajos_cobro [data-testid="stHorizontalBlock"] {{ flex-direction:row !important; flex-wrap:nowrap !important; gap:.4rem !important; }}
+  html body .stApp .st-key-atajos_cobro [data-testid="stColumn"] {{ flex:1 1 0 !important; width:auto !important; min-width:0 !important; }}
+  html body .stApp .st-key-atajos_cobro .stButton button {{ min-height:40px; padding:.35rem .4rem; }}
+  html body .stApp .st-key-atajos_cobro .stButton button p {{ white-space:nowrap !important; font-size:.85rem; }}
+  /* Cada cuota en 2 renglones: [casilla · monto] y [fecha · estado] */
+  html body .stApp [class*="st-key-tarj_cuota_"] [data-testid="stHorizontalBlock"] {{ flex-direction:row !important; flex-wrap:wrap !important; gap:.35rem .6rem !important; }}
+  html body .stApp [class*="st-key-tarj_cuota_"] [data-testid="stColumn"] {{ width:auto !important; min-width:0 !important; }}
+  html body .stApp [class*="st-key-tarj_cuota_"] [data-testid="stColumn"]:nth-child(1) {{ flex:1 1 55% !important; order:1; }}
+  html body .stApp [class*="st-key-tarj_cuota_"] [data-testid="stColumn"]:nth-child(4) {{ flex:1 1 35% !important; order:2; }}
+  html body .stApp [class*="st-key-tarj_cuota_"] [data-testid="stColumn"]:nth-child(2) {{ flex:1 1 55% !important; order:3; }}
+  html body .stApp [class*="st-key-tarj_cuota_"] [data-testid="stColumn"]:nth-child(3) {{ flex:1 1 35% !important; order:4; text-align:right; }}
 }}
 html body .stApp .num, html body .stApp .m3k-hero .v, html body .stApp .m3k-hero .v2, html body .stApp .m3k-kpi .v, html body .stApp .m3k-cred .saldo span {{ font-feature-settings:"tnum" 1, "ss01" 1; }}
 /* ===== Iconos de línea (un solo juego) ===== */
