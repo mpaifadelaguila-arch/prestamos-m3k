@@ -106,7 +106,7 @@ def foto_src(nombre: str) -> str:
 
 
 _LOGO_YAPE, _LOGO_PLIN, _LOGO_WA =_logo_uri("yape"), _logo_uri("plin"), _logo_uri("whatsapp")
-SECCIONES_CONTABILIDAD = {"Resultados", "Cuentas por cobrar"}
+SECCIONES_CONTABILIDAD = {"Resultados"}
 SECCIONES_CONTROL = {"Caja", "Recibos"}
 SECCIONES_APLICACION = {"Configuración"}
 
@@ -1377,7 +1377,7 @@ def barra_movil(paginas: dict) -> None:
     """Barra de navegación inferior (solo se ve en el celular, el CSS la oculta en pantallas grandes)."""
     # iconos a color (los mismos de las cabeceras de cada pantalla)
     principales = (("inicio", "Inicio", "🏠"), ("cobros", "Cobrar", "💵"), ("prestamos", "Créditos", "💰"), ("clientes", "Clientes", "👥"))
-    mas = (("resumen", "Resultados", "📊"), ("cxc", "Cuentas por cobrar", "📒"), ("caja", "Caja", "🏦"),
+    mas = (("resumen", "Resultados", "📊"), ("caja", "Caja", "🏦"),
            ("recibos", "Recibos", "🧾"), ("config", "Configuración", "⚙️"))
     with st.container(key="barra_movil"):
         columnas = st.columns(5)

@@ -103,6 +103,8 @@ def cuerpo(db: dict, hoy: date) -> None:
         ("Tienes al final", float(flujo["final"]), "total")]),
         f"Entró: {', '.join(detalle_entro)}. Salió: {', '.join(detalle_salio)}."), unsafe_allow_html=True)
 
+    _quien_debe(db, hoy)
+
     st.subheader("¿Qué modalidad te rinde más?", anchor=False)
     tarjetas = []
     en_uso = {p["modalidad"] for p in db["prestamos"]}
@@ -114,3 +116,25 @@ def cuerpo(db: dict, hoy: date) -> None:
             f'<div class="m num">{ui.soles(float(sub["interes"].sum() + sub["mora"].sum()))}</div><div class="n">de ganancia · cobrado {ui.soles(float(sub["cuota"].sum() + sub["mora"].sum()))}</div>'
             f'<div class="n" style="margin-top:.35rem">{len(nuevos)} crédito(s) nuevo(s) · {ui.soles(sum(p["monto"] for p in nuevos))} prestados</div></div>')
     st.markdown(f'<div class="m3k-dias">{"".join(tarjetas)}</div>', unsafe_allow_html=True)
+
+
+def _quien_debe(db: dict, hoy: date) -> None:
+    """Lo que debe cada cliente hoy (sumando todos sus préstamos), con lo atrasado en rojo; primero los más atrasados."""
+    import contabilidad as cont
+
+    cxc = cont.cuentas_por_cobrar(db, calc.evaluar_cartera(db, hoy), hoy)
+    filas = sorted((f for f in cxc["filas"] if f["por_cobrar"]), key=lambda f: (-f["vencido"], -f["por_cobrar"]))
+    st.subheader("¿Quién te debe?", anchor=False)
+    if not filas:
+        st.caption("Nadie te debe en este momento.")
+        return
+
+    def atraso(c) -> ui.Raw:
+        return ui.Raw(f'<span style="color:var(--malo);font-weight:600">{ui.esc(ui.monto(cont.importe(c)))}</span>') if c else ui.Raw("–")
+
+    t = cxc["total"]
+    ui.tabla(["Cliente", "Debe en total", "Atrasado"],
+             [[f["cliente"], ui.monto(cont.importe(f["por_cobrar"])), atraso(f["vencido"])] for f in filas],
+             numericas=(1, 2), sin_corte=(0,), etiqueta="Quién te debe", apilar=True,
+             pie=["Total", ui.monto(cont.importe(t["por_cobrar"])), ui.monto(cont.importe(t["vencido"]))])
+    st.caption("Suma todos los préstamos de cada cliente, a la fecha de hoy. «Atrasado» son las cuotas vencidas que aún no paga.")
