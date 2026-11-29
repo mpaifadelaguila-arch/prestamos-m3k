@@ -677,13 +677,13 @@ html body .stApp [class*="st-key-barra_movil"] {{ display:none !important; }}
   html body .stApp .m3k-cab .marca {{ font-size:.62rem; letter-spacing:.08em; }}
   html body .stApp [data-testid="stToolbarActions"] {{ display:none !important; }}
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_entrega__"]),
-  html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-modo_"]),
+  html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_modalidad__"]),
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_meses__"]),
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_cuando__"]),
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-mp_"]),
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-vc_"]) {{ flex-direction:row !important; flex-wrap:nowrap !important; gap:.4rem !important; }}
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_entrega__"]) > [data-testid="stColumn"],
-  html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-modo_"]) > [data-testid="stColumn"],
+  html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_modalidad__"]) > [data-testid="stColumn"],
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_meses__"]) > [data-testid="stColumn"],
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_cuando__"]) > [data-testid="stColumn"],
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-mp_"]) > [data-testid="stColumn"],
@@ -726,19 +726,6 @@ html body .stApp [class*="st-key-barra_movil"] {{ display:none !important; }}
   html body .stApp [class*="st-key-barra_movil"] [data-testid="stIconEmoji"], html body .stApp [class*="st-key-barra_movil"] [data-testid="stIconMaterial"] {{ display:block !important; flex:none !important; width:auto !important; height:auto !important; min-height:0 !important; font-size:1.5rem !important; line-height:1.3 !important; margin:0 0 .15rem !important; padding:0 !important; }}
   html body .stApp [class*="st-key-barra_movil"] a[data-testid="stPageLink-NavLink"] p, html body .stApp [class*="st-key-barra_movil"] [data-testid="stPopover"] button p {{ display:block !important; flex:none !important; margin:0 !important; padding:0 !important; font-size:.72rem !important; line-height:1.25 !important; height:auto !important; white-space:nowrap !important; }}
   html body .stApp [class*="st-key-barra_movil"] a[data-testid="stPageLink-NavLink"] > div, html body .stApp [class*="st-key-barra_movil"] [data-testid="stPopover"] button > div {{ gap:.15rem !important; height:auto !important; }}
-  /* Nuevo crédito: las tres modalidades como fichas pequeñas (foto y nombre) y el detalle de la elegida debajo */
-  html body .stApp [class*="st-key-modo_"] .m3k-modo {{ padding:.5rem .3rem .55rem; transform:none !important; }}
-  html body .stApp .st-key-modos_fila [data-testid="stHorizontalBlock"] {{ flex-direction:row !important; flex-wrap:nowrap !important; gap:.45rem !important; }}
-  html body .stApp .st-key-modos_fila [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {{ min-width:0 !important; width:auto !important; flex:1 1 0 !important; }}
-  html body .stApp [class*="st-key-modo_"] .m3k-modo .cab {{ flex-direction:column; align-items:center; gap:.3rem; text-align:center; margin:0; }}
-  html body .stApp [class*="st-key-modo_"] .m3k-modo .marca {{ top:.3rem; right:.3rem; width:18px; height:18px; font-size:.65rem; }}
-  html body .stApp [class*="st-key-modo_"] .m3k-modo .foto {{ width:56px; height:56px; }}
-  html body .stApp [class*="st-key-modo_"] .m3k-modo :is(.sub, .det) {{ display:none; }}
-  html body .stApp [class*="st-key-modo_"] .m3k-modo b {{ font-size:.9rem; }}
-  html body .stApp .m3k-modo-det {{ display:block; margin:.5rem 0 .8rem; }}
-  html body .stApp .m3k-modo-det .m3k-modo {{ padding:.7rem .85rem; }}
-  html body .stApp .m3k-modo-det .m3k-modo .foto {{ width:44px; height:44px; }}
-  html body .stApp .m3k-modo-det .m3k-modo .marca {{ display:none; }}
   html body .stApp .m3k-modo ul {{ font-size:.8rem; line-height:1.45; }}
   /* accesos directos de Inicio: 2 por línea */
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-qa_"]) {{ display:flex !important; flex-direction:row !important; flex-wrap:wrap !important; gap:.4rem !important; }}
@@ -1041,37 +1028,47 @@ html body .stApp [data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria
 [data-testid="stDialog"] .m3k-recibo {{ background:#F4F4F2 !important; }}
 [data-testid="stDialog"] .m3k-recibo .anul {{ color:#B3261E !important; }}
 [data-testid="stDialog"] [data-testid="stCaptionContainer"] * {{ color:#B6BED0 !important; }}
-/* ===== Nuevo préstamo: modalidades como tarjetas con foto; toda la tarjeta se pulsa (un botón invisible la cubre) ===== */
-.m3k-modo-det {{ display:none; }}
-.st-key-modos_fila [data-testid="stHorizontalBlock"] {{ align-items:stretch !important; }}
-.st-key-modos_fila [data-testid="stColumn"] div:has(.m3k-modo) {{ height:100%; margin:0 !important; }}
-[class*="st-key-modo_"]:not([class*="st-key-modo_btn_"]) {{ position:relative; gap:0 !important; }}
-[class*="st-key-modo_"] .m3k-modo {{ height:100%; box-sizing:border-box; margin:0; }}
-html body .stApp [class*="st-key-modo_btn_"] {{ position:absolute !important; inset:0; z-index:2; margin:0 !important; }}
-html body .stApp [class*="st-key-modo_btn_"] :is(.stButton, [data-testid="stTooltipHoverTarget"], button) {{ height:100% !important; width:100% !important; }}
-html body .stApp [class*="st-key-modo_btn_"] button {{ opacity:0 !important; cursor:pointer; }}
-.m3k-modo {{ position:relative; }}
-.m3k-modo .cab {{ display:flex; flex-direction:column; align-items:flex-start; gap:.35rem; margin-bottom:.35rem; }}
-.m3k-modo-det .m3k-modo .cab {{ flex-direction:row; align-items:center; gap:.7rem; }}
-.m3k-modo .foto {{ width:68px; height:68px; object-fit:contain; flex:none; filter:saturate(.85); transition:transform .25s cubic-bezier(.23,1,.32,1), filter .25s cubic-bezier(.23,1,.32,1); }}
-.m3k-modo.sel .foto {{ filter:none; }}
-.m3k-modo .marca {{ position:absolute; top:.5rem; right:.5rem; width:22px; height:22px; border-radius:50%; background:#B8F53A; color:#0A1A05; font-size:.75rem; font-weight:800;
-  display:flex; align-items:center; justify-content:center; opacity:0; transform:scale(.6); transition:opacity .2s cubic-bezier(.23,1,.32,1), transform .2s cubic-bezier(.23,1,.32,1); }}
-.m3k-modo.sel .marca {{ opacity:1; transform:none; }}
-.m3k-modo.sel {{ box-shadow:0 0 0 3px rgba(184,245,58,.14), 0 10px 26px rgba(0,0,0,.35); }}
-[class*="st-key-modo_"]:has(button:focus-visible) .m3k-modo {{ outline:2px solid #B8F53A; outline-offset:2px; }}
-@media (hover:hover) {{
-  [class*="st-key-modo_"]:hover .m3k-modo {{ border-color:#B8F53A; transform:translateY(-2px); }}
-  [class*="st-key-modo_"]:hover .m3k-modo .foto {{ transform:scale(1.06); filter:none; }}
+/* ===== Nuevo préstamo: una imagen central que cambia con la modalidad y las tres opciones alrededor, en órbita ===== */
+html body .stApp .st-key-orbita {{ position:relative; flex:0 0 auto !important; height:320px !important; min-height:320px; gap:0 !important; }}
+.st-key-orbita div:has(.m3k-orbita) {{ height:100%; margin:0 !important; }}
+.st-key-orbita [data-testid="stElementContainer"]:has(.m3k-orbita) {{ position:absolute; inset:0; }}
+.m3k-orbita {{ position:absolute; inset:0; pointer-events:none; }}
+.m3k-orbita .anillo, .m3k-orbita .puntos, .m3k-orbita .centro {{ position:absolute; left:50%; top:50%; border-radius:50%; }}
+.m3k-orbita .anillo {{ width:236px; height:236px; margin:-118px 0 0 -118px; border:2px dashed #34457A; animation:m3k-gira 60s linear infinite; }}
+.m3k-orbita .puntos {{ width:236px; height:236px; margin:-118px 0 0 -118px; animation:m3k-gira 14s linear infinite; }}
+.m3k-orbita .puntos i {{ position:absolute; width:12px; height:12px; border-radius:50%; margin:-6px 0 0 -6px; box-shadow:0 0 12px currentColor; }}
+.m3k-orbita .puntos i:nth-child(1) {{ left:50%; top:0; background:#B8F53A; color:#B8F53A; }}
+.m3k-orbita .puntos i:nth-child(2) {{ left:93.3%; top:75%; background:#7C6CF0; color:#7C6CF0; }}
+.m3k-orbita .puntos i:nth-child(3) {{ left:6.7%; top:75%; background:#F5A524; color:#F5A524; }}
+.m3k-orbita .centro {{ width:172px; height:172px; margin:-86px 0 0 -86px; object-fit:cover; background:#111A2E;
+  box-shadow:0 0 0 6px rgba(124,108,240,.20), 0 0 0 14px rgba(124,108,240,.07), 0 18px 40px rgba(0,0,0,.5); animation:m3k-centro .3s cubic-bezier(.23,1,.32,1) both; }}
+@keyframes m3k-gira {{ to {{ transform:rotate(360deg); }} }}
+@keyframes m3k-centro {{ from {{ opacity:0; transform:scale(.86) rotate(-8deg); }} to {{ opacity:1; transform:none; }} }}
+html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] {{ position:absolute !important; z-index:3; width:max-content !important; margin:0 !important; transform:translate(-50%,-50%); }}
+html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] p {{ white-space:nowrap !important; }}
+html body .stApp .st-key-orbita .st-key-modo_btn_diario {{ left:calc(50% - 105px); top:calc(50% - 128px); }}
+html body .stApp .st-key-orbita .st-key-modo_btn_semanal {{ left:calc(50% + 105px); top:calc(50% - 128px); }}
+html body .stApp .st-key-orbita .st-key-modo_btn_mensual {{ left:50%; top:calc(50% + 134px); }}
+html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] button {{ width:auto !important; white-space:nowrap; border-radius:999px !important; padding:.5rem 1rem !important; min-height:0;
+  box-shadow:0 8px 20px rgba(0,0,0,.4); transition:transform .2s cubic-bezier(.23,1,.32,1), box-shadow .2s cubic-bezier(.23,1,.32,1); }}
+html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] button[kind="secondary"] {{ background:#111A2E !important; border:1px solid #2C3B63 !important; }}
+html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] button[kind="secondary"] * {{ color:#E4E8F2 !important; }}
+html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] button[kind="primary"] {{ background:#B8F53A !important; border:1px solid #B8F53A !important; box-shadow:0 0 0 4px rgba(184,245,58,.18), 0 8px 22px rgba(184,245,58,.25); }}
+html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] button[kind="primary"] * {{ color:#0A1A05 !important; font-weight:700 !important; }}
+@media (hover:hover) {{ html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] button:hover {{ transform:scale(1.06); border-color:#B8F53A !important; }} }}
+@media (prefers-reduced-motion: reduce) {{ .m3k-orbita .anillo, .m3k-orbita .puntos, .m3k-orbita .centro {{ animation:none !important; }} }}
+@media (max-width: 640px) {{
+  html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] button {{ padding:.45rem .8rem !important; }}
 }}
-@media (prefers-reduced-motion: reduce) {{ .m3k-modo .foto, .m3k-modo .marca {{ transition:none; }} }}
 /* ===== Inicio: figura a la derecha del banner, solo en pantallas anchas ===== */
 .m3k-hero .fig {{ display:none; }}
 @media (min-width: 1100px) {{
-  html body .stApp .m3k-hero.con-fig {{ grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 150px; }}
-  html body .stApp .m3k-hero.con-fig .fig {{ display:block; align-self:end; justify-self:center; width:150px; height:auto; margin:-.4rem 0 -1.3rem; position:relative; z-index:1;
-    filter:drop-shadow(0 8px 18px rgba(0,0,0,.45)); pointer-events:none; }}
+  html body .stApp .m3k-hero.con-fig {{ grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 250px; }}
+  html body .stApp .m3k-hero.con-fig .fig {{ display:block; align-self:center; justify-self:center; width:250px; height:250px; object-fit:contain; margin:-.9rem 0; position:relative; z-index:1;
+    filter:drop-shadow(0 10px 22px rgba(0,0,0,.5)); pointer-events:none; animation:m3k-flota 6s ease-in-out infinite; }}
 }}
+@keyframes m3k-flota {{ 0%, 100% {{ transform:translateY(0); }} 50% {{ transform:translateY(-6px); }} }}
+@media (prefers-reduced-motion: reduce) {{ html body .stApp .m3k-hero .fig {{ animation:none !important; }} }}
 </style>
 """
 
