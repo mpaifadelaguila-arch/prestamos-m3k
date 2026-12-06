@@ -7,11 +7,12 @@ import datos
 import drive_json
 import estilos as ui
 import operaciones as ops
+from vistas import cierre
 
 
 def mostrar() -> None:
     db = datos.cargar()
-    ui.encabezado("Configuración", "Parámetros, respaldo y registro de cambios")
+    ui.encabezado("Configuración", "Parámetros, respaldo, cierre del mes y registro de cambios")
 
     st.subheader("Parámetros", anchor=False)
     with st.form("form_config"):
@@ -50,6 +51,9 @@ def mostrar() -> None:
                 datos.reemplazar(nueva)
                 ui.avisar("ok", "Respaldo restaurado.")
                 st.rerun()
+
+    st.subheader("Cierre del mes", anchor=False)
+    cierre.seccion(db, calc.hoy())
 
     st.subheader("Auditoría", anchor=False)
     if not db["auditoria"]:

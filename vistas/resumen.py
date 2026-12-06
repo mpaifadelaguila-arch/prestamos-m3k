@@ -1,4 +1,4 @@
-"""Resultados: un tablero en una sola pantalla, filtrable por modalidad y por mes, con el detalle contable y el cierre del mes debajo."""
+"""Resultados: un tablero en una sola pantalla, filtrable por modalidad y por mes."""
 
 import streamlit as st
 
@@ -7,7 +7,6 @@ import datos
 import estilos as ui
 import graficos as g
 import navegacion as nav
-from vistas import cierre, reportes
 
 MESES_LARGO = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "setiembre", "octubre", "noviembre", "diciembre"]
 TODAS, TODOS = "Todas", "Todos los meses"
@@ -102,10 +101,3 @@ def mostrar() -> None:
     p_mora = g.panel("Morosidad: lo que te deben, por antigüedad", cuerpo_m,
                      f"Estado de hoy {de_que}. Morosidad = lo vencido ÷ lo que te deben.")
     st.markdown(f'<div class="m3k-panelera">{p_cobros}{p_ganancia}{p_capital}{p_mora}</div>', unsafe_allow_html=True)
-
-    with st.expander("Detalle contable y por cliente", icon=":material/table_chart:"):
-        reportes.de_un_vistazo(db, hoy)
-        st.subheader("Por periodo", anchor=False)
-        reportes.cuerpo(db, hoy)
-    with st.expander("Cierre del mes", icon=":material/lock:"):
-        cierre.seccion(db, hoy)
