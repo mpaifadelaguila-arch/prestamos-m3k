@@ -542,7 +542,7 @@ def _interes_que_vence_c(prestamo: dict, en_mes) -> int:
 
 
 def tablero(db: dict, evals: dict[str, dict], al_dia, modalidad: str | None = None, mes: tuple[int, int] | None = None,
-            meses_serie: int = 6) -> dict:
+            meses_serie: int = 6, capitales: dict[str, float] | None = None) -> dict:
     """Cifras del tablero. `modalidad` filtra los créditos (None = todas) y `mes` = (año, mes) filtra lo que pasó en ese mes (None = desde siempre).
 
     Flujo (depende del mes): capital invertido (créditos entregados), capital recuperado, cobros, ganancia real y ganancia proyectada.
@@ -554,7 +554,7 @@ def tablero(db: dict, evals: dict[str, dict], al_dia, modalidad: str | None = No
         return mes is None or (f.year, f.month) == tuple(mes)
 
     propios = {p["id"]: p for p in db["prestamos"] if not p.get("anulado") and (modalidad is None or p["modalidad"] == modalidad)}
-    capitales = capital_por_pago(db)
+    capitales = capitales if capitales is not None else capital_por_pago(db)
 
     def cobros_de(ids: dict, solo_mes: bool) -> list[dict]:
         return [p for p in db["pagos"] if not p.get("anulado") and p["prestamo_id"] in ids and (not solo_mes or en_mes(p["fecha"]))]
@@ -570,6 +570,16 @@ def tablero(db: dict, evals: dict[str, dict], al_dia, modalidad: str | None = No
     todos = cobros_de(propios, False)
     invertido_total_c = sum(a_centimos(p["monto"]) for p in propios.values())
     recuperado_total_c = sum(a_centimos(capitales.get(p["id"], 0.0)) for p in todos)
+    ganancia_total_c = sum(a_centimos(p["monto_cuota"]) - a_centimos(capitales.get(p["id"], 0.0)) + a_centimos(p.get("monto_mora", 0)) for p in todos)
+
+    medios_cobro: dict[str, int] = {}
+    for p in pagos:
+        k = p.get("metodo") or "Efectivo"
+        medios_cobro[k] = medios_cobro.get(k, 0) + a_centimos(p["monto_cuota"]) + a_centimos(p.get("monto_mora", 0))
+    medios_entrega: dict[str, int] = {}
+    for p in entregados:
+        k = p.get("entrega") or "Efectivo"
+        medios_entrega[k] = medios_entrega.get(k, 0) + a_centimos(p["monto"])
 
     activos = [p for p in propios.values() if evals[p["id"]]["estado"] in ("vigente", "vencido")]
     por_cobrar = sum(evals[p["id"]]["saldo"] for p in activos)
@@ -598,8 +608,16 @@ def tablero(db: dict, evals: dict[str, dict], al_dia, modalidad: str | None = No
         pagos_m = cobros_de(suyos, True)
         interes_m = sum(a_centimos(p["monto_cuota"]) - a_centimos(capitales.get(p["id"], 0.0)) + a_centimos(p.get("monto_mora", 0)) for p in pagos_m)
         entregados_m = [p for p in suyos.values() if en_mes(p["fecha_desembolso"])]
+        todos_m = cobros_de(suyos, False)
+        invertido_m_c = sum(a_centimos(p["monto"]) for p in suyos.values())
+        recuperado_m_c = sum(a_centimos(capitales.get(p["id"], 0.0)) for p in todos_m)
+        ganancia_m_c = sum(a_centimos(p["monto_cuota"]) - a_centimos(capitales.get(p["id"], 0.0)) + a_centimos(p.get("monto_mora", 0)) for p in todos_m)
         comparacion.append({
             "modalidad": clave, "nombre": datos_m["nombre"], "creditos": len(entregados_m),
+            "creditos_total": len(suyos), "invertido_total": de_centimos(invertido_m_c), "recuperado_total": de_centimos(recuperado_m_c),
+            "ganancia_total": de_centimos(ganancia_m_c),
+            "por_cada_100": round(ganancia_m_c / invertido_m_c * 100, 2) if invertido_m_c else 0.0,
+            "volvio_pct": (recuperado_m_c / invertido_m_c) if invertido_m_c else 0.0,
             "invertido": de_centimos(sum(a_centimos(p["monto"]) for p in entregados_m)),
             "ganancia_real": de_centimos(interes_m),
             "ganancia_proyectada": de_centimos(sum(_interes_que_vence_c(p, en_mes) for p in suyos.values())),
@@ -615,6 +633,9 @@ def tablero(db: dict, evals: dict[str, dict], al_dia, modalidad: str | None = No
         "ganancia_proyectada": de_centimos(proyectada_c),
         "avance_ganancia": (ganancia_c / proyectada_c) if proyectada_c > 0 else 0.0,
         "invertido_total": de_centimos(invertido_total_c), "recuperado_total": de_centimos(recuperado_total_c),
+        "ganancia_total": de_centimos(ganancia_total_c),
+        "medios_cobro": {k: de_centimos(v) for k, v in medios_cobro.items()},
+        "medios_entrega": {k: de_centimos(v) for k, v in medios_entrega.items()},
         "capital_en_calle": round(sum(evals[p["id"]]["capital_pendiente"] for p in activos), 2),
         "por_cobrar": round(por_cobrar, 2), "vencido": round(vencido, 2),
         "cuotas_vencidas": sum(evals[p["id"]]["cuotas_vencidas"] for p in activos),
@@ -639,3 +660,171 @@ def meses_con_movimiento(db: dict, al_dia) -> list[tuple[int, int]]:
             f = fecha(p["fecha"])
             vistos.add((f.year, f.month))
     return sorted(vistos, reverse=True)
+
+
+def _activos_propios(db: dict, evals: dict[str, dict], modalidad: str | None):
+    return [p for p in db["prestamos"] if not p.get("anulado") and (modalidad is None or p["modalidad"] == modalidad)
+            and evals[p["id"]]["estado"] in ("vigente", "vencido")]
+
+
+def cobros_esperados(db: dict, evals: dict[str, dict], al_dia, modalidad: str | None = None) -> dict:
+    """Lo que debería entrar: lo ya atrasado, lo de hoy y cuatro tramos de 7 días (1-7, 8-14, 15-21, 22-28 días desde hoy)."""
+    al_dia = fecha(al_dia)
+    tramos = [("Atrasado", 0), ("Hoy", 0), ("1-7 días", 0), ("8-14 días", 0), ("15-21 días", 0), ("22-28 días", 0)]
+    montos = [0] * len(tramos)
+    for pr in _activos_propios(db, evals, modalidad):
+        for c in evals[pr["id"]]["cuotas"]:
+            if c["saldo"] <= 0:
+                continue
+            dias = (c["vence"] - al_dia).days
+            if dias < 0:
+                i = 0
+            elif dias == 0:
+                i = 1
+            elif dias <= 28:
+                i = 2 + (dias - 1) // 7
+            else:
+                continue
+            montos[i] += a_centimos(c["saldo"])
+    filas = [{"etiqueta": t, "monto": de_centimos(m)} for (t, _), m in zip(tramos, montos)]
+    liquidez = resumen_caja(db)["liquidez"]
+    entra = de_centimos(sum(montos[1:]))  # lo atrasado no tiene fecha segura de llegada, no se cuenta en la proyección de caja
+    return {"filas": filas, "caja_hoy": round(float(liquidez), 2), "entra_28": entra, "caja_28": round(float(liquidez) + entra, 2),
+            "atrasado": filas[0]["monto"]}
+
+
+def ranking_clientes(db: dict, evals: dict[str, dict], modalidad: str | None = None, n: int = 6) -> list[dict]:
+    """Los clientes que más te deben hoy, con semáforo: rojo (2 o más cuotas vencidas o más de 7 días de atraso), amarillo (alguna vencida) o verde."""
+    nombres = {c["id"]: c.get("nombre", "—") for c in db["clientes"]}
+    por_cliente: dict[str, dict] = {}
+    for pr in _activos_propios(db, evals, modalidad):
+        ev = evals[pr["id"]]
+        f = por_cliente.setdefault(pr["cliente_id"], {"cliente": nombres.get(pr["cliente_id"], "—"), "debe_c": 0, "vencido_c": 0,
+                                                       "cuotas_vencidas": 0, "atraso_max": 0, "creditos": 0})
+        f["debe_c"] += a_centimos(ev["saldo"])
+        f["vencido_c"] += a_centimos(ev["vencido"])
+        f["cuotas_vencidas"] += ev["cuotas_vencidas"]
+        f["atraso_max"] = max(f["atraso_max"], ev["atraso_max"])
+        f["creditos"] += 1
+    filas = []
+    for f in por_cliente.values():
+        if f["cuotas_vencidas"] >= 2 or f["atraso_max"] > 7:
+            semaforo = "rojo"
+        elif f["cuotas_vencidas"] >= 1:
+            semaforo = "amarillo"
+        else:
+            semaforo = "verde"
+        filas.append({"cliente": f["cliente"], "debe": de_centimos(f["debe_c"]), "vencido": de_centimos(f["vencido_c"]),
+                      "cuotas_vencidas": f["cuotas_vencidas"], "atraso_max": f["atraso_max"], "creditos": f["creditos"], "semaforo": semaforo})
+    filas.sort(key=lambda f: (-f["debe"], f["cliente"]))
+    return filas[:n]
+
+
+def cumplimiento(db: dict, evals: dict[str, dict], al_dia, modalidad: str | None = None, mes: tuple[int, int] | None = None) -> dict:
+    """De las cuotas que vencen en el mes (o, sin mes, de todas las que ya vencieron hasta hoy): cuánto era y cuánto se cobró."""
+    al_dia = fecha(al_dia)
+    esperado = cobrado = n = pagadas = 0
+    for pr in db["prestamos"]:
+        if pr.get("anulado") or (modalidad and pr["modalidad"] != modalidad):
+            continue
+        for c in evals[pr["id"]]["cuotas"]:
+            v = c["vence"]
+            if (mes is not None and (v.year, v.month) != tuple(mes)) or (mes is None and v > al_dia):
+                continue
+            esperado += a_centimos(c["monto"])
+            cobrado += a_centimos(c["pagado"])
+            n += 1
+            pagadas += 1 if c["estado"] == "pagada" else 0
+    return {"esperado": de_centimos(esperado), "cobrado": de_centimos(cobrado), "falta": de_centimos(esperado - cobrado),
+            "cuotas": n, "cuotas_pagadas": pagadas, "pct": (cobrado / esperado) if esperado else 0.0}
+
+
+def alertas(db: dict, evals: dict[str, dict], al_dia) -> list[dict]:
+    """Avisos para actuar hoy: cuotas de hoy y de mañana, clientes con 2 o más cuotas atrasadas y caja baja. `tono`: malo, aviso o info."""
+    al_dia = fecha(al_dia)
+    manana = al_dia + timedelta(days=1)
+    if manana.weekday() == 6:
+        manana += timedelta(days=1)
+    out = []
+    hoy_c = man_c = nh = nm = 0
+    por_cliente: dict[str, int] = {}
+    nombres = {c["id"]: c.get("nombre", "—") for c in db["clientes"]}
+    for pr in _activos_propios(db, evals, None):
+        ev = evals[pr["id"]]
+        for c in ev["cuotas"]:
+            if c["saldo"] <= 0:
+                continue
+            if c["vence"] == al_dia:
+                hoy_c, nh = hoy_c + a_centimos(c["saldo"]), nh + 1
+            elif c["vence"] == manana:
+                man_c, nm = man_c + a_centimos(c["saldo"]), nm + 1
+        if ev["cuotas_vencidas"]:
+            por_cliente[pr["cliente_id"]] = por_cliente.get(pr["cliente_id"], 0) + ev["cuotas_vencidas"]
+    if nh:
+        out.append({"tono": "info", "texto": f"Hoy vencen {nh} cuota(s) por S/ {de_centimos(hoy_c):,.2f}"})
+    if nm:
+        out.append({"tono": "info", "texto": f"Mañana vencen {nm} cuota(s) por S/ {de_centimos(man_c):,.2f}"})
+    graves = sorted((nombres.get(k, "—") for k, v in por_cliente.items() if v >= 2))
+    if graves:
+        out.append({"tono": "malo", "texto": f"{len(graves)} cliente(s) con 2 o más cuotas atrasadas: " + ", ".join(graves[:3]) + ("…" if len(graves) > 3 else "")})
+    caja = resumen_caja(db)
+    liquidez = float(caja["liquidez"])
+    en_calle = sum(evals[p["id"]]["capital_pendiente"] for p in _activos_propios(db, evals, None))
+    if liquidez < 0:
+        out.append({"tono": "malo", "texto": f"Caja negativa: S/ {liquidez:,.2f}"})
+    elif (liquidez + en_calle) > 0 and liquidez < 0.05 * (liquidez + en_calle):
+        out.append({"tono": "aviso", "texto": f"Caja baja: S/ {liquidez:,.2f} (menos del 5 % de tu capital)"})
+    return out
+
+
+def calendario_mes(db: dict, evals: dict[str, dict], al_dia, modalidad: str | None, anio: int, mes: int) -> dict[int, dict]:
+    """Por día del mes: lo que vencía, lo que se cobró ese día y lo que sigue atrasado de las cuotas de ese día."""
+    al_dia = fecha(al_dia)
+    dias: dict[int, dict] = {}
+
+    def dia(d: int) -> dict:
+        return dias.setdefault(d, {"esperado_c": 0, "cobrado_c": 0, "pendiente_c": 0})
+    ids = set()
+    for pr in db["prestamos"]:
+        if pr.get("anulado") or (modalidad and pr["modalidad"] != modalidad):
+            continue
+        ids.add(pr["id"])
+        for c in evals[pr["id"]]["cuotas"]:
+            if (c["vence"].year, c["vence"].month) == (anio, mes):
+                f = dia(c["vence"].day)
+                f["esperado_c"] += a_centimos(c["monto"])
+                if c["saldo"] > 0 and c["vence"] < al_dia:
+                    f["pendiente_c"] += a_centimos(c["saldo"])
+    for p in db["pagos"]:
+        if p.get("anulado") or p["prestamo_id"] not in ids:
+            continue
+        f_ = fecha(p["fecha"])
+        if (f_.year, f_.month) == (anio, mes):
+            dia(f_.day)["cobrado_c"] += a_centimos(p["monto_cuota"]) + a_centimos(p.get("monto_mora", 0))
+    return {d: {"esperado": de_centimos(v["esperado_c"]), "cobrado": de_centimos(v["cobrado_c"]), "pendiente": de_centimos(v["pendiente_c"])}
+            for d, v in dias.items()}
+
+
+def serie_ganancia(db: dict, evals: dict[str, dict], al_dia, modalidad: str | None, fin: tuple[int, int], n: int = 8,
+                   capitales: dict[str, float] | None = None) -> list[dict]:
+    """Ganancia real y proyectada ACUMULADAS mes a mes, desde el primer mes con movimiento hasta `fin`; devuelve los últimos `n` meses."""
+    capitales = capitales if capitales is not None else capital_por_pago(db)
+    fechas = [fecha(p["fecha_desembolso"]) for p in db["prestamos"] if not p.get("anulado")] + \
+             [fecha(p["fecha"]) for p in db["pagos"] if not p.get("anulado")]
+    if not fechas:
+        return []
+    ini = (min(fechas).year, min(fechas).month)
+    fin = tuple(fin)
+    ini = max(ini, (fin[0] - 3, fin[1]))  # como máximo 36 meses hacia atrás
+    meses, (a, m) = [], ini
+    while (a, m) <= fin:
+        meses.append((a, m))
+        a, m = (a + 1, 1) if m == 12 else (a, m + 1)
+    real = proy = 0.0
+    filas = []
+    for (a, m) in meses:
+        t = tablero(db, evals, al_dia, modalidad, (a, m), meses_serie=1, capitales=capitales)
+        real += t["ganancia_real"]
+        proy += t["ganancia_proyectada"]
+        filas.append({"anio": a, "mes": m, "real": round(real, 2), "proyectada": round(proy, 2)})
+    return filas[-n:]

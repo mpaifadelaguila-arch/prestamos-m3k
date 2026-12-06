@@ -106,3 +106,10 @@ def test_semanas_con_palabras_y_todo_al_dia():
     html = g.semanas(calc.cuotas_por_semana(db, ev, HOY))
     assert "Faltan S/ 180.00" in html and "Por cobrar" in html and "Completo" in html and "Esta semana" in html
     assert "nada está vencido" in g.todo_al_dia(660.0) and "S/ 660.00" in g.todo_al_dia(660.0)
+
+
+def test_pdf_del_tablero_se_genera():
+    import tablero_pdf
+    pdf = tablero_pdf.generar("Resultados", "Todas las modalidades · todos los meses", [("Cobros", "S/ 100.00", "2 cobros")],
+                              [("Cobros esperados", ["Tramo", "Monto"], [["Hoy", "S/ 50.00"]])], ["Hoy vencen 1 cuota(s)"])
+    assert pdf[:4] == b"%PDF" and len(pdf) > 1500

@@ -194,6 +194,91 @@ def comparar(filas: list[tuple[str, float, float]]) -> str:
     return f'<div class="m3k-cascada">{"".join(out)}</div>'
 
 
+def lineas(meses: list[str], real: list[float], proyectada: list[float]) -> str:
+    """Dos curvas acumuladas mes a mes: la ganancia real (llena) y la proyectada (punteada), con los valores finales debajo."""
+    if len(meses) < 2:
+        return '<div class="m3k-aldia"><span>Se necesitan al menos dos meses con movimiento para dibujar la curva.</span></div>'
+    mayor = max(max(real), max(proyectada), 1.0)
+    n = len(meses) - 1
+
+    def trazo(valores: list[float]) -> str:
+        return " ".join(f'{"M" if i == 0 else "L"}{i / n * 600:.1f} {128 - v / mayor * 108:.1f}' for i, v in enumerate(valores))
+    rejilla = "".join(f'<line x1="0" x2="600" y1="{y}" y2="{y}" stroke="#2A2A2D" stroke-width="1" vector-effect="non-scaling-stroke"/>' for y in (20, 74, 128))
+    svg = (f'<svg class="lin" viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label="Ganancia real y proyectada acumuladas">{rejilla}'
+           f'<g class="revela"><path d="{trazo(real)} L600 140 L0 140 Z" fill="{ui.TONOS["ok"]}" fill-opacity=".10"/>'
+           f'<path d="{trazo(proyectada)}" fill="none" stroke="{ui.TONOS["info"]}" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>'
+           f'<path d="{trazo(real)}" fill="none" stroke="{ui.TONOS["ok"]}" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg>')
+    rotulos = "".join(f"<span>{ui.esc(m)}</span>" for m in meses)
+    leyenda = (f'<div class="leyenda"><span><i style="background:{ui.TONOS["ok"]}"></i>Real: <b class="num">{ui.soles(real[-1])}</b></span>'
+               f'<span><i style="background:{ui.TONOS["info"]}"></i>Proyectada: <b class="num">{ui.soles(proyectada[-1])}</b></span></div>')
+    return f'{svg}<div class="m3k-ejex">{rotulos}</div>{leyenda}'
+
+
+def ranking(filas: list[dict]) -> str:
+    """Clientes que más te deben, con la barra en el color de su semáforo y una nota de atraso."""
+    if not filas:
+        return '<div class="m3k-aldia"><span>Nadie te debe en este momento.</span></div>'
+    mayor = max(f["debe"] for f in filas) or 1
+    color = {"verde": ui.TONOS["ok"], "amarillo": ui.TONOS["aviso"], "rojo": ui.TONOS["malo"]}
+    out = []
+    for i, f in enumerate(filas):
+        nota = ("Al día" if f["semaforo"] == "verde"
+                else f'{f["cuotas_vencidas"]} cuota(s) · {f["atraso_max"]} d de atraso')
+        out.append(
+            f'<div class="fila"><span class="n" title="{ui.esc(f["cliente"])}">{ui.esc(f["cliente"])}'
+            f'<small style="display:block;color:{color[f["semaforo"]]}">{ui.esc(nota)}</small></span>'
+            f'<div class="pista"><i style="width:{max(3.0, f["debe"] / mayor * 100):.1f}%;background:{color[f["semaforo"]]};animation-delay:{i * 0.07:.2f}s"></i></div>'
+            f'<b class="num" style="white-space:nowrap">{ui.soles(f["debe"])}</b></div>')
+    return f'<div class="m3k-cascada">{"".join(out)}</div>'
+
+
+def rentabilidad(filas: list[dict]) -> str:
+    """Por modalidad: cuánto ganaste (real, ya cobrado) por cada S/ 100 prestados, y qué parte del capital ya volvió."""
+    if not filas:
+        return '<div class="m3k-aldia"><span>Aún no hay créditos para comparar.</span></div>'
+    mayor = max(f["por_cada_100"] for f in filas) or 1
+    out = []
+    for i, f in enumerate(filas):
+        out.append(
+            f'<div class="fila"><span class="n">{ui.esc(f["nombre"])}<small style="display:block;color:{ui.TEXTO_SUAVE}">'
+            f'{f["creditos_total"]} crédito(s) · {f["volvio_pct"] * 100:.0f} % del capital ya volvió</small></span>'
+            f'<div class="pista"><i style="width:{max(3.0, f["por_cada_100"] / mayor * 100) if f["por_cada_100"] else 0:.1f}%;background:{ui.TONOS["ok"]};animation-delay:{i * 0.07:.2f}s"></i></div>'
+            f'<b class="num" style="white-space:nowrap">{ui.soles(f["por_cada_100"])}</b></div>')
+    return f'<div class="m3k-cascada">{"".join(out)}</div>'
+
+
+def calendario(anio: int, mes: int, dias: dict, hoy) -> str:
+    """Calendario del mes (lunes a domingo): el verde es lo cobrado ese día, el punto rojo es lo que sigue atrasado de las cuotas de ese día."""
+    import calendar
+    mayor = max((d["cobrado"] for d in dias.values()), default=0) or 1
+    cab = "".join(f'<div class="cab">{d}</div>' for d in DIAS)
+    celdas = []
+    for semana in calendar.Calendar(firstweekday=0).monthdayscalendar(anio, mes):
+        for k, d in enumerate(semana):
+            if d == 0:
+                celdas.append('<div class="dia vacio"></div>')
+                continue
+            info = dias.get(d, {"esperado": 0, "cobrado": 0, "pendiente": 0})
+            alfa = 0.0 if not info["cobrado"] else 0.18 + 0.62 * info["cobrado"] / mayor
+            fondo = f"background:rgba(126,220,106,{alfa:.2f});" if alfa else ""
+            hoy_cls = " hoy" if (anio, mes, d) == (hoy.year, hoy.month, hoy.day) else ""
+            dom = " dom" if k == 6 else ""
+            monto = f'<span class="m num">{_corto(info["cobrado"])}</span>' if info["cobrado"] else ""
+            punto = '<i class="p"></i>' if info["pendiente"] else ""
+            tip = f'{d}: vencía {ui.soles(info["esperado"])} · cobrado {ui.soles(info["cobrado"])}' + (f' · atrasado {ui.soles(info["pendiente"])}' if info["pendiente"] else "")
+            celdas.append(f'<div class="dia{hoy_cls}{dom}" style="{fondo}" title="{ui.esc(tip)}"><b>{d}</b>{monto}{punto}</div>')
+    leyenda = '<div class="leyenda"><span><i style="background:rgba(126,220,106,.7)"></i>Cobrado ese día</span><span><i style="background:#FF5A4A"></i>Cuota de ese día aún atrasada</span></div>'
+    return f'<div class="m3k-cal">{cab}{"".join(celdas)}</div>{leyenda}'
+
+
+def alertas(lista: list[dict]) -> str:
+    """Franja de avisos para actuar hoy; si no hay ninguno, un mensaje de que todo está en orden."""
+    if not lista:
+        return '<div class="m3k-alertas"><span class="al ok">✓ Todo en orden: nada urgente hoy</span></div>'
+    iconos = {"malo": "⚠️", "aviso": "🔔", "info": "📅"}
+    return '<div class="m3k-alertas">' + "".join(f'<span class="al {a["tono"]}">{iconos.get(a["tono"], "•")} {ui.esc(a["texto"])}</span>' for a in lista) + "</div>"
+
+
 def cuotas(lista: list[dict]) -> str:
     """Una tarjeta por cuota (n, vence, monto, pagado, estado, atraso), con el color de su estado y lo pagado como barra."""
     tarjetas = []

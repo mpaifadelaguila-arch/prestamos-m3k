@@ -325,3 +325,51 @@ def test_tablero_cifras_y_filtros():
     assert {c["modalidad"] for c in t["comparacion"]} == {"semanal", "diario"}
     assert calc.meses_con_movimiento(db, HOY)[:2] == [(2026, 11), (2026, 10)]
     assert t["morosidad"] > 0 and t["vencido"] > 0
+
+
+def _escenario_tablero():
+    db, ana, luis = _db_base()
+    a = ops.crear_prestamo(db, ana["id"], 600, 20, "semanal", date(2026, 10, 19), n_cuotas=4, hoy_=HOY)
+    b = ops.crear_prestamo(db, luis["id"], 1000, 20, "diario", date(2026, 11, 2), hoy_=HOY)
+    ops.registrar_pago(db, a["id"], date(2026, 10, 27), 180, metodo="Yape", hoy_=HOY)
+    ops.registrar_pago(db, a["id"], date(2026, 11, 3), 180, hoy_=HOY)
+    return db, a, b
+
+
+def test_tablero_medios_de_pago_y_rentabilidad():
+    db, a, b = _escenario_tablero()
+    evals = calc.evaluar_cartera(db, HOY)
+    t = calc.tablero(db, evals, HOY)
+    assert t["medios_cobro"] == {"Yape": 180.0, "Efectivo": 180.0}
+    assert t["medios_entrega"] == {"Efectivo": 1600.0}
+    assert t["ganancia_total"] == 60.0
+    sem = next(c for c in t["comparacion"] if c["modalidad"] == "semanal")
+    assert sem["invertido_total"] == 600.0 and sem["por_cada_100"] == 10.0 and sem["volvio_pct"] == 0.5
+    assert calc.tablero(db, evals, HOY, mes=(2026, 10))["medios_cobro"] == {"Yape": 180.0}
+
+
+def test_cobros_esperados_ranking_y_cumplimiento():
+    db, a, b = _escenario_tablero()
+    evals = calc.evaluar_cartera(db, HOY)
+    e = calc.cobros_esperados(db, evals, HOY)
+    assert [f["etiqueta"] for f in e["filas"]][:2] == ["Atrasado", "Hoy"]
+    assert e["atrasado"] > 0 and round(e["caja_28"] - e["caja_hoy"], 2) == e["entra_28"]
+    r = calc.ranking_clientes(db, evals)
+    assert r[0]["debe"] >= r[-1]["debe"] and {f["semaforo"] for f in r} <= {"rojo", "amarillo", "verde"}
+    assert calc.ranking_clientes(db, evals, modalidad="semanal")[0]["cliente"].startswith("Ana")
+    c = calc.cumplimiento(db, evals, HOY, mes=(2026, 10))
+    assert c["esperado"] == 180.0 and c["cobrado"] == 180.0 and c["pct"] == 1.0 and c["cuotas_pagadas"] == 1
+    todo = calc.cumplimiento(db, evals, HOY)
+    assert todo["esperado"] >= todo["cobrado"] and 0 <= todo["pct"] <= 1
+
+
+def test_alertas_calendario_y_serie_de_ganancia():
+    db, a, b = _escenario_tablero()
+    evals = calc.evaluar_cartera(db, HOY)
+    textos = " ".join(x["texto"] for x in calc.alertas(db, evals, HOY))
+    assert "cuota" in textos or textos == ""
+    cal = calc.calendario_mes(db, evals, HOY, None, 2026, 11)
+    assert cal[3]["cobrado"] == 180.0 and cal[2]["esperado"] >= 180.0
+    s = calc.serie_ganancia(db, evals, HOY, None, (2026, 11), n=3)
+    assert [(x["anio"], x["mes"]) for x in s] == [(2026, 9), (2026, 10), (2026, 11)] or len(s) <= 3
+    assert s[-1]["real"] == 60.0 and s[-1]["proyectada"] >= s[-1]["real"] and s[-1]["real"] >= s[0]["real"]

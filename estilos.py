@@ -1105,8 +1105,39 @@ button.m3k-exito::after {{ content:"✓"; position:absolute; inset:0; display:gr
 @media (min-width: 1250px) {{ .m3k-panelera {{ grid-template-columns:repeat(4,minmax(0,1fr)); }} }}
 .m3k-panelera .m3k-dona {{ flex-direction:column; align-items:center; gap:.6rem; }}
 .m3k-panelera .m3k-dona ul {{ width:100%; }}
-.m3k-panelera .m3k-cascada .fila {{ grid-template-columns:minmax(70px,110px) 1fr; }}
-.m3k-panelera .m3k-cascada .fila b {{ grid-column:1 / -1; text-align:left; }}
+.m3k-panelera .m3k-cascada .fila {{ grid-template-columns:1fr auto; row-gap:.3rem; }}
+.m3k-panelera .m3k-cascada .fila .pista {{ grid-column:1 / -1; grid-row:2; }}
+.m3k-panelera .m3k-cascada .fila b {{ text-align:right; }}
+
+/* tablero ampliado: flechas de comparación, avisos, curva, calendario */
+.m3k-kpi .dl {{ display:inline-block; margin:.15rem 0 .1rem; padding:.08rem .5rem; border-radius:99px; font-size:.74rem; font-weight:700; white-space:nowrap; }}
+.m3k-kpi .dl.sube {{ background:rgba(126,220,106,.16); color:#8CE87A; }} .m3k-kpi .dl.baja {{ background:rgba(255,90,74,.16); color:#FF8A7C; }}
+.m3k-kpi .dl.igual {{ background:rgba(160,170,190,.16); color:#B6BED0; }}
+.m3k-kpi.heroe .dl {{ background:rgba(6,36,15,.18); color:#06240F; }}
+.m3k-alertas {{ display:flex; flex-wrap:wrap; gap:.5rem; margin:.1rem 0 .9rem; }}
+.m3k-alertas .al {{ padding:.38rem .8rem; border-radius:99px; font-size:.86rem; font-weight:600; border:1px solid #2B3A5F; background:#111A2E; color:#E4E4E7; }}
+.m3k-alertas .al.malo {{ border-color:rgba(255,90,74,.55); background:rgba(255,90,74,.10); color:#FFB3AA; }}
+.m3k-alertas .al.aviso {{ border-color:rgba(242,184,75,.55); background:rgba(242,184,75,.10); color:#F6D58F; }}
+.m3k-alertas .al.ok {{ border-color:rgba(126,220,106,.5); background:rgba(126,220,106,.10); color:#A8EE9A; }}
+.m3k-ejex {{ display:flex; justify-content:space-between; font-size:.72rem; color:#9AA3B8; margin-top:.15rem; }}
+.m3k-panel .leyenda {{ display:flex; flex-wrap:wrap; gap:.4rem 1rem; margin-top:.5rem; font-size:.82rem; color:#B6BED0; }}
+.m3k-panel .leyenda i {{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:.35rem; vertical-align:-1px; }}
+.m3k-cal {{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }}
+.m3k-cal .cab {{ text-align:center; font-size:.74rem; color:#9AA3B8; text-transform:uppercase; letter-spacing:.06em; padding-bottom:.15rem; }}
+.m3k-cal .dia {{ position:relative; min-height:58px; border-radius:10px; border:1px solid #1F2B47; background:#0F1830; padding:.3rem .45rem; display:flex; flex-direction:column; justify-content:space-between;
+  transition:transform .2s cubic-bezier(.23,1,.32,1), border-color .2s ease; }}
+.m3k-cal .dia.vacio {{ border:0; background:transparent; }} .m3k-cal .dia.dom {{ opacity:.45; }}
+.m3k-cal .dia b {{ font-size:.78rem; color:#C9D0E0; }} .m3k-cal .dia .m {{ font-size:.8rem; font-weight:700; color:#F4F4F2; text-align:right; }}
+.m3k-cal .dia.hoy {{ border-color:#B8F53A; box-shadow:0 0 0 1px rgba(184,245,58,.45); }}
+.m3k-cal .dia .p {{ position:absolute; top:7px; right:7px; width:8px; height:8px; border-radius:50%; background:#FF5A4A; box-shadow:0 0 8px rgba(255,90,74,.7); }}
+@media (hover:hover) {{ .m3k-cal .dia:not(.vacio):hover {{ transform:translateY(-2px); border-color:#4C8DFF; }} }}
+.m3k-panelera.uno {{ grid-template-columns:minmax(0,1fr); }}
+@media (max-width: 640px) {{ .m3k-cal .dia {{ min-height:44px; padding:.2rem .3rem; }} .m3k-cal .dia .m {{ font-size:.66rem; }} }}
+
+.m3k-panelera .ancho2 {{ grid-column:1 / -1; min-width:0; }}
+@media (min-width: 1250px) {{ .m3k-panelera .ancho2 {{ grid-column:span 2; }} }}
+.m3k-panelera .ancho2 .m3k-panel {{ height:100%; }}
+.m3k-panel .sub {{ font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; color:#9AA3B8; margin:.4rem 0 .3rem; }}
 </style>
 """
 
@@ -1287,8 +1318,9 @@ def kpis(items: list[dict]) -> None:
         tono = TONOS.get(it.get("tono", ""), BORDE)
         clase = "m3k-kpi heroe" if it.get("heroe") else "m3k-kpi"
         nota = f'<div class="nota">{esc(it["nota"])}</div>' if it.get("nota") else ""
+        delta = f'<div class="dl {esc(it["delta"][1])}">{esc(it["delta"][0])}</div>' if it.get("delta") else ""
         tarjetas.append(f'<div class="{clase}" style="--tono:{tono}"><div class="ic">{_icono_kpi(it["etiqueta"], it.get("icono"))}</div><div class="e">{esc(it["etiqueta"])}</div>'
-                        f'<div class="v">{esc(it["valor"])}</div>{nota}</div>')
+                        f'<div class="v">{esc(it["valor"])}</div>{delta}{nota}</div>')
     st.markdown(f'<div class="m3k-kpis">{"".join(tarjetas)}</div>', unsafe_allow_html=True)
 
 
