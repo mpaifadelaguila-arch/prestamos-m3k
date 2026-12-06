@@ -7,7 +7,6 @@ import streamlit.components.v1 as componentes
 
 import calculos as calc
 import compartir
-import contabilidad as cont
 import datos
 import estilos as ui
 import graficos as g
@@ -124,19 +123,3 @@ def mostrar() -> None:
         st.markdown(g.panel("Lo que vence desde mañana", g.proximos_dias(proximos, hoy), "Lo de hoy está arriba, en Cobranza. No se cuentan los domingos."), unsafe_allow_html=True)
     else:
         st.caption("No hay cuotas que venzan en los próximos días.")
-
-    with st.expander("Ver gráficos y más detalle", icon=":material/insights:"):
-        semanas = calc.cuotas_por_semana(db, evals, hoy)
-        if any(sm["esperado"] for sm in semanas):
-            st.subheader("Cartera", anchor=False)
-            izq = st
-            if True:
-                primera = next(k for k, sm in enumerate(semanas) if sm["esperado"] or sm["actual"])
-                semanas = semanas[min(primera, len(semanas) - 4):]
-                izq.markdown(g.panel("Cobrado frente a lo que vencía, por semana", g.semanas(semanas), "Cada grupo es una semana de lunes a sábado (la fecha es su lunes): en gris, lo que vencía; en verde, lo que ya se cobró de eso."),
-                             unsafe_allow_html=True)
-
-        serie = cont.serie_caja(cont.asientos(db, hoy, hoy), hoy, 30)
-        if len({v for _, v in serie}) > 1:
-            st.subheader("Caja", anchor=False)
-            st.markdown(g.panel("Dinero disponible, últimos 30 días", g.linea(serie)), unsafe_allow_html=True)
