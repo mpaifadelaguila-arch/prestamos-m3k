@@ -369,7 +369,9 @@ def test_alertas_calendario_y_serie_de_ganancia():
     textos = " ".join(x["texto"] for x in calc.alertas(db, evals, HOY))
     assert "cuota" in textos or textos == ""
     cal = calc.calendario_mes(db, evals, HOY, None, 2026, 11)
-    assert cal[3]["cobrado"] == 180.0 and cal[2]["esperado"] >= 180.0
+    assert cal[2]["esperado"] >= 180.0
+    # por día de vencimiento: lo pagado + lo atrasado + lo que aún no vence = lo que vencía
+    assert all(round(d["cobrado"] + d["pendiente"] + d["por_vencer"], 2) == d["esperado"] for d in cal.values())
     s = calc.serie_ganancia(db, evals, HOY, None, (2026, 11), n=3)
     assert [(x["anio"], x["mes"]) for x in s] == [(2026, 9), (2026, 10), (2026, 11)] or len(s) <= 3
     assert s[-1]["real"] == 60.0 and s[-1]["proyectada"] >= s[-1]["real"] and s[-1]["real"] >= s[0]["real"]

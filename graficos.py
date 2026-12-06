@@ -251,9 +251,9 @@ MESES_LARGO = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "
 
 
 def calendario(anio: int, mes: int, dias: dict, hoy) -> str:
-    """Calendario del mes (lunes a domingo): el verde es lo cobrado ese día, el punto rojo es lo que sigue atrasado de las cuotas de ese día."""
+    """Calendario del mes (lunes a domingo). Cada día muestra las cuotas que VENCEN ese día y su estado:
+    verde = ya pagada (sin importar cuándo se pagó), rojo = vencida sin pagar, gris = aún no vence."""
     import calendar
-    mayor = max((d["cobrado"] for d in dias.values()), default=0) or 1
     cab = "".join(f'<div class="cab">{d}</div>' for d in DIAS)
     celdas = []
     for semana in calendar.Calendar(firstweekday=0).monthdayscalendar(anio, mes):
@@ -261,31 +261,35 @@ def calendario(anio: int, mes: int, dias: dict, hoy) -> str:
             if d == 0:
                 celdas.append('<div class="dia vacio"></div>')
                 continue
-            info = dias.get(d, {"esperado": 0, "cobrado": 0, "pendiente": 0})
-            alfa = 0.0 if not info["cobrado"] else 0.18 + 0.62 * info["cobrado"] / mayor
+            info = {"esperado": 0, "cobrado": 0, "pendiente": 0, "por_vencer": 0, **dias.get(d, {})}
+            pagada_todo = info["esperado"] > 0 and info["pendiente"] == 0 and info["por_vencer"] == 0
+            alfa = 0.0 if not info["esperado"] else (0.55 if pagada_todo else 0.12 + 0.3 * info["cobrado"] / info["esperado"] if info["cobrado"] else 0.0)
             fondo = f"background:rgba(126,220,106,{alfa:.2f});" if alfa else ""
             hoy_cls = " hoy" if (anio, mes, d) == (hoy.year, hoy.month, hoy.day) else ""
             dom = " dom" if k == 6 else ""
             lineas = ""
             if info["cobrado"]:
-                lineas += f'<span class="l cob num">Cobrado {_corto(info["cobrado"])}</span>'
+                lineas += f'<span class="l cob num">Pagado {_corto(info["cobrado"])}</span>'
             if info["pendiente"]:
-                lineas += f'<span class="l atr num">Atraso {_corto(info["pendiente"])}</span>'
-            elif info["esperado"] and not info["cobrado"]:
-                lineas += f'<span class="l ven num">Vence {_corto(info["esperado"])}</span>'
+                lineas += f'<span class="l atr num">Atrasado {_corto(info["pendiente"])}</span>'
+            if info["por_vencer"]:
+                lineas += f'<span class="l ven num">Por pagar {_corto(info["por_vencer"])}</span>'
             lado = " izq" if k <= 1 else (" der" if k >= 5 else "")
             tip = ""
-            if info["esperado"] or info["cobrado"] or info["pendiente"]:
-                tip = (f'<span class="tip{lado}"><strong>{d} de {MESES_LARGO[mes - 1]}</strong>'
-                       f'<em class="v">Dinero que entró ese día</em><u class="num v">{ui.soles(info["cobrado"])}</u>'
-                       f'<em>Cuotas que vencían ese día</em><u class="num">{ui.soles(info["esperado"])}</u>'
-                                              + (f'<em class="r">De esas, sigue sin pagar</em><u class="num r">{ui.soles(info["pendiente"])}</u>' if info["pendiente"] else "") + '</span>')
+            if info["esperado"]:
+                tip = (f'<span class="tip{lado}"><strong>Cuotas que vencen el {d} de {MESES_LARGO[mes - 1]}</strong>'
+                       f'<em>Total de las cuotas</em><u class="num">{ui.soles(info["esperado"])}</u>'
+                       f'<em class="v">Ya pagado</em><u class="num v">{ui.soles(info["cobrado"])}</u>'
+                       + (f'<em class="r">Atrasado (venció y no se pagó)</em><u class="num r">{ui.soles(info["pendiente"])}</u>' if info["pendiente"] else "")
+                       + (f'<em>Por pagar (aún no vence)</em><u class="num">{ui.soles(info["por_vencer"])}</u>' if info["por_vencer"] else "") + '</span>')
             celdas.append(f'<div class="dia{hoy_cls}{dom}" style="{fondo}"><b>{d}</b>{lineas}{tip}</div>')
-    tot_e = sum(d["esperado"] for d in dias.values()); tot_c = sum(d["cobrado"] for d in dias.values()); tot_p = sum(d["pendiente"] for d in dias.values())
-    resumen = (f'<div class="m3k-calres"><span>Cuotas que vencen este mes <b class="num">{ui.soles(tot_e)}</b></span>'
-               f'<span class="v">Dinero cobrado este mes <b class="num">{ui.soles(tot_c)}</b></span>'
-               f'<span class="r">Sigue sin pagar <b class="num">{ui.soles(tot_p)}</b></span></div>')
-    leyenda = '<div class="leyenda"><span><i style="background:rgba(126,220,106,.7)"></i>Verde: dinero que entró ese día (puede incluir cuotas de otros días)</span><span class="r">Rojo: cuota de ese día que sigue atrasada</span><span>Gris: cuota que aún no vence</span></div>'
+    tot = {c: sum(d.get(c, 0) for d in dias.values()) for c in ("esperado", "cobrado", "pendiente", "por_vencer")}
+    resumen = (f'<div class="m3k-calres"><span>Cuotas de este mes <b class="num">{ui.soles(tot["esperado"])}</b></span>'
+               f'<span class="v">Ya pagado <b class="num">{ui.soles(tot["cobrado"])}</b></span>'
+               f'<span class="r">Atrasado <b class="num">{ui.soles(tot["pendiente"])}</b></span>'
+               f'<span>Por pagar <b class="num">{ui.soles(tot["por_vencer"])}</b></span></div>')
+    leyenda = ('<div class="leyenda"><span><i style="background:rgba(126,220,106,.7)"></i>Verde: cuota ya pagada</span>'
+               '<span class="r">Rojo: venció y no se pagó</span><span>Gris: aún no vence</span></div>')
     return f'{resumen}<div class="m3k-cal">{cab}{"".join(celdas)}</div>{leyenda}'
 
 

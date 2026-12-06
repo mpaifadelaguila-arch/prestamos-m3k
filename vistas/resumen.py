@@ -171,7 +171,7 @@ def mostrar() -> None:
 
     p_cal = g.panel(f"Calendario de cobros · {_nombre_mes(*periodo_mes)}",
                     g.calendario(periodo_mes[0], periodo_mes[1], calc.calendario_mes(db, evals, hoy, modalidad, *periodo_mes), hoy),
-                    "Pasa el mouse por un día para ver lo que vencía y lo que se cobró.")
+                    "Cada cuota aparece en su día de vencimiento. Pasa el mouse por un día para ver el detalle.")
 
     st.markdown(f'<div class="m3k-panelera">{p_cobros}{p_curva}{p_flujo}{p_esp}</div>'
                 f'<div class="m3k-panelera">{p_rank}{p_cum}{p_rent}{p_medios}</div>'

@@ -778,31 +778,23 @@ def alertas(db: dict, evals: dict[str, dict], al_dia) -> list[dict]:
 
 
 def calendario_mes(db: dict, evals: dict[str, dict], al_dia, modalidad: str | None, anio: int, mes: int) -> dict[int, dict]:
-    """Por día del mes: lo que vencía, lo que se cobró ese día y lo que sigue atrasado de las cuotas de ese día."""
+    """Por día de VENCIMIENTO: monto de las cuotas que vencen ese día, cuánto de eso ya está pagado (sin importar cuándo se pagó)
+    y cuánto sigue sin pagar (`pendiente`: ya vencido; `por_vencer`: aún no llega la fecha)."""
     al_dia = fecha(al_dia)
     dias: dict[int, dict] = {}
-
-    def dia(d: int) -> dict:
-        return dias.setdefault(d, {"esperado_c": 0, "cobrado_c": 0, "pendiente_c": 0})
-    ids = set()
     for pr in db["prestamos"]:
         if pr.get("anulado") or (modalidad and pr["modalidad"] != modalidad):
             continue
-        ids.add(pr["id"])
         for c in evals[pr["id"]]["cuotas"]:
-            if (c["vence"].year, c["vence"].month) == (anio, mes):
-                f = dia(c["vence"].day)
-                f["esperado_c"] += a_centimos(c["monto"])
-                if c["saldo"] > 0 and c["vence"] < al_dia:
-                    f["pendiente_c"] += a_centimos(c["saldo"])
-    for p in db["pagos"]:
-        if p.get("anulado") or p["prestamo_id"] not in ids:
-            continue
-        f_ = fecha(p["fecha"])
-        if (f_.year, f_.month) == (anio, mes):
-            dia(f_.day)["cobrado_c"] += a_centimos(p["monto_cuota"]) + a_centimos(p.get("monto_mora", 0))
-    return {d: {"esperado": de_centimos(v["esperado_c"]), "cobrado": de_centimos(v["cobrado_c"]), "pendiente": de_centimos(v["pendiente_c"])}
-            for d, v in dias.items()}
+            if (c["vence"].year, c["vence"].month) != (anio, mes):
+                continue
+            f = dias.setdefault(c["vence"].day, {"esperado_c": 0, "cobrado_c": 0, "pendiente_c": 0, "por_vencer_c": 0})
+            f["esperado_c"] += a_centimos(c["monto"])
+            f["cobrado_c"] += max(0, a_centimos(c["monto"]) - a_centimos(c["saldo"]))
+            if c["saldo"] > 0:
+                f["pendiente_c" if c["vence"] < al_dia else "por_vencer_c"] += a_centimos(c["saldo"])
+    return {d: {"esperado": de_centimos(v["esperado_c"]), "cobrado": de_centimos(v["cobrado_c"]),
+                "pendiente": de_centimos(v["pendiente_c"]), "por_vencer": de_centimos(v["por_vencer_c"])} for d, v in dias.items()}
 
 
 def serie_ganancia(db: dict, evals: dict[str, dict], al_dia, modalidad: str | None, fin: tuple[int, int], n: int = 8,
