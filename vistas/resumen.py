@@ -3,7 +3,6 @@
 import streamlit as st
 
 import calculos as calc
-import datos
 import estilos as ui
 import graficos as g
 import navegacion as nav
@@ -56,13 +55,11 @@ def _filtros(db: dict, hoy) -> tuple[str | None, tuple[int, int] | None]:
     return (None if eleccion == TODAS else eleccion), mes_sel
 
 
-def mostrar() -> None:
-    db = datos.cargar()
-    hoy = calc.hoy()
-    ui.encabezado("Resultados", "El estado de tu negocio de un vistazo: filtra por modalidad y por mes")
+def tablero(db: dict, hoy) -> None:
+    """Tablero del negocio (se dibuja dentro de Inicio): filtros, cifras, gráficos, calendario y descarga en PDF."""
     if not (db["prestamos"] or db["movimientos"] or db["config"]["capital_base"]):
-        ui.vacio("Aún no hay información", "Registra un crédito, un cobro o un aporte de capital.", "📊")
         return
+    st.subheader("Resultados del negocio", anchor=False)
 
     modalidad, mes = _filtros(db, hoy)
     evals = calc.evaluar_cartera(db, hoy)

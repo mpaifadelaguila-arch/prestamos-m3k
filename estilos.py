@@ -1467,7 +1467,7 @@ def barra_movil(paginas: dict) -> None:
     """Barra de navegación inferior (solo se ve en el celular, el CSS la oculta en pantallas grandes)."""
     # iconos a color (los mismos de las cabeceras de cada pantalla)
     principales = (("inicio", "Inicio", "🏠"), ("cobros", "Cobrar", "💵"), ("prestamos", "Créditos", "💰"), ("clientes", "Clientes", "👥"))
-    mas = (("resumen", "Resultados", "📊"), ("caja", "Caja", "🏦"),
+    mas = (("caja", "Caja", "🏦"),
            ("recibos", "Recibos", "🧾"), ("config", "Configuración", "⚙️"))
     with st.container(key="barra_movil"):
         columnas = st.columns(5)

@@ -1,4 +1,4 @@
-"""Inicio: indicadores, avance del mes, cobranza y gráficos de la cartera."""
+"""Inicio: el tablero del negocio (cifras, gráficos, calendario), la cobranza de hoy y los próximos cobros."""
 
 from datetime import timedelta
 
@@ -11,7 +11,7 @@ import contabilidad as cont
 import datos
 import estilos as ui
 import graficos as g
-from vistas import comun
+from vistas import comun, resumen
 
 
 _CIFRAS_JS = r"""<script>(function(){try{var w=window.parent,d=w.document;
@@ -86,6 +86,8 @@ def mostrar() -> None:
         f'</div>{figura}</div>', unsafe_allow_html=True)
     componentes.html(_CIFRAS_JS, height=0)
 
+    resumen.tablero(db, hoy)
+
     st.subheader("Cobranza", anchor=False)
     cola = calc.cola_cobranza(db, evals, hoy)
     if not cola:
@@ -124,28 +126,15 @@ def mostrar() -> None:
         st.caption("No hay cuotas que venzan en los próximos días.")
 
     with st.expander("Ver gráficos y más detalle", icon=":material/insights:"):
-        mes = calc.avance_mes(db, evals, hoy)
-        if mes["esperado"]:
-            nombre_mes = cont.nombre_mes(cont.periodo_de(hoy)).split()[0].lower()
-            st.markdown(g.panel("Avance de la cobranza del mes", g.avance(mes["cobrado"], mes["esperado"], nombre_mes)), unsafe_allow_html=True)
-
         semanas = calc.cuotas_por_semana(db, evals, hoy)
-        composicion = calc.composicion_cartera(db, evals)
-        if any(sm["esperado"] for sm in semanas) or composicion:
+        if any(sm["esperado"] for sm in semanas):
             st.subheader("Cartera", anchor=False)
-            izq, der = st.columns([3, 2])
-            if any(sm["esperado"] for sm in semanas):
+            izq = st
+            if True:
                 primera = next(k for k, sm in enumerate(semanas) if sm["esperado"] or sm["actual"])
                 semanas = semanas[min(primera, len(semanas) - 4):]
                 izq.markdown(g.panel("Cobrado frente a lo que vencía, por semana", g.semanas(semanas), "Cada grupo es una semana de lunes a sábado (la fecha es su lunes): en gris, lo que vencía; en verde, lo que ya se cobró de eso."),
                              unsafe_allow_html=True)
-            if composicion:
-                total = sum(c["monto"] for c in composicion)
-                if any(c["gravedad"] > 0 for c in composicion):
-                    der.markdown(g.panel("Lo que te deben, por antigüedad", g.dona(composicion, f"S/ {total:,.0f}", "te deben"),
-                                         "Cada color es un tramo de atraso, de verde (al día) a rojo (muy atrasado)."), unsafe_allow_html=True)
-                else:
-                    der.markdown(g.panel("Lo que te deben", g.todo_al_dia(total)), unsafe_allow_html=True)
 
         serie = cont.serie_caja(cont.asientos(db, hoy, hoy), hoy, 30)
         if len({v for _, v in serie}) > 1:
