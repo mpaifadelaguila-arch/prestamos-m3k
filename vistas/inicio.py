@@ -85,8 +85,6 @@ def mostrar() -> None:
         f'</div>{figura}</div>', unsafe_allow_html=True)
     componentes.html(_CIFRAS_JS, height=0)
 
-    resumen.tablero(db, hoy)
-
     st.subheader("Cobranza", anchor=False)
     cola = calc.cola_cobranza(db, evals, hoy)
     if not cola:
@@ -123,3 +121,5 @@ def mostrar() -> None:
         st.markdown(g.panel("Lo que vence desde mañana", g.proximos_dias(proximos, hoy), "Lo de hoy está arriba, en Cobranza. No se cuentan los domingos."), unsafe_allow_html=True)
     else:
         st.caption("No hay cuotas que venzan en los próximos días.")
+
+    resumen.tablero(db, hoy)  # el tablero va al final: lo del día (cobranza y próximos cobros) queda justo bajo la banda
