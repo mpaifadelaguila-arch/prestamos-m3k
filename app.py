@@ -26,6 +26,22 @@ if "paleta" in st.query_params:  # enlaces viejos con ?paleta=…: se ignora y s
     del st.query_params["paleta"]
 estilos.aplicar()
 
+_BOTON_JS = r"""<script>(function(){try{var w=window.parent,d=w.document;if(w.__m3kBtn)return;w.__m3kBtn=1;
+var SEL='.st-key-cobro_registrar button,.st-key-np_confirmar button,[data-testid="stFormSubmitButton"] button',act=null,tim=null;
+function marca(){var e=d.querySelector('.m3k-ok');if(!e)return{n:'',t:''};var x=e.textContent,i=x.indexOf('|');return{n:x.slice(0,i),t:x.slice(i+1)};}
+function limpia(b){b.classList.remove('m3k-carga','m3k-exito');}
+function flota(txt){var o=d.createElement('div');o.className='m3k-ok-flota';var c=d.createElement('b');c.textContent='\u2713';var s=d.createElement('span');s.textContent=txt||'Listo';
+o.appendChild(c);o.appendChild(s);d.body.appendChild(o);setTimeout(function(){o.remove();},2700);}
+function espera(ms){clearTimeout(tim);tim=setTimeout(revisa,ms||250);}
+function revisa(){if(!act)return;var falta=700-(Date.now()-act.t);if(falta>0){espera(falta);return;}
+if(d.querySelector('[data-testid="stStatusWidget"]')&&Date.now()-act.t<20000){espera(200);return;}
+var a=act;act=null;var m=marca();
+if(m.n&&m.n!==a.n0){if(a.b.isConnected){a.b.classList.remove('m3k-carga');a.b.classList.add('m3k-exito');setTimeout(function(){limpia(a.b);},1700);}else{flota(m.t);}}
+else{limpia(a.b);}}
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(SEL);if(!b||b.disabled)return;
+if(act&&act.b!==b)limpia(act.b);act={b:b,t:Date.now(),n0:marca().n};b.classList.add('m3k-carga');espera(900);},true);
+new w.MutationObserver(function(){if(act)espera(250);}).observe(d.body,{childList:true,subtree:true});}catch(x){}})();</script>"""
+
 _LUZ_JS = r"""<script>(function(){try{var w=window.parent,d=w.document;
 if(w.__m3kLuz||!w.matchMedia('(hover: hover)').matches||w.matchMedia('(prefers-reduced-motion: reduce)').matches)return;w.__m3kLuz=1;
 d.addEventListener('pointermove',function(e){d.documentElement.style.setProperty('--gx',e.clientX+'px');d.documentElement.style.setProperty('--gy',e.clientY+'px');},{passive:true});
@@ -109,7 +125,7 @@ with st.sidebar:
     if st.button("Cerrar sesión", icon=":material/logout:"):
         st.session_state.clear()
         st.rerun()
-    componentes.html(_LUZ_JS, height=0)
+    componentes.html(_LUZ_JS + _BOTON_JS, height=0)
 
 estilos.barra_movil(paginas)
 estilos.mensaje_pendiente()

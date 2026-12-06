@@ -1072,6 +1072,31 @@ html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] button[kind="primary
 }}
 @keyframes m3k-respira-fig {{ 0%, 100% {{ transform:scale(1); }} 50% {{ transform:scale(1.02); }} }}
 @media (prefers-reduced-motion: reduce) {{ html body .stApp .m3k-hero .fig {{ animation:none !important; }} }}
+
+/* botones de guardar con estados: resorte al tocar, círculo con spinner al procesar, verde con check al terminar */
+@keyframes m3k-gira {{ to {{ transform:rotate(360deg); }} }}
+@keyframes m3k-pop {{ 0% {{ transform:scale(.82); }} 60% {{ transform:scale(1.07); }} 100% {{ transform:scale(1); }} }}
+@keyframes m3k-flota-entra {{ from {{ opacity:0; transform:translateX(-50%) translateY(14px) scale(.7); }} to {{ opacity:1; transform:translateX(-50%) scale(1); }} }}
+@keyframes m3k-flota-sale {{ to {{ opacity:0; transform:translateX(-50%) translateY(10px) scale(.96); }} }}
+[data-testid="stElementContainer"]:has(.m3k-ok) {{ display:none !important; }}
+.st-key-cobro_registrar button, .st-key-np_confirmar button, [data-testid="stFormSubmitButton"] button {{
+  position:relative; transition:width .38s cubic-bezier(.34,1.3,.64,1), min-width .38s cubic-bezier(.34,1.3,.64,1), height .3s ease, padding .3s ease,
+  background-color .25s ease, border-color .25s ease, box-shadow .25s ease, transform .35s cubic-bezier(.34,1.56,.64,1) !important; }}
+.st-key-cobro_registrar button:active, .st-key-np_confirmar button:active, [data-testid="stFormSubmitButton"] button:active {{ transform:scale(.95) !important; }}
+.st-key-cobro_registrar button.m3k-carga, .st-key-np_confirmar button.m3k-carga, [data-testid="stFormSubmitButton"] button.m3k-carga {{
+  display:flex !important; width:54px !important; min-width:54px !important; max-width:54px !important; height:54px !important; padding:0 !important;
+  margin-inline:auto !important; border-radius:999px !important; pointer-events:none; }}
+button.m3k-carga > *, button.m3k-exito > * {{ opacity:0 !important; transition:opacity .15s ease; }}
+button.m3k-carga::after {{ content:""; position:absolute; inset:0; margin:auto; width:22px; height:22px; border-radius:50%;
+  border:3px solid rgba(10,26,5,.25); border-top-color:#0A1A05; animation:m3k-gira .7s linear infinite; }}
+button.m3k-exito {{ background:#2FD07A !important; border-color:#2FD07A !important; box-shadow:0 0 0 3px rgba(47,208,122,.22), 0 8px 24px rgba(47,208,122,.35) !important;
+  animation:m3k-pop .42s cubic-bezier(.34,1.56,.64,1) both; }}
+button.m3k-exito::after {{ content:"✓"; position:absolute; inset:0; display:grid; place-items:center; font-size:1.55rem; font-weight:800; color:#06240F; }}
+.m3k-ok-flota {{ position:fixed; left:50%; bottom:30px; z-index:2147483000; display:flex; align-items:center; gap:.6rem; max-width:90vw;
+  background:#2FD07A; color:#06240F; font:700 .95rem Inter, system-ui, sans-serif; padding:.7rem 1.2rem; border-radius:999px;
+  box-shadow:0 10px 30px rgba(47,208,122,.38); animation:m3k-flota-entra .45s cubic-bezier(.34,1.56,.64,1) both, m3k-flota-sale .3s 2.3s ease forwards; }}
+.m3k-ok-flota b {{ display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:#06240F; color:#2FD07A; font-size:.9rem; }}
+@media (max-width: 640px) {{ .m3k-ok-flota {{ bottom:96px; }} }}
 </style>
 """
 
@@ -1318,6 +1343,10 @@ def mensaje_pendiente() -> None:
     if msg:
         tipo, texto = msg
         {"ok": st.success, "error": st.error, "aviso": st.warning}.get(tipo, st.info)(texto)
+        if tipo == "ok":  # marca invisible: la animación del botón sabe así que el guardado salió bien
+            n = st.session_state.get("_n_ok", 0) + 1
+            st.session_state["_n_ok"] = n
+            st.markdown(f'<i class="m3k-ok" style="display:none">{n}|{esc(texto)}</i>', unsafe_allow_html=True)
 
 
 def avisar(tipo: str, texto: str) -> None:
