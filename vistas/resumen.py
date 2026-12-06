@@ -36,7 +36,9 @@ def _delta(actual: float, previo: float, previo_txt: str, prefijo: str = "") -> 
 
 def _filtros(db: dict, hoy) -> tuple[str | None, tuple[int, int] | None]:
     """Modalidad y mes elegidos arriba del tablero (None = sin filtrar)."""
-    claves = list(calc.MODALIDADES)  # siempre se ofrecen todas, aunque alguna aún no tenga créditos
+    en_uso = {p["modalidad"] for p in db["prestamos"] if not p.get("anulado")}
+    # se ofrecen todas las vigentes aunque aún no tengan créditos; las antiguas (ocultas, como «Pago único») solo si hay créditos con ellas
+    claves = [k for k, m in calc.MODALIDADES.items() if not m.get("oculta") or k in en_uso]
     etiquetas = {TODAS: f"{TODAS} ({sum(1 for p in db['prestamos'] if not p.get('anulado'))})"}
     for k in claves:
         etiquetas[k] = f"{calc.MODALIDADES[k]['nombre']} ({sum(1 for p in db['prestamos'] if not p.get('anulado') and p['modalidad'] == k)})"
