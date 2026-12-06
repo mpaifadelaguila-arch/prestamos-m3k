@@ -1097,6 +1097,16 @@ button.m3k-exito::after {{ content:"✓"; position:absolute; inset:0; display:gr
   box-shadow:0 10px 30px rgba(47,208,122,.38); animation:m3k-flota-entra .45s cubic-bezier(.34,1.56,.64,1) both, m3k-flota-sale .3s 2.3s ease forwards; }}
 .m3k-ok-flota b {{ display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:#06240F; color:#2FD07A; font-size:.9rem; }}
 @media (max-width: 640px) {{ .m3k-ok-flota {{ bottom:96px; }} }}
+
+/* tablero de Resultados en horizontal: 6 cifras en una fila y los gráficos en una fila ancha */
+.st-key-tablero_kpis .m3k-kpis {{ grid-template-columns:repeat(auto-fit,minmax(168px,1fr)); }}
+.m3k-panelera {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:.85rem; margin:.2rem 0 1.1rem; align-items:stretch; }}
+.m3k-panelera .m3k-panel {{ margin:0; min-width:0; }}
+@media (min-width: 1250px) {{ .m3k-panelera {{ grid-template-columns:repeat(4,minmax(0,1fr)); }} }}
+.m3k-panelera .m3k-dona {{ flex-direction:column; align-items:center; gap:.6rem; }}
+.m3k-panelera .m3k-dona ul {{ width:100%; }}
+.m3k-panelera .m3k-cascada .fila {{ grid-template-columns:minmax(70px,110px) 1fr; }}
+.m3k-panelera .m3k-cascada .fila b {{ grid-column:1 / -1; text-align:left; }}
 </style>
 """
 

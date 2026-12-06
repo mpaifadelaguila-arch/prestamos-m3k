@@ -182,6 +182,18 @@ def cascada(filas: list[tuple[str, float, str]]) -> str:
     return f'<div class="m3k-cascada">{"".join(out)}</div>'
 
 
+def comparar(filas: list[tuple[str, float, float]]) -> str:
+    """Una barra por grupo (nombre, logrado, meta): cuánto de la meta ya se logró, con «S/ logrado de S/ meta» al lado."""
+    out = []
+    for i, (nombre, logrado, meta) in enumerate(filas):
+        pct = 0 if meta <= 0 else min(100.0, max(0.0, logrado / meta * 100))
+        out.append(
+            f'<div class="fila"><span class="n">{ui.esc(nombre)}</span>'
+            f'<div class="pista"><i style="width:{pct:.1f}%;background:{ui.TONOS["ok"]};animation-delay:{i * 0.07:.2f}s"></i></div>'
+            f'<b class="num" style="white-space:nowrap">{ui.soles(logrado)} <small style="font-weight:400;color:{ui.TEXTO_SUAVE}">de {ui.soles(meta)} · {pct:.0f} %</small></b></div>')
+    return f'<div class="m3k-cascada">{"".join(out)}</div>'
+
+
 def cuotas(lista: list[dict]) -> str:
     """Una tarjeta por cuota (n, vence, monto, pagado, estado, atraso), con el color de su estado y lo pagado como barra."""
     tarjetas = []

@@ -523,3 +523,119 @@ def composicion_cartera(db: dict, evals: dict[str, dict]) -> list[dict]:
                 idx = 1 + next(i for i, (_, d1, d2) in enumerate(TRAMOS_MORA) if d1 <= c["atraso"] <= d2)
             montos[idx] += a_centimos(c["saldo"])
     return [{"nombre": n, "monto": de_centimos(m), "gravedad": i} for i, (n, m) in enumerate(zip(nombres, montos)) if m]
+
+
+# ───────────────────────── tablero de Resultados (filtrable por modalidad y mes) ─────────────────────────
+
+def _interes_que_vence_c(prestamo: dict, en_mes) -> int:
+    """Interés (en céntimos) de las cuotas del crédito que vencen en el periodo elegido; sin filtro de mes es todo el interés del crédito."""
+    total_c, monto_c = a_centimos(prestamo["total"]), a_centimos(prestamo["monto"])
+    if en_mes(date.max):  # sin filtro de mes: «en_mes» acepta cualquier fecha
+        return total_c - monto_c
+    suma = 0
+    for q in prestamo["cuotas"]:
+        if not en_mes(q["vence"]):
+            continue
+        cuota_c = a_centimos(q["monto"])
+        suma += cuota_c - a_centimos(q["capital"]) if "capital" in q else (round(cuota_c * (total_c - monto_c) / total_c) if total_c else 0)
+    return suma
+
+
+def tablero(db: dict, evals: dict[str, dict], al_dia, modalidad: str | None = None, mes: tuple[int, int] | None = None,
+            meses_serie: int = 6) -> dict:
+    """Cifras del tablero. `modalidad` filtra los créditos (None = todas) y `mes` = (año, mes) filtra lo que pasó en ese mes (None = desde siempre).
+
+    Flujo (depende del mes): capital invertido (créditos entregados), capital recuperado, cobros, ganancia real y ganancia proyectada.
+    Estado a hoy (no depende del mes): lo que te deben, lo vencido, la morosidad y el capital que sigue en la calle."""
+    al_dia = fecha(al_dia)
+
+    def en_mes(f) -> bool:
+        f = fecha(f)
+        return mes is None or (f.year, f.month) == tuple(mes)
+
+    propios = {p["id"]: p for p in db["prestamos"] if not p.get("anulado") and (modalidad is None or p["modalidad"] == modalidad)}
+    capitales = capital_por_pago(db)
+
+    def cobros_de(ids: dict, solo_mes: bool) -> list[dict]:
+        return [p for p in db["pagos"] if not p.get("anulado") and p["prestamo_id"] in ids and (not solo_mes or en_mes(p["fecha"]))]
+
+    pagos = cobros_de(propios, True)
+    capital_c = sum(a_centimos(capitales.get(p["id"], 0.0)) for p in pagos)
+    cuota_c = sum(a_centimos(p["monto_cuota"]) for p in pagos)
+    mora_c = sum(a_centimos(p.get("monto_mora", 0)) for p in pagos)
+    entregados = [p for p in propios.values() if en_mes(p["fecha_desembolso"])]
+    invertido_c = sum(a_centimos(p["monto"]) for p in entregados)
+    proyectada_c = sum(_interes_que_vence_c(p, en_mes) for p in propios.values())
+
+    todos = cobros_de(propios, False)
+    invertido_total_c = sum(a_centimos(p["monto"]) for p in propios.values())
+    recuperado_total_c = sum(a_centimos(capitales.get(p["id"], 0.0)) for p in todos)
+
+    activos = [p for p in propios.values() if evals[p["id"]]["estado"] in ("vigente", "vencido")]
+    por_cobrar = sum(evals[p["id"]]["saldo"] for p in activos)
+    vencido = sum(evals[p["id"]]["vencido"] for p in activos)
+
+    # cobros de los últimos meses (siempre con el filtro de modalidad), terminando en el mes elegido o en el actual
+    fin = tuple(mes) if mes else (al_dia.year, al_dia.month)
+    claves = []
+    a, m = fin
+    for _ in range(max(1, meses_serie)):
+        claves.append((a, m))
+        a, m = (a, m - 1) if m > 1 else (a - 1, 12)
+    claves.reverse()
+    por_mes = {k: 0 for k in claves}
+    for p in cobros_de(propios, False):
+        f = fecha(p["fecha"])
+        if (f.year, f.month) in por_mes:
+            por_mes[(f.year, f.month)] += a_centimos(p["monto_cuota"]) + a_centimos(p.get("monto_mora", 0))
+
+    # comparación entre modalidades (respeta el mes, no el filtro de modalidad)
+    comparacion = []
+    for clave, datos_m in MODALIDADES.items():
+        suyos = {p["id"]: p for p in db["prestamos"] if not p.get("anulado") and p["modalidad"] == clave}
+        if not suyos:
+            continue
+        pagos_m = cobros_de(suyos, True)
+        interes_m = sum(a_centimos(p["monto_cuota"]) - a_centimos(capitales.get(p["id"], 0.0)) + a_centimos(p.get("monto_mora", 0)) for p in pagos_m)
+        entregados_m = [p for p in suyos.values() if en_mes(p["fecha_desembolso"])]
+        comparacion.append({
+            "modalidad": clave, "nombre": datos_m["nombre"], "creditos": len(entregados_m),
+            "invertido": de_centimos(sum(a_centimos(p["monto"]) for p in entregados_m)),
+            "ganancia_real": de_centimos(interes_m),
+            "ganancia_proyectada": de_centimos(sum(_interes_que_vence_c(p, en_mes) for p in suyos.values())),
+        })
+
+    ganancia_c = cuota_c - capital_c + mora_c
+    return {
+        "invertido": de_centimos(invertido_c), "creditos_nuevos": len(entregados),
+        "recuperado": de_centimos(capital_c),
+        "cobrado": de_centimos(cuota_c + mora_c), "cobros": len(pagos),
+        "interes": de_centimos(cuota_c - capital_c), "mora": de_centimos(mora_c),
+        "ganancia_real": de_centimos(ganancia_c),
+        "ganancia_proyectada": de_centimos(proyectada_c),
+        "avance_ganancia": (ganancia_c / proyectada_c) if proyectada_c > 0 else 0.0,
+        "invertido_total": de_centimos(invertido_total_c), "recuperado_total": de_centimos(recuperado_total_c),
+        "capital_en_calle": round(sum(evals[p["id"]]["capital_pendiente"] for p in activos), 2),
+        "por_cobrar": round(por_cobrar, 2), "vencido": round(vencido, 2),
+        "cuotas_vencidas": sum(evals[p["id"]]["cuotas_vencidas"] for p in activos),
+        "creditos_activos": len(activos),
+        "morosidad": (vencido / por_cobrar) if por_cobrar else 0.0,
+        "serie_mensual": [{"anio": a, "mes": m, "cobrado": de_centimos(v)} for (a, m), v in por_mes.items()],
+        "comparacion": comparacion,
+        "prestamos_filtrados": list(propios.values()),
+    }
+
+
+def meses_con_movimiento(db: dict, al_dia) -> list[tuple[int, int]]:
+    """Meses (año, mes) con créditos entregados o cobros, del más reciente al más antiguo; siempre incluye el mes actual."""
+    al_dia = fecha(al_dia)
+    vistos = {(al_dia.year, al_dia.month)}
+    for p in db["prestamos"]:
+        if not p.get("anulado"):
+            f = fecha(p["fecha_desembolso"])
+            vistos.add((f.year, f.month))
+    for p in db["pagos"]:
+        if not p.get("anulado"):
+            f = fecha(p["fecha"])
+            vistos.add((f.year, f.month))
+    return sorted(vistos, reverse=True)

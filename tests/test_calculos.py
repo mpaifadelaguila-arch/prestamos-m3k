@@ -293,3 +293,35 @@ def test_mensual_a_fin_de_mes_se_cobra_y_cuadra():
     ops.registrar_pago(db, pr["id"], date(2027, 2, 1), 1200, hoy_=hoy)
     assert calc.evaluar_prestamo(pr, db["pagos"], hoy)["estado"] == "cancelado"
     assert cont.balance_general(cont.asientos(db, hoy, hoy), hoy)["cuadra"]
+
+
+def test_tablero_cifras_y_filtros():
+    db, ana, luis = _db_base()
+    a = ops.crear_prestamo(db, ana["id"], 600, 20, "semanal", date(2026, 10, 19), n_cuotas=4, hoy_=HOY)  # total 720, cuotas de 180
+    b = ops.crear_prestamo(db, luis["id"], 1000, 20, "diario", date(2026, 11, 2), hoy_=HOY)
+    ops.registrar_pago(db, a["id"], date(2026, 10, 27), 180, hoy_=HOY)
+    ops.registrar_pago(db, a["id"], date(2026, 11, 3), 180, hoy_=HOY)
+    evals = calc.evaluar_cartera(db, HOY)
+
+    t = calc.tablero(db, evals, HOY)
+    assert t["invertido"] == 1600.0 and t["creditos_nuevos"] == 2
+    assert t["cobrado"] == 360.0 and t["cobros"] == 2
+    assert t["recuperado"] == 300.0 and t["ganancia_real"] == 60.0  # la mitad de 600/720 es capital
+    assert t["ganancia_proyectada"] == 120.0 + 200.0
+    assert round(t["recuperado"] + t["ganancia_real"], 2) == t["cobrado"]
+
+    solo_sem = calc.tablero(db, evals, HOY, modalidad="semanal")
+    assert solo_sem["invertido"] == 600.0 and solo_sem["ganancia_proyectada"] == 120.0 and solo_sem["cobrado"] == 360.0
+    assert calc.tablero(db, evals, HOY, modalidad="diario")["cobrado"] == 0.0
+
+    octubre = calc.tablero(db, evals, HOY, mes=(2026, 10))
+    assert octubre["invertido"] == 600.0 and octubre["cobrado"] == 180.0
+    assert octubre["ganancia_proyectada"] == 30.0  # solo vence la cuota del 26/10: 180 con 30 de interés
+    assert calc.tablero(db, evals, HOY, modalidad="semanal", mes=(2026, 11))["ganancia_proyectada"] == 90.0  # 3 cuotas de noviembre
+    noviembre = calc.tablero(db, evals, HOY, mes=(2026, 11))
+    assert noviembre["invertido"] == 1000.0 and noviembre["cobrado"] == 180.0
+    assert [(s["anio"], s["mes"]) for s in t["serie_mensual"]][-1] == (2026, 11) and len(t["serie_mensual"]) == 6
+    assert sum(s["cobrado"] for s in t["serie_mensual"]) == 360.0
+    assert {c["modalidad"] for c in t["comparacion"]} == {"semanal", "diario"}
+    assert calc.meses_con_movimiento(db, HOY)[:2] == [(2026, 11), (2026, 10)]
+    assert t["morosidad"] > 0 and t["vencido"] > 0
