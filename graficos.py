@@ -247,6 +247,9 @@ def rentabilidad(filas: list[dict]) -> str:
     return f'<div class="m3k-cascada">{"".join(out)}</div>'
 
 
+MESES_LARGO = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "setiembre", "octubre", "noviembre", "diciembre"]
+
+
 def calendario(anio: int, mes: int, dias: dict, hoy) -> str:
     """Calendario del mes (lunes a domingo): el verde es lo cobrado ese día, el punto rojo es lo que sigue atrasado de las cuotas de ese día."""
     import calendar
@@ -263,12 +266,27 @@ def calendario(anio: int, mes: int, dias: dict, hoy) -> str:
             fondo = f"background:rgba(126,220,106,{alfa:.2f});" if alfa else ""
             hoy_cls = " hoy" if (anio, mes, d) == (hoy.year, hoy.month, hoy.day) else ""
             dom = " dom" if k == 6 else ""
-            monto = f'<span class="m num">{_corto(info["cobrado"])}</span>' if info["cobrado"] else ""
-            punto = '<i class="p"></i>' if info["pendiente"] else ""
-            tip = f'{d}: vencía {ui.soles(info["esperado"])} · cobrado {ui.soles(info["cobrado"])}' + (f' · atrasado {ui.soles(info["pendiente"])}' if info["pendiente"] else "")
-            celdas.append(f'<div class="dia{hoy_cls}{dom}" style="{fondo}" title="{ui.esc(tip)}"><b>{d}</b>{monto}{punto}</div>')
-    leyenda = '<div class="leyenda"><span><i style="background:rgba(126,220,106,.7)"></i>Cobrado ese día</span><span><i style="background:#FF5A4A"></i>Cuota de ese día aún atrasada</span></div>'
-    return f'<div class="m3k-cal">{cab}{"".join(celdas)}</div>{leyenda}'
+            lineas = ""
+            if info["cobrado"]:
+                lineas += f'<span class="l cob num">Cobrado {_corto(info["cobrado"])}</span>'
+            if info["pendiente"]:
+                lineas += f'<span class="l atr num">Atraso {_corto(info["pendiente"])}</span>'
+            elif info["esperado"] and not info["cobrado"]:
+                lineas += f'<span class="l ven num">Vence {_corto(info["esperado"])}</span>'
+            lado = " izq" if k <= 1 else (" der" if k >= 5 else "")
+            tip = ""
+            if info["esperado"] or info["cobrado"] or info["pendiente"]:
+                tip = (f'<span class="tip{lado}"><strong>{d} de {MESES_LARGO[mes - 1]}</strong>'
+                       f'<em>Debía entrar</em><u class="num">{ui.soles(info["esperado"])}</u>'
+                       f'<em class="v">Ya cobrado</em><u class="num v">{ui.soles(info["cobrado"])}</u>'
+                       + (f'<em class="r">Sigue atrasado</em><u class="num r">{ui.soles(info["pendiente"])}</u>' if info["pendiente"] else "") + '</span>')
+            celdas.append(f'<div class="dia{hoy_cls}{dom}" style="{fondo}"><b>{d}</b>{lineas}{tip}</div>')
+    tot_e = sum(d["esperado"] for d in dias.values()); tot_c = sum(d["cobrado"] for d in dias.values()); tot_p = sum(d["pendiente"] for d in dias.values())
+    resumen = (f'<div class="m3k-calres"><span>Debía entrar <b class="num">{ui.soles(tot_e)}</b></span>'
+               f'<span class="v">Ya cobrado <b class="num">{ui.soles(tot_c)}</b></span>'
+               f'<span class="r">Sigue atrasado <b class="num">{ui.soles(tot_p)}</b></span></div>')
+    leyenda = '<div class="leyenda"><span><i style="background:rgba(126,220,106,.7)"></i>Verde: lo cobrado ese día</span><span class="r">Rojo: cuota de ese día que sigue atrasada</span><span>Gris: cuota que aún no vence</span></div>'
+    return f'{resumen}<div class="m3k-cal">{cab}{"".join(celdas)}</div>{leyenda}'
 
 
 def alertas(lista: list[dict]) -> str:

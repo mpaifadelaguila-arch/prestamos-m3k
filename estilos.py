@@ -1138,6 +1138,22 @@ button.m3k-exito::after {{ content:"✓"; position:absolute; inset:0; display:gr
 @media (min-width: 1250px) {{ .m3k-panelera .ancho2 {{ grid-column:span 2; }} }}
 .m3k-panelera .ancho2 .m3k-panel {{ height:100%; }}
 .m3k-panel .sub {{ font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; color:#9AA3B8; margin:.4rem 0 .3rem; }}
+.m3k-calres {{ display:flex; flex-wrap:wrap; gap:.4rem 1.4rem; margin:.1rem 0 .7rem; font-size:.85rem; color:#9AA3B8; }}
+.m3k-calres b {{ color:#F4F4F2; font-size:1rem; }} .m3k-calres .v b {{ color:#7EDC6A; }} .m3k-calres .r b {{ color:#FF7A6B; }}
+.m3k-cal .dia {{ min-height:72px; gap:.1rem; justify-content:flex-start; }}
+.m3k-cal .dia .l {{ font-size:.72rem; font-weight:700; line-height:1.25; }}
+.m3k-cal .dia .l.cob {{ color:#F4F4F2; }} .m3k-cal .dia .l.atr {{ color:#FF9A8D; }} .m3k-cal .dia .l.ven {{ color:#9AA3B8; font-weight:500; }}
+.m3k-cal .dia .tip {{ display:none; position:absolute; z-index:30; bottom:calc(100% + 8px); left:50%; transform:translateX(-50%); min-width:170px; padding:.6rem .75rem; border-radius:10px; background:#0A1020; border:1px solid #4C8DFF; box-shadow:0 10px 28px rgba(0,0,0,.55); text-align:left; white-space:nowrap; }}
+.m3k-cal .dia .tip.izq {{ left:0; transform:none; }} .m3k-cal .dia .tip.der {{ left:auto; right:0; transform:none; }}
+.m3k-cal .dia .tip strong {{ grid-column:1 / -1; display:block; color:#F4F4F2; margin-bottom:.3rem; font-size:.85rem; }}
+.m3k-cal .dia .tip em {{ display:block; font-style:normal; font-size:.78rem; color:#9AA3B8; }}
+.m3k-cal .dia .tip u {{ display:block; text-align:right; text-decoration:none; font-size:.85rem; font-weight:700; color:#F4F4F2; }}
+.m3k-cal .dia .tip .v {{ color:#7EDC6A; }} .m3k-cal .dia .tip .r {{ color:#FF7A6B; }} .m3k-cal .dia .tip br {{ display:none; }}
+.m3k-cal .dia .tip u::after {{ content:""; display:block; }}
+@media (hover:hover) {{ .m3k-cal .dia:hover .tip {{ display:grid; grid-template-columns:auto auto; gap:.15rem .9rem; }} .m3k-cal .dia:hover {{ z-index:20; }} }}
+.m3k-panel:has(.m3k-cal) {{ overflow:visible; }}
+.m3k-calres .r, .m3k-cal ~ .leyenda .r {{ color:#FF9A8D; }}
+@media (max-width: 640px) {{ .m3k-cal .dia {{ min-height:56px; }} .m3k-cal .dia .l {{ font-size:.58rem; }} .m3k-cal .dia .tip {{ display:none !important; }} }}
 </style>
 """
 

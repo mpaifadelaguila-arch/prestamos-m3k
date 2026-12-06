@@ -36,21 +36,21 @@ def _delta(actual: float, previo: float, previo_txt: str, prefijo: str = "") -> 
 
 def _filtros(db: dict, hoy) -> tuple[str | None, tuple[int, int] | None]:
     """Modalidad y mes elegidos arriba del tablero (None = sin filtrar)."""
-    en_uso = {p["modalidad"] for p in db["prestamos"] if not p.get("anulado")}
-    claves = [k for k in calc.MODALIDADES if k in en_uso]
+    claves = list(calc.MODALIDADES)  # siempre se ofrecen todas, aunque alguna aún no tenga créditos
     etiquetas = {TODAS: f"{TODAS} ({sum(1 for p in db['prestamos'] if not p.get('anulado'))})"}
     for k in claves:
         etiquetas[k] = f"{calc.MODALIDADES[k]['nombre']} ({sum(1 for p in db['prestamos'] if not p.get('anulado') and p['modalidad'] == k)})"
     opciones = [TODAS] + claves
     if st.session_state.get("filtro_resultados") not in opciones:
         st.session_state["filtro_resultados"] = TODAS
-    c_mod, c_mes = st.columns([3, 1.6], vertical_alignment="center")
+    c_mod, c_mes = st.columns([3, 1.6], vertical_alignment="bottom")
     with c_mod:
+        st.caption("Filtrar por modalidad")
         eleccion = nav.pestanas(opciones, "filtro_resultados", etiquetas=etiquetas)
     meses = calc.meses_con_movimiento(db, hoy)
     nombres = {m: _nombre_mes(*m) for m in meses}
-    mes_sel = c_mes.selectbox("Mes", [None] + meses, format_func=lambda m: TODOS if m is None else nombres[m],
-                              key="mes_resultados", label_visibility="collapsed")
+    mes_sel = c_mes.selectbox("Filtrar por mes", [None] + meses, format_func=lambda m: TODOS if m is None else nombres[m],
+                              key="mes_resultados")
     return (None if eleccion == TODAS else eleccion), mes_sel
 
 
