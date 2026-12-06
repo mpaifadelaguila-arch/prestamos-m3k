@@ -277,15 +277,15 @@ def calendario(anio: int, mes: int, dias: dict, hoy) -> str:
             tip = ""
             if info["esperado"] or info["cobrado"] or info["pendiente"]:
                 tip = (f'<span class="tip{lado}"><strong>{d} de {MESES_LARGO[mes - 1]}</strong>'
-                       f'<em>Debía entrar</em><u class="num">{ui.soles(info["esperado"])}</u>'
-                       f'<em class="v">Ya cobrado</em><u class="num v">{ui.soles(info["cobrado"])}</u>'
-                       + (f'<em class="r">Sigue atrasado</em><u class="num r">{ui.soles(info["pendiente"])}</u>' if info["pendiente"] else "") + '</span>')
+                       f'<em class="v">Dinero que entró ese día</em><u class="num v">{ui.soles(info["cobrado"])}</u>'
+                       f'<em>Cuotas que vencían ese día</em><u class="num">{ui.soles(info["esperado"])}</u>'
+                                              + (f'<em class="r">De esas, sigue sin pagar</em><u class="num r">{ui.soles(info["pendiente"])}</u>' if info["pendiente"] else "") + '</span>')
             celdas.append(f'<div class="dia{hoy_cls}{dom}" style="{fondo}"><b>{d}</b>{lineas}{tip}</div>')
     tot_e = sum(d["esperado"] for d in dias.values()); tot_c = sum(d["cobrado"] for d in dias.values()); tot_p = sum(d["pendiente"] for d in dias.values())
-    resumen = (f'<div class="m3k-calres"><span>Debía entrar <b class="num">{ui.soles(tot_e)}</b></span>'
-               f'<span class="v">Ya cobrado <b class="num">{ui.soles(tot_c)}</b></span>'
-               f'<span class="r">Sigue atrasado <b class="num">{ui.soles(tot_p)}</b></span></div>')
-    leyenda = '<div class="leyenda"><span><i style="background:rgba(126,220,106,.7)"></i>Verde: lo cobrado ese día</span><span class="r">Rojo: cuota de ese día que sigue atrasada</span><span>Gris: cuota que aún no vence</span></div>'
+    resumen = (f'<div class="m3k-calres"><span>Cuotas que vencen este mes <b class="num">{ui.soles(tot_e)}</b></span>'
+               f'<span class="v">Dinero cobrado este mes <b class="num">{ui.soles(tot_c)}</b></span>'
+               f'<span class="r">Sigue sin pagar <b class="num">{ui.soles(tot_p)}</b></span></div>')
+    leyenda = '<div class="leyenda"><span><i style="background:rgba(126,220,106,.7)"></i>Verde: dinero que entró ese día (puede incluir cuotas de otros días)</span><span class="r">Rojo: cuota de ese día que sigue atrasada</span><span>Gris: cuota que aún no vence</span></div>'
     return f'{resumen}<div class="m3k-cal">{cab}{"".join(celdas)}</div>{leyenda}'
 
 
