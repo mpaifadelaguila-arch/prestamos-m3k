@@ -23,7 +23,9 @@ def _cartera(db: dict, evals: dict) -> None:
         ui.vacio("Aún no hay créditos", "Crea el primero con el botón «Nuevo préstamo».", "💰")
         return
     # filtros con su conteo: sirven también de resumen de la cartera
-    conteo = {k: sum(1 for p in db["prestamos"] if v is None or evals[p["id"]]["estado"] == v) for k, v in FILTROS.items()}
+    # «Todos» no incluye los anulados: quedan aparte, en su propia pestaña «Anulados»
+    conteo = {k: sum(1 for p in db["prestamos"]
+                     if (evals[p["id"]]["estado"] != "anulado" if v is None else evals[p["id"]]["estado"] == v)) for k, v in FILTROS.items()}
     visibles = [k for k in FILTROS if k == "Todos" or conteo[k]]
     if st.session_state.get("filtro_prestamo") not in visibles:
         st.session_state["filtro_prestamo"] = "Todos"
@@ -33,6 +35,8 @@ def _cartera(db: dict, evals: dict) -> None:
     lista = []
     for p in sorted(db["prestamos"], key=lambda x: x["numero"]):
         if FILTROS[filtro] and evals[p["id"]]["estado"] != FILTROS[filtro]:
+            continue
+        if not FILTROS[filtro] and evals[p["id"]]["estado"] == "anulado":
             continue
         if buscar and buscar not in comun.nombre_cliente(db, p["cliente_id"]).lower():
             continue
