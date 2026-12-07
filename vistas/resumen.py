@@ -86,10 +86,12 @@ def tablero(db: dict, hoy) -> None:
     previo_m = _anterior(periodo_mes)
     previo = calc.tablero(db, evals, hoy, modalidad=modalidad, mes=previo_m, capitales=cap)
     prev_txt = MESES_LARGO[previo_m[1] - 1]
-    pref = "" if mes else "Este mes "
+    mes_corto = g.MESES[periodo_mes[1] - 1]
 
     def delta(clave: str):
-        return _delta(actual[clave], previo[clave], prev_txt, pref)
+        # con «Todos los meses» la cifra grande es acumulada: la flecha lleva su propio monto del mes para no confundir
+        pref = "" if mes else f"{mes_corto}: {ui.soles(actual[clave])} · "
+        return _delta(actual[clave], previo[clave], prev_txt if mes else g.MESES[previo_m[1] - 1].lower(), pref)
 
     alertas = calc.alertas(db, evals, hoy)
     st.markdown(g.alertas(alertas), unsafe_allow_html=True)
