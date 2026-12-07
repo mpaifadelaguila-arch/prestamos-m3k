@@ -505,7 +505,7 @@ def proximos_cobros(db: dict, evals: dict[str, dict], al_dia, n: int = 6) -> lis
             if d and c["saldo"] > 0:
                 d["monto_c"] += a_centimos(c["saldo"])
                 d["cuotas"] += 1
-                d.setdefault("detalle", []).append({"cliente": nombres.get(pr["cliente_id"], "—"), "prestamo": pr["numero"], "monto": c["saldo"]})
+                d.setdefault("detalle", []).append({"cliente": nombres.get(pr["cliente_id"], "—"), "prestamo": pr["numero"], "prestamo_id": pr["id"], "monto": c["saldo"]})
     return [{"fecha": d["fecha"], "monto": de_centimos(d["monto_c"]), "cuotas": d["cuotas"], "detalle": d.get("detalle", [])} for d in dias]
 
 

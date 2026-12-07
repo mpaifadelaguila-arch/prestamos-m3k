@@ -10,7 +10,7 @@ import compartir
 import datos
 import estilos as ui
 import graficos as g
-from vistas import comun, resumen
+from vistas import cobros, comun, recibos, resumen
 
 
 _CIFRAS_JS = r"""<script>(function(){try{var w=window.parent,d=w.document;
@@ -50,10 +50,8 @@ def mostrar() -> None:
         return
 
     # accesos directos a lo más usado (en el celular el menú lateral queda escondido)
-    a1, a2, a3, a4 = st.columns(4)
-    if a1.button("Cobrar", key="qa_cobrar", icon=":material/payments:", use_container_width=True, type="primary"):
-        comun.ir_a("cobros")
-    if a2.button("Nuevo crédito", key="qa_credito", icon=":material/add_circle:", use_container_width=True):
+    a2, a3, a4 = st.columns(3)
+    if a2.button("Nuevo crédito", key="qa_credito", icon=":material/add_circle:", use_container_width=True, type="primary"):
         st.session_state["_vista_prestamos"] = "Nuevo crédito"
         comun.ir_a("prestamos")
     if a3.button("Nuevo cliente", key="qa_cliente", icon=":material/person_add:", use_container_width=True):
@@ -61,6 +59,13 @@ def mostrar() -> None:
         comun.ir_a("clientes")
     if a4.button("Recibos", key="qa_recibos", icon=":material/receipt_long:", use_container_width=True):
         comun.ir_a("recibos")
+
+    ultimo = st.session_state.get("ultimo_pago")  # aviso del último cobro registrado desde la ventana «Registrar cobro»
+    if ultimo:
+        u1, u2 = st.columns([3, 1], vertical_alignment="center")
+        u1.success(f"Último cobro registrado: {ultimo['folio']} por {ui.soles(ultimo['total'])}.")
+        if u2.button("Ver recibo", key="ver_ultimo_recibo", icon=":material/receipt_long:"):
+            recibos.ventana(ultimo["id"])
 
     # el dinero y los cobros del día en una sola tarjeta: lo primero que se necesita saber
     en_caja = float(caja["liquidez"])
@@ -106,8 +111,7 @@ def mostrar() -> None:
             c2.markdown(f'{ui.chip("Vencido" if fila["vencido"] > 0 else "Vence hoy", "malo" if fila["vencido"] > 0 else "info")} '
                         f'<span class="num">{ui.esc(" · ".join(detalle))}</span>{recordar}', unsafe_allow_html=True)
             if c3.button("Cobrar", key=f"cobrar_{i}_{pr['id']}", icon=":material/payments:", use_container_width=True):
-                st.session_state["cobro_prestamo"] = pr["id"]
-                comun.ir_a("cobros")
+                cobros.ventana(pr["id"])
     if len(cola) > 10:
         st.caption(f"Mostrando 10 de {len(cola)}. El detalle completo está en «Préstamos».")
     st.markdown('<div style="height:.5rem"></div>', unsafe_allow_html=True)
@@ -116,6 +120,17 @@ def mostrar() -> None:
     st.subheader("Próximos cobros", anchor=False)
     if any(d["monto"] for d in proximos):
         st.markdown(g.panel("Lo que vence desde mañana", g.proximos_dias(proximos, hoy), "Lo de hoy está arriba, en Cobranza. No se cuentan los domingos."), unsafe_allow_html=True)
+        por_adelantado = [(d["fecha"], x) for d in proximos for x in d.get("detalle", [])][:8]
+        if por_adelantado:
+            st.caption("Si el cliente paga antes de la fecha, cóbralo aquí:")
+            with st.container(key="cobro_adelantado"):
+                for ini in range(0, len(por_adelantado), 4):
+                    cols = st.columns(4)
+                    for col, (dia, x) in zip(cols, por_adelantado[ini:ini + 4]):
+                        nombre = x["cliente"].split()[0] if x["cliente"] else "—"
+                        if col.button(f"{nombre} · {g.DIAS[dia.weekday()].capitalize()} {dia.day}", key=f"adel_{x['prestamo_id']}_{dia.isoformat()}",
+                                      icon=":material/payments:", use_container_width=True, help=f"{x['cliente']} · {ui.soles(x['monto'])}"):
+                            cobros.ventana(x["prestamo_id"])
     else:
         st.caption("No hay cuotas que venzan en los próximos días.")
 

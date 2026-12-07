@@ -926,12 +926,11 @@ html body .stApp .m3k-kpi .ic svg.svg, html body .stApp .m3k-modo .ico svg.svg {
 html body .stApp .m3k-simula li svg.svg {{ color:#B8F53A; margin-right:.2rem; }}
 /* ===== Barra inferior del celular: indicador que se desliza entre pantallas ===== */
 @media (max-width: 640px) {{
-  html body .stApp [class*="st-key-barra_movil"] {{ --i:4; }}
-  html body .stApp [class*="st-key-barra_movil"] {{ background-image:linear-gradient(#B8F53A,#B8F53A) !important; background-repeat:no-repeat !important; background-size:calc((100% - .5rem) / 5) 3px !important; background-position:calc(var(--i) * 25%) 0 !important; transition:background-position .32s cubic-bezier(.77,0,.175,1); }}
+  html body .stApp [class*="st-key-barra_movil"] {{ --i:3; }}
+  html body .stApp [class*="st-key-barra_movil"] {{ background-image:linear-gradient(#B8F53A,#B8F53A) !important; background-repeat:no-repeat !important; background-size:calc((100% - .5rem) / 4) 3px !important; background-position:calc(var(--i) * 33.333%) 0 !important; transition:background-position .32s cubic-bezier(.77,0,.175,1); }}
   html body .stApp [class*="st-key-barra_movil"]:has([data-testid="stColumn"]:nth-child(1) a[aria-current="page"]) {{ --i:0; }}
   html body .stApp [class*="st-key-barra_movil"]:has([data-testid="stColumn"]:nth-child(2) a[aria-current="page"]) {{ --i:1; }}
   html body .stApp [class*="st-key-barra_movil"]:has([data-testid="stColumn"]:nth-child(3) a[aria-current="page"]) {{ --i:2; }}
-  html body .stApp [class*="st-key-barra_movil"]:has([data-testid="stColumn"]:nth-child(4) a[aria-current="page"]) {{ --i:3; }}
   html body .stApp [class*="st-key-barra_movil"] a[data-testid="stPageLink-NavLink"][aria-current="page"]::before {{ display:none !important; }}
   html body .stApp [class*="st-key-barra_movil"] a[data-testid="stPageLink-NavLink"], html body .stApp [class*="st-key-barra_movil"] [data-testid="stPopover"] button {{ transition:color .2s cubic-bezier(.23,1,.32,1), background-color .2s cubic-bezier(.23,1,.32,1); }}
 }}
@@ -1204,6 +1203,42 @@ html body .stApp .st-key-atajos button p {{ font-size:.74rem; line-height:1; whi
 html body .stApp .st-key-atajos [data-testid="stHorizontalBlock"] {{ gap:.35rem; }}
 .st-key-tarj_cliente [data-testid="stHorizontalBlock"] {{ align-items:flex-start; }}
 .st-key-tarj_cliente [data-testid="stNumberInput"] label p {{ margin:0; line-height:1.4; }}
+/* ===== Ventana «Registrar cobro» (vive fuera de .stApp: lleva sus propios colores) ===== */
+[data-testid="stDialog"] [data-baseweb="input"], [data-testid="stDialog"] [data-baseweb="base-input"], [data-testid="stDialog"] input, [data-testid="stDialog"] [data-baseweb="select"] > div {{ background:#111A2E !important; color:#F4F4F2 !important; border-color:#2B3A5F !important; }}
+[data-testid="stDialog"] [data-testid="stNumberInput"] button {{ background:#16223C !important; color:#F4F4F2 !important; border-color:#2B3A5F !important; }}
+[data-testid="stDialog"] [data-testid="stNumberInput"] button * {{ color:#F4F4F2 !important; fill:#F4F4F2 !important; }}
+[data-testid="stDialog"] .stButton button[kind="secondary"] {{ background:#16223C !important; border:1px solid #2B3A5F !important; color:#F4F4F2 !important; }}
+[data-testid="stDialog"] .stButton button[kind="secondary"] * {{ color:#F4F4F2 !important; }}
+[data-testid="stDialog"] .stButton button[kind="primary"] {{ background:#B8F53A !important; border:1px solid #B8F53A !important; }}
+[data-testid="stDialog"] .stButton button[kind="primary"] *, [data-testid="stDialog"] .stButton button[kind="primary"] p {{ color:#0A1A05 !important; font-weight:700; }}
+[data-testid="stDialog"] .stButton button:disabled {{ opacity:.45; }}
+[data-testid="stDialog"] [class*="st-key-mp_"][class*="__"] button {{ padding-left:.25rem !important; padding-right:.25rem !important; }}
+[data-testid="stDialog"] [class*="st-key-mp_"][class*="__"] button p {{ white-space:nowrap !important; font-size:.82rem !important; }}
+[data-testid="stDialog"] [class*="st-key-mp_"][class*="__"] button > div {{ gap:.25rem; flex-wrap:nowrap; }}
+[data-testid="stDialog"] [class*="st-key-tarj_cuota_"] {{ background:#111A2E; border:1px solid #1F2B47; border-radius:12px; padding:.6rem .9rem; margin-bottom:.4rem; }}
+[data-testid="stDialog"] [class*="st-key-tarj_cuota_"]:has(input:checked) {{ border-color:#B8F53A; background:#16200F; }}
+[data-testid="stDialog"] [class*="st-key-tarj_cuota_"] [data-testid="stCheckbox"] label p {{ white-space:nowrap; font-weight:600; }}
+[data-testid="stDialog"] [class*="st-key-tarj_cuota_"] small {{ color:#9AA6C0; }}
+[data-testid="stDialog"] [class*="st-key-cobro_resumen"] {{ background:#111A2E; border:1px solid #1F2B47; border-radius:14px; padding:.9rem 1rem; }}
+[data-testid="stDialog"] .m3k-fila {{ background:#0C1322; border:1px solid #1F2B47; border-left:4px solid var(--tono, #1F2B47); color:#E4E4E7; }}
+[data-testid="stDialog"] .m3k-fila small {{ color:#9AA6C0; }}
+[data-testid="stDialog"] .m3k-pagadas {{ background:#111A2E; border:1px solid #1F2B47; color:#B8F53A; border-radius:8px; padding:.45rem .8rem; font-size:.85rem; margin:.2rem 0 .6rem; }}
+[data-testid="stDialog"] .st-key-atajos_cobro button {{ min-height:36px; padding:.25rem .5rem; }}
+[data-testid="stDialog"] .st-key-atajos_cobro button p {{ white-space:nowrap; font-size:.82rem; }}
+@media (max-width: 640px) {{
+  [data-testid="stDialog"] [class*="st-key-tarj_cuota_"] [data-testid="stHorizontalBlock"] {{ flex-direction:row !important; flex-wrap:wrap !important; gap:.3rem .6rem !important; }}
+  [data-testid="stDialog"] [class*="st-key-tarj_cuota_"] [data-testid="stColumn"] {{ width:auto !important; min-width:0 !important; }}
+  [data-testid="stDialog"] [class*="st-key-tarj_cuota_"] [data-testid="stColumn"]:nth-child(1) {{ flex:1 1 55% !important; order:1; }}
+  [data-testid="stDialog"] [class*="st-key-tarj_cuota_"] [data-testid="stColumn"]:nth-child(4) {{ flex:1 1 35% !important; order:2; }}
+  [data-testid="stDialog"] [class*="st-key-tarj_cuota_"] [data-testid="stColumn"]:nth-child(2) {{ flex:1 1 55% !important; order:3; }}
+  [data-testid="stDialog"] [class*="st-key-tarj_cuota_"] [data-testid="stColumn"]:nth-child(3) {{ flex:1 1 35% !important; order:4; text-align:right; }}
+  [data-testid="stDialog"] .st-key-atajos_cobro [data-testid="stHorizontalBlock"] {{ flex-direction:row !important; flex-wrap:nowrap !important; gap:.4rem !important; }}
+  [data-testid="stDialog"] .st-key-atajos_cobro [data-testid="stColumn"] {{ flex:1 1 0 !important; width:auto !important; min-width:0 !important; }}
+}}
+/* Inicio: botones de cobro por adelantado, compactos */
+html body .stApp .st-key-cobro_adelantado button {{ white-space:nowrap; padding-left:.5rem; padding-right:.5rem; min-height:38px; }}
+html body .stApp .st-key-cobro_adelantado button p {{ white-space:nowrap; font-size:.82rem; overflow:hidden; text-overflow:ellipsis; }}
+
 </style>
 """
 
@@ -1516,15 +1551,15 @@ def tarjeta_caja(liquidez: float, respaldo: bool) -> None:
 def barra_movil(paginas: dict) -> None:
     """Barra de navegación inferior (solo se ve en el celular, el CSS la oculta en pantallas grandes)."""
     # iconos a color (los mismos de las cabeceras de cada pantalla)
-    principales = (("inicio", "Inicio", "🏠"), ("cobros", "Cobrar", "💵"), ("prestamos", "Créditos", "💰"), ("clientes", "Clientes", "👥"))
+    principales = (("inicio", "Inicio", "🏠"), ("prestamos", "Créditos", "💰"), ("clientes", "Clientes", "👥"))
     mas = (("caja", "Caja", "🏦"),
            ("recibos", "Recibos", "🧾"), ("config", "Configuración", "⚙️"))
     with st.container(key="barra_movil"):
-        columnas = st.columns(5)
+        columnas = st.columns(4)
         for col, (clave, etiqueta, icono) in zip(columnas, principales):
             with col:
                 st.page_link(paginas[clave], label=etiqueta, icon=icono)
-        with columnas[4]:
+        with columnas[3]:
             with st.popover("Más", icon="🗂️", use_container_width=True):
                 for clave, etiqueta, icono in mas:
                     st.page_link(paginas[clave], label=etiqueta, icon=icono, use_container_width=True)

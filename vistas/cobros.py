@@ -1,4 +1,4 @@
-"""Registrar cobro: eliges las cuotas a cobrar en el cronograma y el monto se calcula solo."""
+"""Registrar cobro: ventana flotante que se abre desde Inicio. Eliges las cuotas a cobrar y el monto se calcula solo."""
 
 import streamlit as st
 
@@ -7,7 +7,7 @@ import datos
 import estilos as ui
 import navegacion as nav
 import operaciones as ops
-from vistas import comun, recibos
+from vistas import comun
 
 
 def _clave(sel: str, n: int) -> str:
@@ -50,66 +50,21 @@ def _limpiar_seleccion(sel: str) -> None:
         del st.session_state[k]
 
 
-def mostrar() -> None:
+@st.dialog("Registrar cobro", width="large")
+def ventana(prestamo_id: str) -> None:
+    """Cobro en ventana flotante: se abre desde «Cobranza» o «Próximos cobros» de Inicio, con el crédito ya elegido."""
     db = datos.cargar()
     hoy = calc.hoy()
     evals = calc.evaluar_cartera(db, hoy)
-    ui.encabezado("Registrar cobro", "Elige el crédito, confirma el monto y listo")
-
-    ultimo = st.session_state.get("ultimo_pago")
-    if ultimo:
-        a, b = st.columns([3, 1], vertical_alignment="center")
-        a.success(f"Último cobro registrado: {ultimo['folio']} por {ui.soles(ultimo['total'])}.")
-        if b.button("Ver recibo", icon=":material/receipt_long:"):
-            recibos.ventana(ultimo["id"])
-
-    activos = [p for p in db["prestamos"] if evals[p["id"]]["estado"] in ("vigente", "vencido")]
-    if not activos:
-        ui.vacio("No hay créditos por cobrar", "Cuando registres un crédito, aparecerá aquí para cobrar sus cuotas.", "💵")
-        if st.button("Crear un crédito", type="primary", icon=":material/add_card:"):
-            st.session_state["_vista_prestamos"] = "Nuevo crédito"
-            comun.ir_a("prestamos")
-        return
-
-    busqueda = st.text_input("Buscar cliente", placeholder="Nombre, DNI o teléfono").strip().lower()
-    clientes = {c["id"]: c for c in db["clientes"]}
-
-    def coincide(p):
-        c = clientes.get(p["cliente_id"], {})
-        return not busqueda or busqueda in c.get("nombre", "").lower() or busqueda in c.get("dni", "") or busqueda in c.get("telefono", "")
-
-    candidatos = [p for p in activos if coincide(p)]
-    if not candidatos:
-        ui.vacio("Sin resultados", f"Ningún crédito activo coincide con «{busqueda}».", "🔍")
-        return
-    ids = [p["id"] for p in candidatos]
-
-    elegido = st.session_state.pop("cobro_prestamo", None)
-    if elegido in ids:
-        st.session_state["cobro_sel"] = elegido
-    if st.session_state.get("cobro_sel") not in ids:
-        st.session_state.pop("cobro_sel", None)
-
-    def rotulo(id_):
-        p = ops.buscar(db["prestamos"], id_)
-        ev = evals[id_]
-        marca = " · VENCIDO" if ev["estado"] == "vencido" else ""
-        return f"{comun.etiqueta_prestamo(db, p)} · debe {ui.soles(ev['saldo'])}{marca}"
-
-    sel = st.selectbox("Crédito", ids, format_func=rotulo, key="cobro_sel")
+    sel = prestamo_id
     prestamo = ops.buscar(db["prestamos"], sel)
+    if prestamo is None or evals[sel]["estado"] not in ("vigente", "vencido"):
+        st.info("Este crédito ya no tiene cuotas por cobrar.")
+        return
     ev = evals[sel]
-    prox = ev["proxima"]
+    st.caption(f"{comun.etiqueta_prestamo(db, prestamo)} · {comun.descripcion_credito(prestamo)} · debe {ui.soles(ev['saldo'])}")
 
-    ui.kpis([
-        {"etiqueta": "Saldo del crédito", "valor": ui.soles(ev["saldo"]), "tono": "info", "nota": f"{ev['cuotas_con_saldo']} cuota(s) pendiente(s)"},
-        {"etiqueta": "Vencido", "valor": ui.soles(ev["vencido"]), "tono": "malo" if ev["vencido"] else "ok",
-         "nota": f"{ev['atraso_max']} días de atraso" if ev["vencido"] else "Al día"},
-        {"etiqueta": "Próxima cuota", "valor": ui.soles(prox["saldo"]) if prox else "—",
-         "nota": f"Vence {ui.fecha_dia(prox['vence'])}" if prox else "Crédito cancelado"},
-    ])
-
-    izq, der = st.columns([3, 2], gap="large")
+    izq, der = st.columns([1.2, 1], gap="large")
     with izq:
         f_cobro = st.date_input("Fecha del cobro", value=hoy, max_value=hoy, format="DD/MM/YYYY", key=f"fc_{sel}")
         pagos = [p for p in db["pagos"] if not p.get("anulado")]
@@ -195,4 +150,4 @@ def mostrar() -> None:
                     _limpiar_seleccion(sel)
                     st.session_state["ultimo_pago"] = {"id": pago["id"], "folio": pago["folio"], "total": round(pago["monto_cuota"] + pago["monto_mora"], 2)}
                     ui.avisar("ok", f"Cobro {pago['folio']} registrado.")
-                    st.rerun()
+                    st.rerun()  # cierra la ventana; Inicio muestra el aviso con el botón «Ver recibo»

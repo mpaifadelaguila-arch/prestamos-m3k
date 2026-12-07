@@ -118,7 +118,7 @@ def cuerpo(db: dict, hoy: date) -> None:
     izq, der = st.columns([3, 2])
     if df.empty:
         with izq:
-            ui.vacio("Sin cobros en este periodo", "Prueba con otro periodo o registra cobros en «Registrar cobro».", "💵")
+            ui.vacio("Sin cobros en este periodo", "Prueba con otro periodo o registra cobros desde «Cobranza» en Inicio.", "💵")
     else:
         semanal = (df["cuota"] + df["mora"]).groupby(df["fecha"].map(lambda f: f - timedelta(days=f.weekday()))).sum()
         lunes_fin = hasta - timedelta(days=hasta.weekday())

@@ -19,7 +19,7 @@ import calculos as calc  # noqa: E402
 import datos  # noqa: E402
 import drive_json  # noqa: E402
 import estilos  # noqa: E402
-from vistas import (caja, clientes, cobros, configuracion, inicio,  # noqa: E402
+from vistas import (caja, clientes, configuracion, inicio,  # noqa: E402
                     prestamos, recibos)  # noqa: E402
 
 if "paleta" in st.query_params:  # enlaces viejos con ?paleta=…: se ignora y se limpia la dirección
@@ -98,7 +98,6 @@ if not acceso():
 
 paginas = {
     "inicio": st.Page(inicio.mostrar, title="Inicio", icon=":material/home:", url_path="inicio", default=True),
-    "cobros": st.Page(cobros.mostrar, title="Registrar cobro", icon=":material/payments:", url_path="cobros"),
     "prestamos": st.Page(prestamos.mostrar, title="Préstamos", icon=":material/request_quote:", url_path="prestamos"),
     "clientes": st.Page(clientes.mostrar, title="Clientes", icon=":material/group:", url_path="clientes"),
     "caja": st.Page(caja.mostrar, title="Caja", icon=":material/account_balance_wallet:", url_path="caja"),
@@ -112,7 +111,7 @@ if _logo.exists() and hasattr(st, "logo"):
     st.logo(str(_logo), size="large")
 
 navegacion = st.navigation({
-    "Operación": [paginas[k] for k in ("inicio", "cobros", "prestamos", "clientes")],
+    "Operación": [paginas[k] for k in ("inicio", "prestamos", "clientes")],
     "Control": [paginas[k] for k in ("caja", "recibos")],
     "Aplicación": [paginas["config"]],
 })
