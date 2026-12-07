@@ -1286,6 +1286,12 @@ html body .stApp .st-key-cobro_adelantado button p {{ white-space:nowrap; font-s
   /* barra inferior: pantalla activa resaltada */
   html body .stApp [class*="st-key-barra_movil"] a[data-activo="1"] {{ color:#B8F53A !important; background:rgba(184,245,58,.10) !important; border-radius:12px; }}
 }}
+/* Celular: el cuadro «Te deben, con interés» ocupa todo el ancho de la banda */
+@media (max-width: 640px) {{
+  html body .stApp .m3k-hero .der {{ grid-template-columns:1fr; width:100%; }}
+  html body .stApp .m3k-hero .mini {{ width:100%; box-sizing:border-box; padding:.8rem 1rem; text-align:left; }}
+  html body .stApp .m3k-hero .mini .v2 {{ font-size:1.5rem; }}
+}}
 </style>
 """
 
