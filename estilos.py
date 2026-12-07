@@ -1181,6 +1181,9 @@ button.m3k-exito::after {{ content:"✓"; position:absolute; inset:0; display:gr
 .m3k-fichas .m3k-anillo {{ flex:none; margin:0; }} .m3k-fichas .d {{ display:flex; flex-direction:column; min-width:0; }}
 .m3k-fichas .nom {{ font-size:.78rem; color:#9AA3B8; text-transform:uppercase; letter-spacing:.05em; }} .m3k-fichas .d b {{ font-size:1.25rem; color:#7EDC6A; }} .m3k-fichas small {{ color:#9AA3B8; font-size:.74rem; }}
 .m3k-fichas .d b em {{ font-style:normal; font-size:.8rem; font-weight:500; color:#9AA3B8; }}
+/* Nuevo préstamo: los botones de las tarjetas no se parten en dos líneas y todos miden lo mismo */
+.st-key-tarj_pago button, .st-key-tarj_entrega button {{ white-space:nowrap; min-height:2.6rem; }}
+.st-key-tarj_pago button p, .st-key-tarj_entrega button p {{ white-space:nowrap; }}
 </style>
 """
 
