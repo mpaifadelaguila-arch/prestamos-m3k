@@ -34,7 +34,7 @@ def texto_interes(p: dict) -> str:
     """El interés del crédito, dicho como corresponde a su modalidad."""
     ganancia = ui_soles(p["total"] - p["monto"])
     if p.get("meses", 1) > 1 or p.get("fin_de_mes"):
-        extra = ", el primer tramo prorrateado" if p.get("fin_de_mes") else ""
+        extra = ", el primer tramo prorrateado" if p.get("fin_de_mes") and (p.get("cuotas") or [{}])[0].get("dias") else ""
         return f"{p['tasa']:g} % por mes × {p.get('meses', 1)} mes(es){extra} = {ganancia}"
     return f"{p['tasa']:g} % = {ganancia}"
 
