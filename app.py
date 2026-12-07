@@ -42,6 +42,13 @@ d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(
 if(act&&act.b!==b)limpia(act.b);act={b:b,t:Date.now(),n0:marca().n};b.classList.add('m3k-carga');espera(900);},true);
 new w.MutationObserver(function(){if(act)espera(250);}).observe(d.body,{childList:true,subtree:true});}catch(x){}})();</script>"""
 
+_BARRA_JS = r"""<script>(function(){try{var w=window.parent,d=w.document;if(w.__m3kBarra)return;w.__m3kBarra=1;
+function seg(u){var p=new URL(u,w.location.href).pathname.replace(/\/+$/,'');p=p.substring(p.lastIndexOf('/')+1);return p||'inicio';}
+function f(){var b=d.querySelector('[class*="st-key-barra_movil"]');if(!b)return;var ya=seg(w.location.href),as=b.querySelectorAll('a[data-testid="stPageLink-NavLink"]'),idx=as.length;
+as.forEach(function(a,i){var on=seg(a.href)===ya;a.setAttribute('data-activo',on?'1':'0');if(on)idx=i;});b.style.setProperty('--i',idx);}
+setInterval(f,400);f();}catch(x){}})();</script>"""
+
+
 _LUZ_JS = r"""<script>(function(){try{var w=window.parent,d=w.document;
 if(w.__m3kLuz||!w.matchMedia('(hover: hover)').matches||w.matchMedia('(prefers-reduced-motion: reduce)').matches)return;w.__m3kLuz=1;
 d.addEventListener('pointermove',function(e){d.documentElement.style.setProperty('--gx',e.clientX+'px');d.documentElement.style.setProperty('--gy',e.clientY+'px');},{passive:true});
@@ -89,7 +96,7 @@ def acceso() -> bool:
 
 def _avisar_listo() -> None:
     """Le avisa a la página puente (el icono instalado) que la pantalla ya está dibujada, para que quite su pantalla de carga."""
-    componentes.html("<script>try{window.top.postMessage('m3k-listo','*')}catch(e){}</script>", height=0)
+    componentes.html("<script>try{window.top.postMessage('m3k-listo','*')}catch(e){}</script>" + _BARRA_JS, height=0)
 
 
 if not acceso():

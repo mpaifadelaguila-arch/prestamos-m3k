@@ -289,11 +289,11 @@ def calendario(anio: int, mes: int, dias: dict, hoy) -> str:
             dom = " dom" if k == 6 else ""
             lineas = ""
             if info["cobrado"]:
-                lineas += f'<span class="l cob num">Pagado {_corto(info["cobrado"])}</span>'
+                lineas += f'<span class="l cob num"><i>Pagado </i>{_corto(info["cobrado"])}</span>'
             if info["pendiente"]:
-                lineas += f'<span class="l atr num">Atrasado {_corto(info["pendiente"])}</span>'
+                lineas += f'<span class="l atr num"><i>Atrasado </i>{_corto(info["pendiente"])}</span>'
             if info["por_vencer"]:
-                lineas += f'<span class="l ven num">Por pagar {_corto(info["por_vencer"])}</span>'
+                lineas += f'<span class="l ven num"><i>Por pagar </i>{_corto(info["por_vencer"])}</span>'
             lado = " izq" if k <= 1 else (" der" if k >= 5 else "")
             tip = ""
             if info["esperado"]:

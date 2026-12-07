@@ -1246,6 +1246,46 @@ html body .stApp .st-key-cobro_adelantado button p {{ white-space:nowrap; font-s
 [data-testid="stDialog"] [class*="st-key-tarj_cuota_"] .num {{ color:#F4F6FB; font-weight:700; }}
 [data-testid="stDialog"] [class*="st-key-cobro_resumen"] [data-testid="stMarkdownContainer"] > div:first-child {{ color:#C9D0E0; }}
 [data-testid="stDialog"] [data-testid="stToggle"] label, [data-testid="stDialog"] [data-testid="stToggle"] label * {{ color:#E8ECF5 !important; }}
+/* ===== Celular: ajustes de Inicio, calendario, Nuevo préstamo y ventana de cobro (solo en celular) ===== */
+[data-testid="stDialog"] label, [data-testid="stDialog"] [data-testid="stWidgetLabel"] {{ background:transparent !important; }}
+@media (max-width: 640px) {{
+  /* cifras del tablero: sin textos cortados */
+  html body .stApp .m3k-kpi {{ padding:.75rem .8rem; }}
+  html body .stApp .m3k-kpi .e {{ font-size:.66rem; padding-right:2.1rem; line-height:1.3; }}
+  html body .stApp .m3k-kpi .v {{ font-size:1.3rem; }}
+  html body .stApp .m3k-kpi .ic {{ width:30px; height:30px; top:.55rem; right:.55rem; font-size:1rem; }}
+  html body .stApp .m3k-kpi .dl {{ white-space:normal; font-size:.66rem; border-radius:10px; line-height:1.3; }}
+  html body .stApp .m3k-kpi .nota {{ font-size:.72rem; line-height:1.35; }}
+  /* calendario: solo el monto en cada día (el color dice si está pagado, atrasado o por pagar) */
+  html body .stApp .m3k-cal .dia .l i {{ display:none; }}
+  html body .stApp .m3k-cal .dia .l {{ font-size:.7rem; }}
+  html body .stApp .m3k-cal .dia .l.cob::before {{ content:"✓ "; }}
+  /* accesos directos de Inicio en una sola fila */
+  html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-qa_"]) {{ flex-direction:row !important; flex-wrap:nowrap !important; gap:.35rem !important; }}
+  html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-qa_"]) > [data-testid="stColumn"] {{ flex:1 1 0 !important; min-width:0 !important; width:auto !important; }}
+  html body .stApp [class*="st-key-qa_"] button {{ padding:.35rem .3rem; min-height:40px; }}
+  html body .stApp [class*="st-key-qa_"] button p {{ font-size:.74rem; white-space:nowrap; }}
+  html body .stApp [class*="st-key-qa_"] button [data-testid="stIconMaterial"] {{ display:none; }}
+  /* cobro por adelantado: de dos en dos */
+  html body .stApp .st-key-cobro_adelantado [data-testid="stHorizontalBlock"] {{ flex-direction:row !important; flex-wrap:wrap !important; gap:.4rem !important; }}
+  html body .stApp .st-key-cobro_adelantado [data-testid="stColumn"] {{ flex:1 1 calc(50% - .4rem) !important; min-width:0 !important; width:auto !important; }}
+  html body .stApp .st-key-cobro_adelantado button [data-testid="stIconMaterial"] {{ display:none; }}
+  /* Nuevo préstamo: los 10 atajos de monto, 5 por fila y del mismo tamaño */
+  html body .stApp .st-key-atajos [data-testid="stHorizontalBlock"] {{ flex-direction:row !important; flex-wrap:nowrap !important; gap:.3rem !important; margin-bottom:.3rem; }}
+  html body .stApp .st-key-atajos [data-testid="stColumn"] {{ flex:1 1 0 !important; min-width:0 !important; width:auto !important; }}
+  html body .stApp .st-key-atajos button p {{ font-size:.7rem; }}
+  /* ventana de cobro: medios de pago en una fila, botones sin partir el texto */
+  [data-testid="stDialog"] [data-testid="stHorizontalBlock"]:has([class*="st-key-mp_"]) {{ flex-direction:row !important; flex-wrap:nowrap !important; gap:.35rem !important; }}
+  [data-testid="stDialog"] [data-testid="stHorizontalBlock"]:has([class*="st-key-mp_"]) > [data-testid="stColumn"] {{ flex:1 1 0 !important; min-width:0 !important; width:auto !important; }}
+  [data-testid="stDialog"] [class*="st-key-mp_"][class*="__"] button p {{ font-size:.74rem !important; }}
+  [data-testid="stDialog"] [class*="st-key-mp_"][class*="__"] button p::before {{ width:18px !important; height:18px !important; margin-right:.3rem !important; vertical-align:-4px !important; }}
+  [data-testid="stDialog"] [class*="st-key-mp_"][class*="__"] button [data-testid="stIconMaterial"] {{ display:none; }}
+  [data-testid="stDialog"] .st-key-atajos_cobro button [data-testid="stIconMaterial"] {{ display:none; }}
+  [data-testid="stDialog"] .st-key-atajos_cobro button p {{ font-size:.78rem; }}
+  [data-testid="stDialog"] [data-testid="stVerticalBlock"] {{ gap:.6rem; }}
+  /* barra inferior: pantalla activa resaltada */
+  html body .stApp [class*="st-key-barra_movil"] a[data-activo="1"] {{ color:#B8F53A !important; background:rgba(184,245,58,.10) !important; border-radius:12px; }}
+}}
 </style>
 """
 

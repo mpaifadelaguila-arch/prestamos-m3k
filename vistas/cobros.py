@@ -64,7 +64,7 @@ def ventana(prestamo_id: str) -> None:
     ev = evals[sel]
     st.caption(f"{comun.etiqueta_prestamo(db, prestamo)} · {comun.descripcion_credito(prestamo)} · debe {ui.soles(ev['saldo'])}")
 
-    izq, der = st.columns([1.2, 1], gap="large")
+    izq, der = st.columns([1.2, 1], gap="medium")
     with izq:
         f_cobro = st.date_input("Fecha del cobro", value=hoy, max_value=hoy, format="DD/MM/YYYY", key=f"fc_{sel}")
         pagos = [p for p in db["pagos"] if not p.get("anulado")]
