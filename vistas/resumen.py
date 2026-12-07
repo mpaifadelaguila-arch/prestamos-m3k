@@ -124,13 +124,6 @@ def tablero(db: dict, hoy) -> None:
                       g.lineas([f"{g.MESES[x['mes'] - 1]} {str(x['anio'])[2:]}" for x in serie], [x["real"] for x in serie], [x["proyectada"] for x in serie]),
                       "Suma mes a mes. Si la línea llena va pegada a la punteada, cobras al ritmo previsto.")
 
-    en_calle = min(t_all["capital_en_calle"], t_all["invertido_total"])
-    flujo = [("Prestaste en total", t_all["invertido_total"], "total"), ("Capital que ya volvió", t_all["recuperado_total"], "mas"),
-             ("Ganancia ya cobrada", t_all["ganancia_total"], "mas"), ("Capital aún en la calle", en_calle, "menos"),
-             ("Interés por cobrar", max(0.0, round(t_all["por_cobrar"] - t_all["capital_en_calle"], 2)), "menos")]
-    p_flujo = _panel("Flujo del dinero", g.cascada(flujo) if t_all["invertido_total"] else '<div class="m3k-aldia"><span>Aún no hay créditos.</span></div>',
-                      "Prestado = capital que volvió + capital en la calle. Cobrado = capital + ganancia. Total desde que empezaste, a la fecha.")
-
     esp = calc.cobros_esperados(db, evals, hoy, modalidad)
     p_esp = _panel("Cobros esperados",
                     g.columnas([(f["etiqueta"].replace(" días", " d"), f["monto"], f["etiqueta"] in ("Atrasado", "Hoy")) for f in esp["filas"]]),
@@ -140,19 +133,6 @@ def tablero(db: dict, hoy) -> None:
     # ── fila 2: ranking de clientes · cumplimiento · rentabilidad · medios de pago ──
     p_rank = _panel("Clientes que más te deben", g.ranking(calc.ranking_clientes(db, evals, modalidad)),
                      "Verde: al día · Amarillo: una cuota vencida · Rojo: 2 o más cuotas vencidas o más de 7 días de atraso.")
-
-    cum = calc.cumplimiento(db, evals, hoy, modalidad, mes)
-    pct_cum = (cum["cobrado"] / cum["esperado"] * 100) if cum["esperado"] else 100.0
-    cuerpo_cum = g.anillo(pct_cum, ui.TONOS["ok"], f"{pct_cum:.0f} %", "cobrado", 150)
-    cuerpo_cum += (f'<div class="m3k-centro"><b class="num">{ui.soles(cum["cobrado"])}</b> de <span class="num">{ui.soles(cum["esperado"])}</span> '
-                   + ("que vencen " + cuando if mes else "que ya venció hasta hoy") + '</div>')
-    cuerpo_cum += (f'<div class="m3k-centro"><b class="num">{cum["cuotas_pagadas"]}</b> de <b class="num">{cum["cuotas"]}</b> cuotas pagadas completas · '
-                   f'falta cobrar <b class="num">{ui.soles(cum["falta"])}</b></div>') if cum["cuotas"] else ""
-    p_cum = _panel("Cumplimiento de cobranza", cuerpo_cum, "Qué parte de lo que debía entrar ya entró.")
-
-    p_rent = _panel("Rentabilidad por modalidad",
-                     g.rentabilidad([c for c in t_all["comparacion"] if not modalidad or c["modalidad"] == modalidad]),
-                     "Intereses y mora ya cobrados, comparados con lo prestado en esa modalidad, desde que empezaste. El anillo es la parte del capital que ya volvió. Mientras los créditos siguen en curso, el % sube.")
 
     medios = ""
     for titulo_m, datos_m in (("Cobros", t["medios_cobro"]), ("Entregas de préstamos", t["medios_entrega"])):
@@ -164,16 +144,6 @@ def tablero(db: dict, hoy) -> None:
                        "Por qué medio entra y sale tu dinero.")
 
     # ── fila 3: ganancia real y proyectada · morosidad · calendario ──
-    filas = [(c["nombre"], c["ganancia_real"], c["ganancia_proyectada"]) for c in t["comparacion"] if not modalidad or c["modalidad"] == modalidad]
-    pct_g = (t["ganancia_real"] / t["ganancia_proyectada"] * 100) if t["ganancia_proyectada"] else 0.0
-    cuerpo_g = g.anillo(pct_g, ui.TONOS["info"], f"{pct_g:.0f} %", "de lo proyectado", 150)
-    cuerpo_g += (f'<div class="m3k-centro"><b class="num">{ui.soles(t["ganancia_real"])}</b> cobrados de <span class="num">{ui.soles(t["ganancia_proyectada"])}</span> '
-                 f'de ganancia proyectada (cuotas que vencen {cuando})</div>')
-    if len(filas) > 1 or (filas and not modalidad):
-        cuerpo_g += g.comparar(filas)
-    p_ganancia = _panel("Ganancia real y proyectada", cuerpo_g,
-                         "Proyectada = interés de las cuotas que vencen en el periodo. Cada barra: lo ya ganado de ese interés.")
-
     seg = calc.composicion_cartera({"prestamos": t["prestamos_filtrados"]}, evals)
     if t["vencido"] > 0 and seg:
         cuerpo_m = g.dona(seg, f"{t['morosidad'] * 100:.0f} %", "atrasado")
@@ -188,9 +158,8 @@ def tablero(db: dict, hoy) -> None:
                     g.calendario(periodo_mes[0], periodo_mes[1], calc.calendario_mes(db, evals, hoy, modalidad, *periodo_mes), hoy),
                     "Cada cuota aparece en su día de vencimiento. Pasa el mouse por un día para ver el detalle.")
 
-    st.markdown(f'<div class="m3k-panelera">{p_cobros}{p_curva}{p_flujo}{p_esp}</div>'
-                f'<div class="m3k-panelera">{p_rank}{p_cum}{p_rent}{p_medios}</div>'
-                f'<div class="m3k-panelera">{p_ganancia}{p_mora}<div class="ancho2">{p_cal}</div></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="m3k-panelera">{p_cobros}{p_curva}{p_esp}{p_medios}</div>'
+                f'<div class="m3k-panelera">{p_rank}{p_mora}<div class="ancho2">{p_cal}</div></div>', unsafe_allow_html=True)
 
     # ── PDF del tablero ──
     cifras = [("Capital invertido", ui.soles(t["invertido"]), f"{t['creditos_nuevos']} crédito(s)"), ("Capital recuperado", ui.soles(t["recuperado"]), cuando),
