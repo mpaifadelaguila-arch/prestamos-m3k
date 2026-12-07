@@ -198,7 +198,7 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
             for ini in range(0, len(MONTOS_RAPIDOS), 5):  # atajos de 5 en 5: dos filas ordenadas
                 fila = st.columns(5)
                 for col, v in zip(fila, MONTOS_RAPIDOS[ini:ini + 5]):
-                    col.button(f"S/ {v:,}", key=f"nc_rapido_{v}", on_click=_poner_monto, args=(v,), use_container_width=True)
+                    col.button(f"S/{v}", key=f"nc_rapido_{v}", on_click=_poner_monto, args=(v,), use_container_width=True)
             vigentes = [p for p in db["prestamos"] if p["cliente_id"] == cliente_id and evals[p["id"]]["estado"] in ("vigente", "vencido")]
             if any(evals[p["id"]]["estado"] == "vencido" for p in vigentes):  # solo se avisa si el cliente ya está atrasado
                 st.warning("Este cliente tiene cuotas vencidas en otro crédito.")

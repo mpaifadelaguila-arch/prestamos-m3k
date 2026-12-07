@@ -1198,6 +1198,10 @@ html body .stApp .m3k-recibo .gran small {{ color:#1B2A0A; opacity:.85; }}
 /* Nuevo préstamo: los 10 atajos de monto caben de 5 en 5 en la tarjeta del paso 1 */
 .st-key-tarj_cliente [data-testid="stHorizontalBlock"] button {{ padding-left:.2rem; padding-right:.2rem; white-space:nowrap; min-width:0; }}
 .st-key-tarj_cliente [data-testid="stHorizontalBlock"] button p {{ font-size:.82rem; white-space:nowrap; }}
+/* Atajos de monto: los 10 botones iguales (mismo alto y ancho), más pequeños */
+html body .stApp .st-key-tarj_cliente [data-testid="stHorizontalBlock"] button {{ height:2rem; min-height:2rem; padding:0 .1rem; width:100%; }}
+html body .stApp .st-key-tarj_cliente [data-testid="stHorizontalBlock"] button p {{ font-size:.74rem; line-height:1; white-space:nowrap; margin:0; }}
+html body .stApp .st-key-tarj_cliente [data-testid="stHorizontalBlock"] {{ gap:.35rem; }}
 </style>
 """
 
