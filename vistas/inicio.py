@@ -67,7 +67,6 @@ def mostrar() -> None:
     en_calle = float(ind["capital_en_calle"])
     total_cap = en_caja + en_calle
     pct_caja = round(100 * max(en_caja, 0) / total_cap) if total_cap > 0 and en_caja > 0 else 0
-    vencido_cls = "malo" if ind["vencido"] > 0 else "ok"
     foto = ui.foto_src("inicio_figura.webp")  # figura decorativa a la derecha (solo en pantallas anchas)
     figura = f'<img class="fig" alt="" src="{foto}">' if foto else ""
     st.markdown(
@@ -76,12 +75,10 @@ def mostrar() -> None:
         f'<div class="barra"><i style="width:{pct_caja}%"></i></div>'
         f'<div class="leyenda"><span><b class="d1"></b>Para prestar <strong class="num">{ui.esc(ui.soles(en_caja))}</strong></span>'
         f'<span><b class="d2"></b>Prestado en la calle <strong class="num">{ui.esc(ui.soles(en_calle))}</strong></span></div>'
-        f'<div class="nota">{ind["prestamos_activos"]} préstamo(s) activo(s) · te deben {ui.esc(ui.soles(ind["por_cobrar"]))} con interés</div></div>'
+        f'</div>'
         f'<div class="der">'
-        f'<div class="mini"><div class="e">Para cobrar hoy</div><div class="v2 num">{ui.esc(ui.soles(ind["cobros_hoy_monto"]))}</div>'
-        f'<small>{ind["cobros_hoy_n"]} cuota(s) vencen hoy</small></div>'
-        f'<div class="mini {vencido_cls}"><div class="e">Vencido</div><div class="v2 num">{ui.esc(ui.soles(ind["vencido"]))}</div>'
-        f'<small>{"Cuotas atrasadas" if ind["vencido"] > 0 else "Nadie atrasado"}</small></div>'
+        f'<div class="mini"><div class="e">Te deben, con interés</div><div class="v2 num">{ui.esc(ui.soles(ind["por_cobrar"]))}</div>'
+        f'<small>{ind["prestamos_activos"]} préstamo(s) activo(s)</small></div>'
         f'</div>{figura}</div>', unsafe_allow_html=True)
     componentes.html(_CIFRAS_JS, height=0)
 
