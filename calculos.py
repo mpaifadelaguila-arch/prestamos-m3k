@@ -108,18 +108,20 @@ def ultimo_dia_mes(d: date) -> date:
 
 
 DIAS_BASE_MES = 30  # el interés de un tramo corto se prorratea con meses de 30 días
+DIA_LIMITE_PRORRATEO = 20  # «a fin de mes»: solo se cobra el tramo corto si el préstamo se entrega desde este día; antes, la primera cuota es un mes completo
 
 
 def cronograma_mensual_fin_de_mes(monto, tasa_pct, fecha_desembolso, meses: int) -> list[dict]:
-    """Cobro a fin de mes: la primera cuota vence el último día del mes de la entrega y cobra solo el interés de esos días
-    (tasa ÷ 30 por día); luego `meses` meses completos, cada uno a fin de mes. En el último va también todo el capital."""
+    """Cobro a fin de mes. Si el préstamo se entrega desde el día DIA_LIMITE_PRORRATEO, la primera cuota vence el último día del mes de la
+    entrega y cobra solo el interés de esos días (tasa ÷ 30 por día). Si se entrega antes, no hay tramo corto. Luego vienen `meses` meses
+    completos, cada uno a fin de mes (el primero, a fin del mes siguiente). En el último va también todo el capital."""
     if meses not in MESES_MENSUAL:
         raise ValueError("La modalidad mensual admite de 1 a 3 meses.")
     f0 = fecha(fecha_desembolso)
     capital_c = a_centimos(monto)
     interes_mes_c = a_centimos(total_a_pagar(monto, tasa_pct, 1)) - capital_c
     cuotas, dias_tramo = [], (ultimo_dia_mes(f0) - f0).days
-    if dias_tramo > 0:
+    if f0.day >= DIA_LIMITE_PRORRATEO and dias_tramo > 0:
         tramo_c = int((Decimal(interes_mes_c) * dias_tramo / DIAS_BASE_MES).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
         cuotas.append({"n": 1, "vence": trasladar_domingo(ultimo_dia_mes(f0)).isoformat(), "monto": de_centimos(tramo_c),
                        "capital": 0.0, "dias": dias_tramo})

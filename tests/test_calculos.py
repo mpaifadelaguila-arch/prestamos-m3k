@@ -274,8 +274,17 @@ def test_mensual_a_fin_de_mes_prorratea_el_primer_tramo():
     # entregado el último día del mes: no hay tramo corto
     c = calc.generar_cronograma(1000, 20, "mensual", date(2026, 11, 30), meses=2, fin_de_mes=True)
     assert [q["monto"] for q in c] == [200.0, 1200.0]
-    # 10/12: 21 días = 14 %
-    assert calc.generar_cronograma(1000, 20, "mensual", date(2026, 12, 10), meses=1, fin_de_mes=True)[0]["monto"] == 140.0
+    # 22/12: 9 días = 6 %
+    assert calc.generar_cronograma(1000, 20, "mensual", date(2026, 12, 22), meses=1, fin_de_mes=True)[0]["monto"] == 60.0
+
+
+def test_fin_de_mes_antes_del_dia_limite_no_prorratea():
+    # entregado el 6/12 (antes del día 20): sin tramo corto; la primera cuota es un mes completo a fin del mes siguiente
+    c = calc.generar_cronograma(1000, 20, "mensual", date(2026, 12, 6), meses=2, fin_de_mes=True)
+    assert [q["monto"] for q in c] == [200.0, 1200.0] and not any(q.get("dias") for q in c)
+    assert [calc.fecha(q["vence"]) for q in c] == [date(2027, 1, 31) if date(2027, 1, 31).weekday() != 6 else date(2027, 2, 1), date(2027, 2, 28) if date(2027, 2, 28).weekday() != 6 else date(2027, 3, 1)]
+    # el día límite (20) sí prorratea: 11 días
+    assert calc.generar_cronograma(1000, 20, "mensual", date(2026, 12, 20), meses=1, fin_de_mes=True)[0]["dias"] == 11
 
 
 def test_mensual_a_fin_de_mes_se_cobra_y_cuadra():

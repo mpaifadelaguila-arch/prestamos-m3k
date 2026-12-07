@@ -239,7 +239,7 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
         total = calc.de_centimos(sum(calc.a_centimos(q["monto"]) for q in plan))
         if modalidad == "mensual":
             nota_cuota = (f"{len(plan)} cuota(s): solo interés, y en la última el capital" if len(plan) > 1 else "1 cuota: interés y capital")
-            nota_interes = f"{tasa:g} % por mes" + (f" × {meses} meses" if meses > 1 else "") + (", primer tramo prorrateado" if fin_de_mes else "")
+            nota_interes = f"{tasa:g} % por mes" + (f" × {meses} meses" if meses > 1 else "") + (", primer tramo prorrateado" if plan[0].get("dias") else "")
             pie = ("Cada cuota vence el último día del mes; si cae domingo, pasa al lunes." if fin_de_mes
                    else "Cada cuota vence el mismo día de cada mes; si cae domingo, pasa al lunes.")
         else:
