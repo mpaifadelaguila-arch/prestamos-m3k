@@ -1192,6 +1192,9 @@ button.m3k-exito::after {{ content:"✓"; position:absolute; inset:0; display:gr
 .m3k-recibo .fila {{ display:flex; justify-content:space-between; align-items:center; gap:.8rem; padding:.55rem 1rem; border-top:1px solid #1F2B47; }}
 .m3k-recibo .fila span {{ display:block; font-size:.9rem; color:#F4F4F2; }} .m3k-recibo .fila small {{ display:block; font-size:.74rem; color:#9AA3B8; }}
 .m3k-recibo .fila b {{ font-size:1.2rem; color:#F4F4F2; white-space:nowrap; }} .m3k-recibo .fila b.ok {{ color:#7EDC6A; }}
+html body .stApp .m3k-recibo .fila small, html body .stApp .m3k-recibo .gran small {{ font-size:.82rem; }}
+html body .stApp .m3k-recibo .fila small {{ color:#C9D0E0; }}
+html body .stApp .m3k-recibo .gran small {{ color:#1B2A0A; opacity:.85; }}
 </style>
 """
 

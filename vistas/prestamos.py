@@ -103,7 +103,7 @@ def _cartera(db: dict, evals: dict) -> None:
                     st.rerun()
 
 
-MONTOS_RAPIDOS = (100, 200, 300, 500, 1000)
+MONTOS_RAPIDOS = (100, 200, 300, 400, 500)
 CLAVES_NUEVO = ("nc_monto", "nc_tasa", "nc_modalidad", "nc_meses", "nc_cuando", "nc_fecha", "nc_entrega", "nc_forzar")
 
 
@@ -200,11 +200,8 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
                 for col, v in zip(fila, MONTOS_RAPIDOS[ini:ini + 3]):
                     col.button(f"S/ {v:,}", key=f"nc_rapido_{v}", on_click=_poner_monto, args=(v,), use_container_width=True)
             vigentes = [p for p in db["prestamos"] if p["cliente_id"] == cliente_id and evals[p["id"]]["estado"] in ("vigente", "vencido")]
-            if vigentes:
-                deuda = sum(evals[p["id"]]["saldo"] for p in vigentes)
-                atraso = any(evals[p["id"]]["estado"] == "vencido" for p in vigentes)
-                (st.warning if atraso else st.info)(
-                    f"Este cliente ya tiene {len(vigentes)} crédito(s) vigente(s) y debe {ui.soles(deuda)}" + (", con cuotas vencidas." if atraso else "."))
+            if any(evals[p["id"]]["estado"] == "vencido" for p in vigentes):  # solo se avisa si el cliente ya está atrasado
+                st.warning("Este cliente tiene cuotas vencidas en otro crédito.")
 
     with col_b:
         with st.container(key="tarj_pago"):
@@ -276,8 +273,6 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
         if quedara < 0:
             st.warning(f"La caja tiene {ui.soles(liquidez)}, menos que el monto a entregar. Revisa la caja o registra un aporte de capital.")
             forzar = st.checkbox("Entregar de todos modos", key="nc_forzar")
-        else:
-            st.caption(f"Caja ahora {ui.soles(liquidez)}. Después de entregar quedará {ui.soles(quedara)}.")
         if st.button(f"Confirmar y entregar {ui.soles(monto)}", key="np_confirmar", type="primary", disabled=not forzar, icon=":material/check_circle:", use_container_width=True):
             try:
                 p = ops.crear_prestamo(db, cliente_id, monto, tasa, modalidad, f0, entrega, meses=meses, fin_de_mes=fin_de_mes)
