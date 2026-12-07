@@ -246,11 +246,13 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
             nota_cuota = f"{len(plan)} cuota(s)" + ("" if iguales else " · la última ajusta céntimos")
             nota_interes = f"{tasa:g} % sobre el capital"
             pie = "Los domingos no se cuentan: el plazo son 24 días de trabajo (lunes a sábado)."
-        ui.kpis([
-            {"etiqueta": "Cuota" if modalidad != "mensual" or len(plan) == 1 else "Cuota mensual", "valor": ui.soles(plan[0]["monto"]), "heroe": True, "nota": nota_cuota},
-            {"etiqueta": "Total a pagar", "valor": ui.soles(total), "tono": "info", "nota": f"Hasta el {ui.fecha_txt(plan[-1]['vence'])}"},
-            {"etiqueta": "Interés", "valor": ui.soles(total - monto), "tono": "ok", "nota": nota_interes},
-        ])
+        etiqueta_cuota = "Cuota" if modalidad != "mensual" or len(plan) == 1 else "Cuota mensual"
+        st.markdown(
+            f'<div class="m3k-recibo"><div class="gran"><span>{etiqueta_cuota}</span><b class="num">{ui.esc(ui.soles(plan[0]["monto"]))}</b>'
+            f'<small>{ui.esc(nota_cuota)}</small></div>'
+            f'<div class="fila"><div><span>Total a pagar</span><small>Hasta el {ui.esc(ui.fecha_txt(plan[-1]["vence"]))}</small></div><b class="num">{ui.esc(ui.soles(total))}</b></div>'
+            f'<div class="fila"><div><span>Interés</span><small>{ui.esc(nota_interes)}</small></div><b class="num ok">{ui.esc(ui.soles(total - monto))}</b></div></div>',
+            unsafe_allow_html=True)
         tarjetas = g.panel("Cuándo se cobra", g.cuotas([{**q, "pagado": 0.0, "estado": "pendiente", "atraso": 0} for q in plan]), pie)
         if plan[0].get("dias"):
             tramo = plan[0]

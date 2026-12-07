@@ -1184,6 +1184,14 @@ button.m3k-exito::after {{ content:"✓"; position:absolute; inset:0; display:gr
 /* Nuevo préstamo: los botones de las tarjetas no se parten en dos líneas y todos miden lo mismo */
 .st-key-tarj_pago button, .st-key-tarj_entrega button {{ white-space:nowrap; min-height:2.6rem; }}
 .st-key-tarj_pago button p, .st-key-tarj_entrega button p {{ white-space:nowrap; }}
+/* Nuevo préstamo: resumen compacto tipo recibo (una cuota destacada y dos renglones) */
+.m3k-recibo {{ border:1px solid #1F2B47; border-radius:14px; overflow:hidden; background:#111A2E; margin:.2rem 0 .8rem; }}
+.m3k-recibo .gran {{ background:linear-gradient(135deg,#B8F53A,#8FD81F); color:#0C1322; padding:.7rem 1rem; display:flex; flex-direction:column; }}
+.m3k-recibo .gran span {{ font-size:.74rem; text-transform:uppercase; letter-spacing:.06em; font-weight:700; opacity:.8; }}
+.m3k-recibo .gran b {{ font-size:1.9rem; line-height:1.15; }} .m3k-recibo .gran small {{ font-size:.78rem; opacity:.8; }}
+.m3k-recibo .fila {{ display:flex; justify-content:space-between; align-items:center; gap:.8rem; padding:.55rem 1rem; border-top:1px solid #1F2B47; }}
+.m3k-recibo .fila span {{ display:block; font-size:.9rem; color:#F4F4F2; }} .m3k-recibo .fila small {{ display:block; font-size:.74rem; color:#9AA3B8; }}
+.m3k-recibo .fila b {{ font-size:1.2rem; color:#F4F4F2; white-space:nowrap; }} .m3k-recibo .fila b.ok {{ color:#7EDC6A; }}
 </style>
 """
 
