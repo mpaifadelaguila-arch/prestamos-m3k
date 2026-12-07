@@ -180,21 +180,22 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
     st.session_state.setdefault("nc_monto", 0.0)
     st.session_state.setdefault("nc_tasa", float(db["config"].get("tasa_default", 20.0)))
 
-    izq, der = st.columns([3, 2], gap="large")
+    # tres columnas, todo a la vista: 1 cliente y monto · 2 cómo se paga · 3 entrega y 4 resumen (en celular se apilan en ese orden)
+    col_a, col_b, col_c = st.columns([1.05, 1.6, 1.25], gap="medium")
 
-    # ---------------- izquierda: los datos del crédito, en horizontal ----------------
-    with izq:
+    with col_a:
         with st.container(key="tarj_cliente"):
             _paso(1, "Cliente y monto")
             nombres = {c["id"]: f"{c['nombre']} · DNI {c['dni']}" for c in activos}
-            c_cli, c_monto, c_tasa = st.columns([5, 3, 2])
-            cliente_id = c_cli.selectbox("Cliente", ids, format_func=nombres.get, key="nc_cliente")
+            cliente_id = st.selectbox("Cliente", ids, format_func=nombres.get, key="nc_cliente")
+            c_monto, c_tasa = st.columns([3, 2])
             monto = c_monto.number_input("Monto (S/)", min_value=0.0, step=50.0, format="%.2f", key="nc_monto")
             tasa = c_tasa.number_input("Interés %", min_value=0.0, max_value=100.0, step=1.0, key="nc_tasa",
                                        help="Total del periodo, o por mes si es mensual")
-            atajos = st.columns(len(MONTOS_RAPIDOS))
-            for col, v in zip(atajos, MONTOS_RAPIDOS):
-                col.button(f"S/ {v:,}", key=f"nc_rapido_{v}", on_click=_poner_monto, args=(v,), use_container_width=True)
+            for ini in range(0, len(MONTOS_RAPIDOS), 3):  # atajos de 3 en 3 para que quepan en la columna angosta
+                fila = st.columns(3)
+                for col, v in zip(fila, MONTOS_RAPIDOS[ini:ini + 3]):
+                    col.button(f"S/ {v:,}", key=f"nc_rapido_{v}", on_click=_poner_monto, args=(v,), use_container_width=True)
             vigentes = [p for p in db["prestamos"] if p["cliente_id"] == cliente_id and evals[p["id"]]["estado"] in ("vigente", "vencido")]
             if vigentes:
                 deuda = sum(evals[p["id"]]["saldo"] for p in vigentes)
@@ -202,6 +203,7 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
                 (st.warning if atraso else st.info)(
                     f"Este cliente ya tiene {len(vigentes)} crédito(s) vigente(s) y debe {ui.soles(deuda)}" + (", con cuotas vencidas." if atraso else "."))
 
+    with col_b:
         with st.container(key="tarj_pago"):
             _paso(2, "¿Cómo se paga?")
             modalidad = _modalidades(monto if monto > 0 else 1000.0, tasa)
@@ -218,17 +220,15 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
                                               etiquetas={"mismo_dia": "Mismo día", "fin_de_mes": "Fin de mes"},
                                               iconos={"mismo_dia": ":material/event_repeat:", "fin_de_mes": ":material/event:"}) == "fin_de_mes"
 
+    # ---------------- columna derecha: entrega del dinero y resumen en vivo con la confirmación ----------------
+    with col_c:
         with st.container(key="tarj_entrega"):
             _paso(3, "Entrega del dinero")
-            c_fecha, c_entrega = st.columns([1, 2])
-            f0 = c_fecha.date_input("Fecha de desembolso", value=hoy, format="DD/MM/YYYY", key="nc_fecha")
-            with c_entrega:
-                st.markdown("**¿Cómo se entrega?**")
-                entrega = nav.pestanas(list(calc.ENTREGAS), "nc_entrega",
-                                       iconos={"Efectivo": ":material/payments:"}, ancho_completo=True)
+            f0 = st.date_input("Fecha de desembolso", value=hoy, format="DD/MM/YYYY", key="nc_fecha")
+            st.markdown("**¿Cómo se entrega?**")
+            entrega = nav.pestanas(list(calc.ENTREGAS), "nc_entrega",
+                                   iconos={"Efectivo": ":material/payments:"}, ancho_completo=True)
 
-    # ---------------- derecha: resumen en vivo y confirmación ----------------
-    with der:
         _paso(4, "Resumen del crédito")
         if monto <= 0:
             st.markdown(ui.con_iconos('<div class="m3k-simula"><div class="gran">🧮</div><b>Aquí verás la simulación</b>'
