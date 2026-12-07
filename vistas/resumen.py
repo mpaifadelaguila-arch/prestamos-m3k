@@ -152,7 +152,7 @@ def tablero(db: dict, hoy) -> None:
 
     p_rent = _panel("Rentabilidad por modalidad",
                      g.rentabilidad([c for c in t_all["comparacion"] if not modalidad or c["modalidad"] == modalidad]),
-                     "Ganancia ya cobrada por cada S/ 100 prestados, desde que empezaste. Compara qué modalidad rinde más.")
+                     "Intereses y mora ya cobrados, comparados con lo prestado en esa modalidad, desde que empezaste. El anillo es la parte del capital que ya volvió. Mientras los créditos siguen en curso, el % sube.")
 
     medios = ""
     for titulo_m, datos_m in (("Cobros", t["medios_cobro"]), ("Entregas de préstamos", t["medios_entrega"])):

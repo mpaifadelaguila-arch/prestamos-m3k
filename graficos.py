@@ -262,8 +262,8 @@ def rentabilidad(filas: list[dict]) -> str:
         fichas.append(
             f'<div class="ficha"><div class="m3k-anillo mini" style="--p:{max(0, min(100, f["volvio_pct"] * 100)):.1f};--c:{ui.TONOS["ok"]};--t:62px">'
             f'<div class="n"><b class="num">{f["volvio_pct"] * 100:.0f}%</b></div></div>'
-            f'<div class="d"><span class="nom">{ui.esc(f["nombre"])}</span><b class="num">{ui.soles(f["por_cada_100"])}</b>'
-            f'<small>ganados por cada S/ 100 · {f["creditos_total"]} crédito(s)</small></div></div>')
+            f'<div class="d"><span class="nom">{ui.esc(f["nombre"])}</span><b class="num">{ui.soles(f["ganancia_total"])} <em>ganados</em></b>'
+            f'<small>de {ui.soles(f["invertido_total"])} prestados = {f["por_cada_100"]:.1f} % · {f["creditos_total"]} crédito(s)</small></div></div>')
     return f'<div class="m3k-fichas">{"".join(fichas)}</div>'
 
 
