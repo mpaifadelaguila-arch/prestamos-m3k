@@ -193,12 +193,12 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
             cliente_id = st.selectbox("Cliente", ids, format_func=nombres.get, key="nc_cliente")
             c_monto, c_tasa = st.columns([3, 2])
             monto = c_monto.number_input("Monto (S/)", min_value=0.0, step=50.0, format="%.2f", key="nc_monto")
-            tasa = c_tasa.number_input("Interés %", min_value=0.0, max_value=100.0, step=1.0, key="nc_tasa",
-                                       help="Total del periodo, o por mes si es mensual")
-            for ini in range(0, len(MONTOS_RAPIDOS), 5):  # atajos de 5 en 5: dos filas ordenadas
-                fila = st.columns(5)
-                for col, v in zip(fila, MONTOS_RAPIDOS[ini:ini + 5]):
-                    col.button(f"S/{v}", key=f"nc_rapido_{v}", on_click=_poner_monto, args=(v,), use_container_width=True)
+            tasa = c_tasa.number_input("Interés %", min_value=0.0, max_value=100.0, step=1.0, key="nc_tasa")
+            with st.container(key="atajos"):
+                for ini in range(0, len(MONTOS_RAPIDOS), 5):  # atajos de 5 en 5: dos filas ordenadas
+                    fila = st.columns(5)
+                    for col, v in zip(fila, MONTOS_RAPIDOS[ini:ini + 5]):
+                        col.button(f"S/{v}", key=f"nc_rapido_{v}", on_click=_poner_monto, args=(v,), use_container_width=True)
             vigentes = [p for p in db["prestamos"] if p["cliente_id"] == cliente_id and evals[p["id"]]["estado"] in ("vigente", "vencido")]
             if any(evals[p["id"]]["estado"] == "vencido" for p in vigentes):  # solo se avisa si el cliente ya está atrasado
                 st.warning("Este cliente tiene cuotas vencidas en otro crédito.")
