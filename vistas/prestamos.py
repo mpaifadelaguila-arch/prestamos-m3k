@@ -181,7 +181,10 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
     st.session_state.setdefault("nc_tasa", float(db["config"].get("tasa_default", 20.0)))
 
     # tres columnas, todo a la vista: 1 cliente y monto · 2 cómo se paga · 3 entrega y 4 resumen (en celular se apilan en ese orden)
-    col_a, col_b, col_c = st.columns([1.05, 1.6, 1.25], gap="medium")
+    col_ab, col_c = st.columns([2.75, 1.25], gap="medium")
+    with col_ab:
+        col_a, col_b = st.columns([1.05, 1.6], gap="medium")
+        hueco = st.container()  # debajo de los pasos 1 y 2: la simulación o el calendario de cobros, para no dejar el espacio vacío
 
     with col_a:
         with st.container(key="tarj_cliente"):
@@ -226,13 +229,14 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
             entrega = nav.pestanas(list(calc.ENTREGAS), "nc_entrega",
                                    iconos={"Efectivo": ":material/payments:"}, ancho_completo=True)
 
-        _paso(4, "Resumen del crédito")
         if monto <= 0:
-            st.markdown(ui.con_iconos('<div class="m3k-simula"><div class="gran">🧮</div><b>Aquí verás la simulación</b>'
-                        '<p>Escribe el monto, o elige uno de los atajos, y verás al instante:</p>'
-                        '<ul><li>💵 cuánto paga el cliente en cada cuota</li><li>🧾 el total a pagar y el interés</li>'
-                        '<li>📅 las fechas de cobro, antes de confirmar</li></ul></div>'), unsafe_allow_html=True)
+            with hueco:
+                st.markdown(ui.con_iconos('<div class="m3k-simula"><div class="gran">🧮</div><b>Aquí verás la simulación</b>'
+                            '<p>Escribe el monto, o elige uno de los atajos, y verás al instante:</p>'
+                            '<ul><li>💵 cuánto paga el cliente en cada cuota</li><li>🧾 el total a pagar y el interés</li>'
+                            '<li>📅 las fechas de cobro, antes de confirmar</li></ul></div>'), unsafe_allow_html=True)
             return
+        _paso(4, "Resumen del crédito")
 
         plan = calc.generar_cronograma(monto, tasa, modalidad, f0, None, meses, fin_de_mes)
         total = calc.de_centimos(sum(calc.a_centimos(q["monto"]) for q in plan))
@@ -254,16 +258,17 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
             f'<div class="fila"><div><span>Interés</span><small>{ui.esc(nota_interes)}</small></div><b class="num ok">{ui.esc(ui.soles(total - monto))}</b></div></div>',
             unsafe_allow_html=True)
         tarjetas = g.panel("Cuándo se cobra", g.cuotas([{**q, "pagado": 0.0, "estado": "pendiente", "atraso": 0} for q in plan]), pie)
-        if plan[0].get("dias"):
-            tramo = plan[0]
-            st.info(f"**Primera cuota ({ui.fecha_dia(tramo['vence'])}): solo {tramo['dias']} días de interés.** "
-                    f"{tramo['dias']} días × {tasa / calc.DIAS_BASE_MES:.3f} % por día = {tasa * tramo['dias'] / calc.DIAS_BASE_MES:.2f} % del capital = {ui.soles(tramo['monto'])}.")
-        if len(plan) > 8:  # 24 tarjetas seguidas cansan: se resumen y se pueden desplegar
-            st.markdown(f"**{len(plan)} cuotas de {ui.soles(plan[0]['monto'])}**, de lunes a sábado: del {ui.fecha_dia(plan[0]['vence'])} al {ui.fecha_dia(plan[-1]['vence'])}.")
-            with st.expander("Ver todas las fechas de cobro"):
+        with hueco:
+            if plan[0].get("dias"):
+                tramo = plan[0]
+                st.info(f"**Primera cuota ({ui.fecha_dia(tramo['vence'])}): solo {tramo['dias']} días de interés.** "
+                        f"{tramo['dias']} días × {tasa / calc.DIAS_BASE_MES:.3f} % por día = {tasa * tramo['dias'] / calc.DIAS_BASE_MES:.2f} % del capital = {ui.soles(tramo['monto'])}.")
+            if len(plan) > 8:  # 24 tarjetas seguidas cansan: se resumen y se pueden desplegar
+                st.markdown(f"**{len(plan)} cuotas de {ui.soles(plan[0]['monto'])}**, de lunes a sábado: del {ui.fecha_dia(plan[0]['vence'])} al {ui.fecha_dia(plan[-1]['vence'])}.")
+                with st.expander("Ver todas las fechas de cobro"):
+                    st.markdown(tarjetas, unsafe_allow_html=True)
+            else:
                 st.markdown(tarjetas, unsafe_allow_html=True)
-        else:
-            st.markdown(tarjetas, unsafe_allow_html=True)
 
         liquidez = calc.resumen_caja(db)["liquidez"]
         quedara = round(liquidez - monto, 2)
