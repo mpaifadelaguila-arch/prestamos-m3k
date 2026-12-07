@@ -13,6 +13,17 @@ TODAS, TODOS = "Todas", "Todos los meses"
 COLOR_MEDIO = {"Efectivo": "#7EDC6A", "Yape": "#9B7BFF", "Plin": "#35C3E8"}
 
 
+# color de acento de cada panel: verde = dinero que entra, azul = lo prestado/planeado, violeta = proyectado, amarillo = atención, rojo = riesgo
+TONO_PANEL = {"Cobros por mes": "ok", "Ganancia acumulada": "proy", "Flujo del dinero": "info", "Cobros esperados": "info",
+              "Clientes que más": "aviso", "Cumplimiento": "ok", "Rentabilidad": "ok", "Efectivo, Yape": "proy",
+              "Ganancia real y": "proy", "Morosidad": "malo", "Calendario": "info"}
+
+
+def _panel(titulo: str, cuerpo: str, pie: str = "") -> str:
+    tono = next((v for k, v in TONO_PANEL.items() if titulo.startswith(k)), "")
+    return g.panel(titulo, cuerpo, pie, tono=tono)
+
+
 def _nombre_mes(anio: int, mes: int) -> str:
     return f"{MESES_LARGO[mes - 1].capitalize()} {anio}"
 
@@ -105,11 +116,11 @@ def tablero(db: dict, hoy) -> None:
 
     # ── fila 1: cobros por mes · curva de ganancia · flujo del dinero · cobros esperados ──
     meses_graf = [(f"{g.MESES[s['mes'] - 1]} {str(s['anio'])[2:]}", s["cobrado"], (s["anio"], s["mes"]) == periodo_mes) for s in t["serie_mensual"]]
-    p_cobros = g.panel("Cobros por mes", g.columnas(meses_graf),
+    p_cobros = _panel("Cobros por mes", g.columnas(meses_graf),
                        "Lo cobrado cada mes (capital más ganancia)" + (f", {de_que}." if modalidad else "."))
 
     serie = calc.serie_ganancia(db, evals, hoy, modalidad, periodo_mes, n=8, capitales=cap)
-    p_curva = g.panel("Ganancia acumulada: real y proyectada",
+    p_curva = _panel("Ganancia acumulada: real y proyectada",
                       g.lineas([f"{g.MESES[x['mes'] - 1]} {str(x['anio'])[2:]}" for x in serie], [x["real"] for x in serie], [x["proyectada"] for x in serie]),
                       "Suma mes a mes. Si la línea llena va pegada a la punteada, cobras al ritmo previsto.")
 
@@ -117,26 +128,26 @@ def tablero(db: dict, hoy) -> None:
     flujo = [("Prestaste en total", t_all["invertido_total"], "total"), ("Capital que ya volvió", t_all["recuperado_total"], "mas"),
              ("Ganancia ya cobrada", t_all["ganancia_total"], "mas"), ("Capital aún en la calle", en_calle, "menos"),
              ("Interés por cobrar", max(0.0, round(t_all["por_cobrar"] - t_all["capital_en_calle"], 2)), "menos")]
-    p_flujo = g.panel("Flujo del dinero", g.cascada(flujo) if t_all["invertido_total"] else '<div class="m3k-aldia"><span>Aún no hay créditos.</span></div>',
+    p_flujo = _panel("Flujo del dinero", g.cascada(flujo) if t_all["invertido_total"] else '<div class="m3k-aldia"><span>Aún no hay créditos.</span></div>',
                       "Prestado = capital que volvió + capital en la calle. Cobrado = capital + ganancia. Total desde que empezaste, a la fecha.")
 
     esp = calc.cobros_esperados(db, evals, hoy, modalidad)
-    p_esp = g.panel("Cobros esperados",
+    p_esp = _panel("Cobros esperados",
                     g.columnas([(f["etiqueta"].replace(" días", " d"), f["monto"], f["etiqueta"] in ("Atrasado", "Hoy")) for f in esp["filas"]]),
                     f"Entrarían {ui.soles(esp['entra_28'])} en 28 días: tu caja pasaría de {ui.soles(esp['caja_hoy'])} a {ui.soles(esp['caja_28'])} "
                     f"(sin nuevos préstamos). Lo atrasado ({ui.soles(esp['atrasado'])}) no se cuenta.")
 
     # ── fila 2: ranking de clientes · cumplimiento · rentabilidad · medios de pago ──
-    p_rank = g.panel("Clientes que más te deben", g.ranking(calc.ranking_clientes(db, evals, modalidad)),
+    p_rank = _panel("Clientes que más te deben", g.ranking(calc.ranking_clientes(db, evals, modalidad)),
                      "Verde: al día · Amarillo: una cuota vencida · Rojo: 2 o más cuotas vencidas o más de 7 días de atraso.")
 
     cum = calc.cumplimiento(db, evals, hoy, modalidad, mes)
     cuerpo_cum = g.avance(cum["cobrado"], cum["esperado"], detalle=("de lo que vence " + cuando if mes else "de lo que ya venció hasta hoy"))
     cuerpo_cum += (f'<div class="sub">Cuotas</div><b class="num">{cum["cuotas_pagadas"]}</b> de <b class="num">{cum["cuotas"]}</b> pagadas completas · '
                    f'falta cobrar <b class="num">{ui.soles(cum["falta"])}</b>') if cum["cuotas"] else ""
-    p_cum = g.panel("Cumplimiento de cobranza", cuerpo_cum, "Qué parte de lo que debía entrar ya entró.")
+    p_cum = _panel("Cumplimiento de cobranza", cuerpo_cum, "Qué parte de lo que debía entrar ya entró.")
 
-    p_rent = g.panel("Rentabilidad por modalidad",
+    p_rent = _panel("Rentabilidad por modalidad",
                      g.rentabilidad([c for c in t_all["comparacion"] if not modalidad or c["modalidad"] == modalidad]),
                      "Ganancia ya cobrada por cada S/ 100 prestados, desde que empezaste. Compara qué modalidad rinde más.")
 
@@ -145,7 +156,7 @@ def tablero(db: dict, hoy) -> None:
         if datos_m:
             medios += f'<div class="sub">{titulo_m} {cuando}</div>' + g.reparto(
                 [(k, v, COLOR_MEDIO.get(k, ui.TONOS["neutro"])) for k, v in sorted(datos_m.items(), key=lambda kv: -kv[1])])
-    p_medios = g.panel("Efectivo, Yape y Plin", medios or '<div class="m3k-aldia"><span>Sin movimientos en este periodo.</span></div>',
+    p_medios = _panel("Efectivo, Yape y Plin", medios or '<div class="m3k-aldia"><span>Sin movimientos en este periodo.</span></div>',
                        "Por qué medio entra y sale tu dinero.")
 
     # ── fila 3: ganancia real y proyectada · morosidad · calendario ──
@@ -153,7 +164,7 @@ def tablero(db: dict, hoy) -> None:
     cuerpo_g = g.avance(t["ganancia_real"], t["ganancia_proyectada"], detalle=f"de la ganancia proyectada (cuotas que vencen {cuando})")
     if len(filas) > 1 or (filas and not modalidad):
         cuerpo_g += g.comparar(filas)
-    p_ganancia = g.panel("Ganancia real y proyectada", cuerpo_g,
+    p_ganancia = _panel("Ganancia real y proyectada", cuerpo_g,
                          "Proyectada = interés de las cuotas que vencen en el periodo. Cada barra: lo ya ganado de ese interés.")
 
     seg = calc.composicion_cartera({"prestamos": t["prestamos_filtrados"]}, evals)
@@ -163,10 +174,10 @@ def tablero(db: dict, hoy) -> None:
         cuerpo_m = g.todo_al_dia(t["por_cobrar"])
     else:
         cuerpo_m = '<div class="m3k-aldia"><span>No hay dinero por cobrar en este momento.</span></div>'
-    p_mora = g.panel("Morosidad: lo que te deben, por antigüedad", cuerpo_m,
+    p_mora = _panel("Morosidad: lo que te deben, por antigüedad", cuerpo_m,
                      f"Estado de hoy {de_que}. Morosidad = lo vencido ÷ lo que te deben.")
 
-    p_cal = g.panel(f"Calendario de cobros · {_nombre_mes(*periodo_mes)}",
+    p_cal = _panel(f"Calendario de cobros · {_nombre_mes(*periodo_mes)}",
                     g.calendario(periodo_mes[0], periodo_mes[1], calc.calendario_mes(db, evals, hoy, modalidad, *periodo_mes), hoy),
                     "Cada cuota aparece en su día de vencimiento. Pasa el mouse por un día para ver el detalle.")
 

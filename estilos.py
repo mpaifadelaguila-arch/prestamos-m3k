@@ -1154,6 +1154,12 @@ button.m3k-exito::after {{ content:"✓"; position:absolute; inset:0; display:gr
 .m3k-panel:has(.m3k-cal) {{ overflow:visible; }}
 .m3k-calres .r, .m3k-cal ~ .leyenda .r {{ color:#FF9A8D; }}
 @media (max-width: 640px) {{ .m3k-cal .dia {{ min-height:56px; }} .m3k-cal .dia .l {{ font-size:.58rem; }} .m3k-cal .dia .tip {{ display:none !important; }} }}
+/* acento de color por tema en los paneles del tablero */
+.m3k-panel {{ --ac:#6CC4E8; }}
+.m3k-panel.tp-ok {{ --ac:#7EDC6A; }} .m3k-panel.tp-info {{ --ac:#6CC4E8; }} .m3k-panel.tp-proy {{ --ac:#9B7BFF; }}
+.m3k-panel.tp-aviso {{ --ac:#F2B84B; }} .m3k-panel.tp-malo {{ --ac:#FF7A6B; }}
+.m3k-panel[class*="tp-"] {{ border-top:3px solid var(--ac); background:linear-gradient(180deg, color-mix(in srgb, var(--ac) 9%, #111A2E) 0%, #111A2E 55%); }}
+.m3k-panel[class*="tp-"] .t {{ color:var(--ac); }}
 </style>
 """
 

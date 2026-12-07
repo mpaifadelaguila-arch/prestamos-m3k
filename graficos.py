@@ -33,9 +33,11 @@ def _dm(dia) -> str:
     return f"{dia.day} {MESES[dia.month - 1]}"
 
 
-def panel(titulo: str, cuerpo: str, pie: str = "") -> str:
+def panel(titulo: str, cuerpo: str, pie: str = "", tono: str = "") -> str:
+    """Tarjeta de gráfico. `tono` (ok, info, malo, aviso, proy) le da un acento de color arriba y en el título."""
     pie_html = f'<div class="pie">{ui.esc(pie)}</div>' if pie else ""
-    return _una_linea(f'<div class="m3k-panel"><div class="t">{ui.esc(titulo)}</div>{cuerpo}{pie_html}</div>')
+    clase = f" tp-{tono}" if tono else ""
+    return _una_linea(f'<div class="m3k-panel{clase}"><div class="t">{ui.esc(titulo)}</div>{cuerpo}{pie_html}</div>')
 
 
 def avance(cobrado: float, esperado: float, mes: str = "", detalle: str | None = None) -> str:
