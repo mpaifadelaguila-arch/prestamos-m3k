@@ -6,7 +6,6 @@ import calculos as calc
 import datos
 import estilos as ui
 import navegacion as nav
-import graficos as g
 import operaciones as ops
 
 
@@ -26,19 +25,14 @@ def mostrar() -> None:
     r = calc.resumen_caja(db)
     ui.encabezado("Caja", "Cuánto dinero tienes y por qué")
 
-    # ---- cuánto tienes y cómo se formó, lado a lado ----
-    por_tipo = {t: round(sum(m["monto"] for m in db["movimientos"] if not m.get("anulado") and m["tipo"] == t), 2) for t in ops.TIPOS_MOVIMIENTO}
-    otros = por_tipo["retiro"] + por_tipo["gasto"] + por_tipo["servicio"]
-    filas = [("Tu capital inicial", r["capital_base"], "mas"), ("Te pagaron los clientes", r["cobrado"], "mas")]
-    filas += [("Pusiste más capital", por_tipo["aporte"], "mas")] if por_tipo["aporte"] else []
-    filas += [("Prestaste", r["desembolsado"], "menos")]
-    filas += [("Retiraste o gastaste", otros, "menos")] if otros else []
-    filas += [("Tienes en caja", r["liquidez"], "total")]
-    izq, der = st.columns([2, 3], vertical_alignment="center")
-    with izq:
-        ui.kpis([{"etiqueta": "Tienes en caja", "valor": ui.soles(r["liquidez"]), "heroe": True, "tono": "ok" if r["liquidez"] >= 0 else "malo",
-                  "icono": "🏦", "nota": "Dinero disponible hoy para prestar"}])
-    der.markdown(g.panel("¿De dónde sale ese dinero?", g.cascada(filas)), unsafe_allow_html=True)
+    # ---- cuánto tienes y con cuánto empezaste ----
+    aportes = round(sum(m["monto"] for m in db["movimientos"] if not m.get("anulado") and m["tipo"] == "aporte"), 2)
+    ui.kpis([
+        {"etiqueta": "Tienes en caja", "valor": ui.soles(r["liquidez"]), "heroe": True, "tono": "ok" if r["liquidez"] >= 0 else "malo",
+         "icono": "🏦", "nota": "Dinero disponible hoy para prestar"},
+        {"etiqueta": "Capital inicial", "valor": ui.soles(r["capital_base"]), "tono": "info", "icono": "💼",
+         "nota": "Con lo que empezaste" + (f" · después pusiste {ui.soles(aportes)} más" if aportes else "")},
+    ])
 
     with st.expander("Registrar entrada o salida de dinero", expanded=not db["movimientos"] and not db["prestamos"], icon=":material/add_circle:"):
         with st.form("form_movimiento", clear_on_submit=True):
