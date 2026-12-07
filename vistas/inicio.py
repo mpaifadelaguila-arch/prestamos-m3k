@@ -49,17 +49,6 @@ def mostrar() -> None:
             comun.ir_a("config")
         return
 
-    # accesos directos a lo más usado (en el celular el menú lateral queda escondido)
-    a2, a3, a4 = st.columns(3)
-    if a2.button("Nuevo crédito", key="qa_credito", icon=":material/add_circle:", use_container_width=True, type="primary"):
-        st.session_state["_vista_prestamos"] = "Nuevo crédito"
-        comun.ir_a("prestamos")
-    if a3.button("Nuevo cliente", key="qa_cliente", icon=":material/person_add:", use_container_width=True):
-        st.session_state["_abrir_nuevo_cliente"] = True
-        comun.ir_a("clientes")
-    if a4.button("Recibos", key="qa_recibos", icon=":material/receipt_long:", use_container_width=True):
-        comun.ir_a("recibos")
-
     ultimo = st.session_state.get("ultimo_pago")  # aviso del último cobro registrado desde la ventana «Registrar cobro»
     if ultimo:
         u1, u2 = st.columns([3, 1], vertical_alignment="center")
