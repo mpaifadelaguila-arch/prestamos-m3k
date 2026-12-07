@@ -1239,6 +1239,13 @@ html body .stApp .st-key-atajos [data-testid="stHorizontalBlock"] {{ gap:.35rem;
 html body .stApp .st-key-cobro_adelantado button {{ white-space:nowrap; padding-left:.5rem; padding-right:.5rem; min-height:38px; }}
 html body .stApp .st-key-cobro_adelantado button p {{ white-space:nowrap; font-size:.82rem; overflow:hidden; text-overflow:ellipsis; }}
 
+/* Ventana «Registrar cobro»: todos los textos en claro (los montos y «Medio de pago» salían oscuros sobre fondo oscuro) */
+[data-testid="stDialog"] [data-testid="stMarkdownContainer"], [data-testid="stDialog"] [data-testid="stMarkdownContainer"] :is(div,span,b,strong,p) {{ color:#E8ECF5; }}
+[data-testid="stDialog"] [data-testid="stMarkdownContainer"] small {{ color:#A8B3CC; }}
+[data-testid="stDialog"] .num {{ color:#F4F6FB; }}
+[data-testid="stDialog"] [class*="st-key-tarj_cuota_"] .num {{ color:#F4F6FB; font-weight:700; }}
+[data-testid="stDialog"] [class*="st-key-cobro_resumen"] [data-testid="stMarkdownContainer"] > div:first-child {{ color:#C9D0E0; }}
+[data-testid="stDialog"] [data-testid="stToggle"] label, [data-testid="stDialog"] [data-testid="stToggle"] label * {{ color:#E8ECF5 !important; }}
 </style>
 """
 
