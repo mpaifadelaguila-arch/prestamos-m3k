@@ -1195,6 +1195,9 @@ button.m3k-exito::after {{ content:"✓"; position:absolute; inset:0; display:gr
 html body .stApp .m3k-recibo .fila small, html body .stApp .m3k-recibo .gran small {{ font-size:.82rem; }}
 html body .stApp .m3k-recibo .fila small {{ color:#C9D0E0; }}
 html body .stApp .m3k-recibo .gran small {{ color:#1B2A0A; opacity:.85; }}
+/* Nuevo préstamo: los 10 atajos de monto caben de 5 en 5 en la tarjeta del paso 1 */
+.st-key-tarj_cliente [data-testid="stHorizontalBlock"] button {{ padding-left:.2rem; padding-right:.2rem; white-space:nowrap; min-width:0; }}
+.st-key-tarj_cliente [data-testid="stHorizontalBlock"] button p {{ font-size:.82rem; white-space:nowrap; }}
 </style>
 """
 

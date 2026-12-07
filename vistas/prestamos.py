@@ -103,7 +103,7 @@ def _cartera(db: dict, evals: dict) -> None:
                     st.rerun()
 
 
-MONTOS_RAPIDOS = (100, 200, 300, 400, 500)
+MONTOS_RAPIDOS = (100, 200, 300, 400, 500, 600, 700, 800, 900, 1000)
 CLAVES_NUEVO = ("nc_monto", "nc_tasa", "nc_modalidad", "nc_meses", "nc_cuando", "nc_fecha", "nc_entrega", "nc_forzar")
 
 
@@ -195,9 +195,9 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
             monto = c_monto.number_input("Monto (S/)", min_value=0.0, step=50.0, format="%.2f", key="nc_monto")
             tasa = c_tasa.number_input("Interés %", min_value=0.0, max_value=100.0, step=1.0, key="nc_tasa",
                                        help="Total del periodo, o por mes si es mensual")
-            for ini in range(0, len(MONTOS_RAPIDOS), 3):  # atajos de 3 en 3 para que quepan en la columna angosta
-                fila = st.columns(3)
-                for col, v in zip(fila, MONTOS_RAPIDOS[ini:ini + 3]):
+            for ini in range(0, len(MONTOS_RAPIDOS), 5):  # atajos de 5 en 5: dos filas ordenadas
+                fila = st.columns(5)
+                for col, v in zip(fila, MONTOS_RAPIDOS[ini:ini + 5]):
                     col.button(f"S/ {v:,}", key=f"nc_rapido_{v}", on_click=_poner_monto, args=(v,), use_container_width=True)
             vigentes = [p for p in db["prestamos"] if p["cliente_id"] == cliente_id and evals[p["id"]]["estado"] in ("vigente", "vencido")]
             if any(evals[p["id"]]["estado"] == "vencido" for p in vigentes):  # solo se avisa si el cliente ya está atrasado
