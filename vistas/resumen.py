@@ -142,9 +142,12 @@ def tablero(db: dict, hoy) -> None:
                      "Verde: al día · Amarillo: una cuota vencida · Rojo: 2 o más cuotas vencidas o más de 7 días de atraso.")
 
     cum = calc.cumplimiento(db, evals, hoy, modalidad, mes)
-    cuerpo_cum = g.avance(cum["cobrado"], cum["esperado"], detalle=("de lo que vence " + cuando if mes else "de lo que ya venció hasta hoy"))
-    cuerpo_cum += (f'<div class="sub">Cuotas</div><b class="num">{cum["cuotas_pagadas"]}</b> de <b class="num">{cum["cuotas"]}</b> pagadas completas · '
-                   f'falta cobrar <b class="num">{ui.soles(cum["falta"])}</b>') if cum["cuotas"] else ""
+    pct_cum = (cum["cobrado"] / cum["esperado"] * 100) if cum["esperado"] else 100.0
+    cuerpo_cum = g.anillo(pct_cum, ui.TONOS["ok"], f"{pct_cum:.0f} %", "cobrado", 150)
+    cuerpo_cum += (f'<div class="m3k-centro"><b class="num">{ui.soles(cum["cobrado"])}</b> de <span class="num">{ui.soles(cum["esperado"])}</span> '
+                   + ("que vencen " + cuando if mes else "que ya venció hasta hoy") + '</div>')
+    cuerpo_cum += (f'<div class="m3k-centro"><b class="num">{cum["cuotas_pagadas"]}</b> de <b class="num">{cum["cuotas"]}</b> cuotas pagadas completas · '
+                   f'falta cobrar <b class="num">{ui.soles(cum["falta"])}</b></div>') if cum["cuotas"] else ""
     p_cum = _panel("Cumplimiento de cobranza", cuerpo_cum, "Qué parte de lo que debía entrar ya entró.")
 
     p_rent = _panel("Rentabilidad por modalidad",
@@ -154,14 +157,18 @@ def tablero(db: dict, hoy) -> None:
     medios = ""
     for titulo_m, datos_m in (("Cobros", t["medios_cobro"]), ("Entregas de préstamos", t["medios_entrega"])):
         if datos_m:
-            medios += f'<div class="sub">{titulo_m} {cuando}</div>' + g.reparto(
-                [(k, v, COLOR_MEDIO.get(k, ui.TONOS["neutro"])) for k, v in sorted(datos_m.items(), key=lambda kv: -kv[1])])
+            tot_m = sum(datos_m.values())
+            medios += f'<div class="sub">{titulo_m} {cuando}</div>' + g.pastel(
+                [(k, v, COLOR_MEDIO.get(k, ui.TONOS["neutro"])) for k, v in sorted(datos_m.items(), key=lambda kv: -kv[1])], ui.soles(tot_m).replace("S/ ", "S/"), "total")
     p_medios = _panel("Efectivo, Yape y Plin", medios or '<div class="m3k-aldia"><span>Sin movimientos en este periodo.</span></div>',
                        "Por qué medio entra y sale tu dinero.")
 
     # ── fila 3: ganancia real y proyectada · morosidad · calendario ──
     filas = [(c["nombre"], c["ganancia_real"], c["ganancia_proyectada"]) for c in t["comparacion"] if not modalidad or c["modalidad"] == modalidad]
-    cuerpo_g = g.avance(t["ganancia_real"], t["ganancia_proyectada"], detalle=f"de la ganancia proyectada (cuotas que vencen {cuando})")
+    pct_g = (t["ganancia_real"] / t["ganancia_proyectada"] * 100) if t["ganancia_proyectada"] else 0.0
+    cuerpo_g = g.anillo(pct_g, ui.TONOS["info"], f"{pct_g:.0f} %", "de lo proyectado", 150)
+    cuerpo_g += (f'<div class="m3k-centro"><b class="num">{ui.soles(t["ganancia_real"])}</b> cobrados de <span class="num">{ui.soles(t["ganancia_proyectada"])}</span> '
+                 f'de ganancia proyectada (cuotas que vencen {cuando})</div>')
     if len(filas) > 1 or (filas and not modalidad):
         cuerpo_g += g.comparar(filas)
     p_ganancia = _panel("Ganancia real y proyectada", cuerpo_g,

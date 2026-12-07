@@ -216,37 +216,55 @@ def lineas(meses: list[str], real: list[float], proyectada: list[float]) -> str:
     return f'{svg}<div class="m3k-ejex">{rotulos}</div>{leyenda}'
 
 
+def anillo(pct: float, color: str, centro: str, sub: str = "", tam: int = 150) -> str:
+    """Medidor circular: un anillo que se llena hasta `pct` (0 a 100) con el número en el centro."""
+    pct = max(0.0, min(100.0, pct))
+    return (f'<div class="m3k-anillo" style="--p:{pct:.1f};--c:{color};--t:{tam}px" role="img" aria-label="{ui.esc(centro)} {ui.esc(sub)}">'
+            f'<div class="n"><b class="num">{ui.esc(centro)}</b><small>{ui.esc(sub)}</small></div></div>')
+
+
+def pastel(partes: list[tuple[str, float, str]], centro: str, sub: str = "") -> str:
+    """Anillo dividido en partes (nombre, monto, color) con su lista al lado."""
+    total = sum(m for _, m, _ in partes) or 1
+    acum, tramos = 0.0, []
+    for _, m, c in partes:
+        if m:
+            tramos.append(f"{c} {acum:.2f}% {acum + m / total * 100:.2f}%")
+            acum += m / total * 100
+    fondo = f"conic-gradient({', '.join(tramos)})" if tramos else "#252a3a"
+    lista = "".join(f'<li><i style="background:{c}"></i><span>{ui.esc(n)}</span><b class="num">{ui.soles(m)}</b><em>{m / total * 100:.0f} %</em></li>' for n, m, c in partes)
+    return (f'<div class="m3k-pastel"><div class="m3k-anillo" style="background:{fondo};--t:120px"><div class="n"><b class="num">{ui.esc(centro)}</b><small>{ui.esc(sub)}</small></div></div>'
+            f'<ul class="m3k-reparto-lista">{lista}</ul></div>')
+
+
 def ranking(filas: list[dict]) -> str:
-    """Clientes que más te deben, con la barra en el color de su semáforo y una nota de atraso."""
+    """Clientes que más te deben: lista con un punto de semáforo, el nombre, la nota de atraso y el monto (sin barras)."""
     if not filas:
         return '<div class="m3k-aldia"><span>Nadie te debe en este momento.</span></div>'
-    mayor = max(f["debe"] for f in filas) or 1
     color = {"verde": ui.TONOS["ok"], "amarillo": ui.TONOS["aviso"], "rojo": ui.TONOS["malo"]}
     out = []
     for i, f in enumerate(filas):
-        nota = ("Al día" if f["semaforo"] == "verde"
-                else f'{f["cuotas_vencidas"]} cuota(s) · {f["atraso_max"]} d de atraso')
+        nota = ("Al día" if f["semaforo"] == "verde" else f'{f["cuotas_vencidas"]} cuota(s) · {f["atraso_max"]} d de atraso')
+        c = color[f["semaforo"]]
         out.append(
-            f'<div class="fila"><span class="n" title="{ui.esc(f["cliente"])}">{ui.esc(f["cliente"])}'
-            f'<small style="display:block;color:{color[f["semaforo"]]}">{ui.esc(nota)}</small></span>'
-            f'<div class="pista"><i style="width:{max(3.0, f["debe"] / mayor * 100):.1f}%;background:{color[f["semaforo"]]};animation-delay:{i * 0.07:.2f}s"></i></div>'
-            f'<b class="num" style="white-space:nowrap">{ui.soles(f["debe"])}</b></div>')
-    return f'<div class="m3k-cascada">{"".join(out)}</div>'
+            f'<li><span class="pos">{i + 1}</span><i class="sem" style="background:{c};box-shadow:0 0 8px {c}"></i>'
+            f'<span class="n" title="{ui.esc(f["cliente"])}">{ui.esc(f["cliente"])}<small style="color:{c}">{ui.esc(nota)}</small></span>'
+            f'<b class="num">{ui.soles(f["debe"])}</b></li>')
+    return f'<ol class="m3k-top">{"".join(out)}</ol>'
 
 
 def rentabilidad(filas: list[dict]) -> str:
-    """Por modalidad: cuánto ganaste (real, ya cobrado) por cada S/ 100 prestados, y qué parte del capital ya volvió."""
+    """Por modalidad: una ficha con lo ganado por cada S/ 100 prestados y un anillo con la parte del capital que ya volvió."""
     if not filas:
         return '<div class="m3k-aldia"><span>Aún no hay créditos para comparar.</span></div>'
-    mayor = max(f["por_cada_100"] for f in filas) or 1
-    out = []
-    for i, f in enumerate(filas):
-        out.append(
-            f'<div class="fila"><span class="n">{ui.esc(f["nombre"])}<small style="display:block;color:{ui.TEXTO_SUAVE}">'
-            f'{f["creditos_total"]} crédito(s) · {f["volvio_pct"] * 100:.0f} % del capital ya volvió</small></span>'
-            f'<div class="pista"><i style="width:{max(3.0, f["por_cada_100"] / mayor * 100) if f["por_cada_100"] else 0:.1f}%;background:{ui.TONOS["ok"]};animation-delay:{i * 0.07:.2f}s"></i></div>'
-            f'<b class="num" style="white-space:nowrap">{ui.soles(f["por_cada_100"])}</b></div>')
-    return f'<div class="m3k-cascada">{"".join(out)}</div>'
+    fichas = []
+    for f in filas:
+        fichas.append(
+            f'<div class="ficha"><div class="m3k-anillo mini" style="--p:{max(0, min(100, f["volvio_pct"] * 100)):.1f};--c:{ui.TONOS["ok"]};--t:62px">'
+            f'<div class="n"><b class="num">{f["volvio_pct"] * 100:.0f}%</b></div></div>'
+            f'<div class="d"><span class="nom">{ui.esc(f["nombre"])}</span><b class="num">{ui.soles(f["por_cada_100"])}</b>'
+            f'<small>ganados por cada S/ 100 · {f["creditos_total"]} crédito(s)</small></div></div>')
+    return f'<div class="m3k-fichas">{"".join(fichas)}</div>'
 
 
 MESES_LARGO = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "setiembre", "octubre", "noviembre", "diciembre"]

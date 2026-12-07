@@ -1160,6 +1160,26 @@ button.m3k-exito::after {{ content:"✓"; position:absolute; inset:0; display:gr
 .m3k-panel.tp-aviso {{ --ac:#F2B84B; }} .m3k-panel.tp-malo {{ --ac:#FF7A6B; }}
 .m3k-panel[class*="tp-"] {{ border-top:3px solid var(--ac); background:linear-gradient(180deg, color-mix(in srgb, var(--ac) 9%, #111A2E) 0%, #111A2E 55%); }}
 .m3k-panel[class*="tp-"] .t {{ color:var(--ac); }}
+/* medidores circulares, listas y fichas del tablero (variedad frente a tantas barras) */
+.m3k-anillo {{ width:var(--t,150px); height:var(--t,150px); border-radius:50%; margin:.2rem auto .5rem; display:grid; place-items:center; background:conic-gradient(var(--c,#7EDC6A) calc(var(--p,0) * 1%), #252A3A 0); }}
+.m3k-anillo .n {{ width:76%; height:76%; border-radius:50%; background:#111A2E; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; line-height:1.15; }}
+.m3k-anillo .n b {{ font-size:calc(var(--t,150px) * .19); color:#F4F4F2; }} .m3k-anillo .n small {{ font-size:.7rem; color:#9AA3B8; }}
+.m3k-anillo.mini .n b {{ font-size:.82rem; }}
+.m3k-centro {{ text-align:center; font-size:.9rem; color:#C9D0E0; margin:.15rem 0; }} .m3k-centro b {{ color:#F4F4F2; }}
+.m3k-pastel {{ display:flex; align-items:center; gap:.9rem; margin-bottom:.4rem; }} .m3k-pastel .m3k-anillo {{ flex:none; margin:0; }}
+.m3k-pastel .n b {{ font-size:.82rem !important; }}
+.m3k-reparto-lista {{ list-style:none; margin:0; padding:0; flex:1; min-width:0; }}
+.m3k-reparto-lista li {{ display:grid; grid-template-columns:10px 1fr auto auto; gap:.45rem; align-items:center; padding:.2rem 0; font-size:.85rem; }}
+.m3k-reparto-lista li i {{ width:10px; height:10px; border-radius:50%; }} .m3k-reparto-lista li em {{ font-style:normal; color:#9AA3B8; font-size:.75rem; min-width:2.2rem; text-align:right; }}
+.m3k-top {{ list-style:none; margin:0; padding:0; }}
+.m3k-top li {{ display:grid; grid-template-columns:1.2rem 12px 1fr auto; gap:.6rem; align-items:center; padding:.55rem 0; border-bottom:1px solid #1F2B47; }}
+.m3k-top li:last-child {{ border-bottom:0; }} .m3k-top .pos {{ color:#6B7590; font-weight:700; font-size:.85rem; }}
+.m3k-top .sem {{ width:12px; height:12px; border-radius:50%; }} .m3k-top .n {{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }}
+.m3k-top .n small {{ display:block; font-size:.76rem; }} .m3k-top b {{ white-space:nowrap; }}
+.m3k-fichas {{ display:grid; gap:.55rem; }}
+.m3k-fichas .ficha {{ display:flex; align-items:center; gap:.8rem; padding:.55rem .7rem; border:1px solid #1F2B47; border-radius:12px; background:rgba(255,255,255,.02); }}
+.m3k-fichas .m3k-anillo {{ flex:none; margin:0; }} .m3k-fichas .d {{ display:flex; flex-direction:column; min-width:0; }}
+.m3k-fichas .nom {{ font-size:.78rem; color:#9AA3B8; text-transform:uppercase; letter-spacing:.05em; }} .m3k-fichas .d b {{ font-size:1.25rem; color:#7EDC6A; }} .m3k-fichas small {{ color:#9AA3B8; font-size:.74rem; }}
 </style>
 """
 
