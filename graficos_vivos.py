@@ -77,29 +77,32 @@ botones('bt',function(b){{b.classList.toggle('on');ch.setDatasetVisibility(+b.da
 
 
 def barras(meses: list[str], prestado: list[float], cobrado: list[float], sub: str = "") -> str:
-    """Prestado (azul) y cobrado (verde) por mes + curva de lo cobrado acumulado.
+    """Prestado (azul) y cobrado (verde) por mes, con una curva que une la punta de todas las barras en orden.
     Botones: Ambos / Prestado / Cobrado (uno a la vez) y Curva (se enciende y apaga aparte)."""
-    acumulado, suma = [], 0.0
-    for v in cobrado:
-        suma += v
-        acumulado.append(round(suma, 2))
     js = f"""
-var L={_json(meses)},A={_json(prestado)},B={_json(cobrado)},C={_json(acumulado)};
+var L={_json(meses)},A={_json(prestado)},B={_json(cobrado)},CURVA=true;
 function deg(c1,c2){{return function(c){{var a=c.chart.chartArea;return a?grad(c.chart.ctx,a,c1,c2):c1;}};}}
-var ch=new Chart(document.getElementById('c'),{{data:{{labels:L,datasets:[
- {{type:'bar',label:'Prestaste',data:A,backgroundColor:deg('#6CC4E8','rgba(124,108,240,.35)'),borderRadius:7,maxBarThickness:34,order:2}},
- {{type:'bar',label:'Te volvió',data:B,backgroundColor:deg('#B8F53A','rgba(46,163,154,.35)'),borderRadius:7,maxBarThickness:34,order:2}},
- {{type:'line',label:'Cobrado acumulado',data:C,borderColor:'#F2B84B',backgroundColor:'#F2B84B',tension:.4,borderWidth:3,pointRadius:5,pointBackgroundColor:'#0A1020',pointBorderColor:'#F2B84B',pointBorderWidth:2,pointHoverRadius:8,order:1}}]}},
- options:{{responsive:true,maintainAspectRatio:false,layout:{{padding:{{right:12,top:4}}}},animation:{{duration:ms(1200),easing:'easeOutQuart'}},interaction:{{mode:'index',intersect:false}},
+var curva={{id:'curva',afterDatasetsDraw:function(ch){{
+ if(!CURVA)return;var pts=[];
+ [0,1].forEach(function(di){{if(!ch.isDatasetVisible(di))return;ch.getDatasetMeta(di).data.forEach(function(b){{pts.push({{x:b.x,y:b.y}});}});}});
+ pts.sort(function(a,b){{return a.x-b.x;}});if(pts.length<2)return;
+ var c=ch.ctx;c.save();c.beginPath();c.moveTo(pts[0].x,pts[0].y);
+ for(var i=1;i<pts.length;i++){{var a=pts[i-1],b=pts[i],mx=(a.x+b.x)/2;c.bezierCurveTo(mx,a.y,mx,b.y,b.x,b.y);}}
+ c.lineWidth=3;c.lineJoin='round';c.lineCap='round';c.strokeStyle='#F2B84B';c.shadowColor='rgba(242,184,75,.55)';c.shadowBlur=8;c.stroke();c.shadowBlur=0;
+ pts.forEach(function(p){{c.beginPath();c.arc(p.x,p.y,4.5,0,6.2832);c.fillStyle='#0A1020';c.fill();c.lineWidth=2;c.strokeStyle='#F2B84B';c.stroke();}});c.restore();}}}};
+var ch=new Chart(document.getElementById('c'),{{type:'bar',plugins:[curva],data:{{labels:L,datasets:[
+ {{label:'Prestaste',data:A,backgroundColor:deg('#6CC4E8','rgba(124,108,240,.35)'),borderRadius:7,maxBarThickness:34}},
+ {{label:'Te volvió',data:B,backgroundColor:deg('#B8F53A','rgba(46,163,154,.35)'),borderRadius:7,maxBarThickness:34}}]}},
+ options:{{responsive:true,maintainAspectRatio:false,layout:{{padding:{{right:12,top:10}}}},animation:{{duration:ms(1200),easing:'easeOutQuart'}},
  plugins:{{legend:{{display:false}},tooltip:TIP}},scales:{{x:{{grid:{{display:false}}}},y:{{grid:GR,border:{{display:false}},ticks:{{callback:function(v){{return 'S/ '+Number(v).toLocaleString('es-PE');}}}}}}}}}}}});
 botones('bt',function(b,el){{var v=b.dataset.v;
- if(v==='k'){{b.classList.toggle('on');ch.setDatasetVisibility(2,b.classList.contains('on'));ch.update();return;}}
+ if(v==='k'){{b.classList.toggle('on');CURVA=b.classList.contains('on');ch.draw();return;}}
  el.querySelectorAll('button').forEach(function(x){{if(x.dataset.v!=='k')x.classList.toggle('on',x===b);}});
  ch.setDatasetVisibility(0,v!=='c');ch.setDatasetVisibility(1,v!=='p');ch.update();}});
 """
     return _pagina("Prestado y cobrado por mes", sub, "#7EDC6A",
                    [("a", "Ambos", True), ("p", "Prestado", False), ("c", "Cobrado", False), ("k", "Curva", True)],
-                   "Dinero prestado y cobrado por mes, con la curva de lo cobrado acumulado", js)
+                   "Dinero prestado y cobrado por mes, con una curva que une la punta de las barras", js)
 
 
 def medios(cobros: dict[str, float], entregas: dict[str, float], colores: dict[str, str], sub: str = "") -> str:
