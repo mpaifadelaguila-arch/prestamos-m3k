@@ -106,7 +106,7 @@ def tablero(db: dict, hoy) -> None:
     p_curva = _panel("Ganancia acumulada: real y proyectada",
                       g.lineas([f"{g.MESES[x['mes'] - 1]} {str(x['anio'])[2:]}" for x in serie], [x["real"] for x in serie], [x["proyectada"] for x in serie],
                                MESES_LARGO[periodo_mes[1] - 1], t["vencido"]),
-                      "Suma mes a mes desde que empezaste. Cuanto más cerca la línea llena de la punteada, mejor.")
+                      "")
 
     # ── fila 2: ranking de clientes · cumplimiento · rentabilidad · medios de pago ──
     p_rank = _panel("Clientes que más te deben", g.ranking(calc.ranking_clientes(db, evals, modalidad)),

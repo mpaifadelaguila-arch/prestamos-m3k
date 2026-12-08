@@ -228,17 +228,15 @@ def lineas(meses: list[str], real: list[float], proyectada: list[float], fin_mes
     rotulos = "".join(f"<span>{ui.esc(m)}</span>" for m in meses)
     # montos en el eje vertical, para saber cuánto vale cada altura
     ejey = "".join(f'<span class="y" style="top:{y / 140 * 100:.1f}%">{ui.soles(v)}</span>' for y, v in ((20, mayor), (74, mayor / 2), (128, 0)))
-    leyenda = (f'<div class="leyenda"><span><i style="background:{ui.TONOS["ok"]}"></i>Línea llena: lo que ya ganaste</span>'
-               f'<span><i style="background:{ui.TONOS["info"]}"></i>Punteada: lo que ganarías si todos pagan</span></div>')
+    leyenda = (f'<div class="leyenda"><span><i style="background:{ui.TONOS["ok"]}"></i>Ganado</span>'
+               f'<span><i style="background:{ui.TONOS["info"]}"></i>Previsto</span></div>')
     ganado, previsto = real[-1], proyectada[-1]
     pct = (ganado / previsto * 100) if previsto else 0
-    hasta = f" hasta fin de {fin_mes}" if fin_mes else ""
-    resumen = (f'<div class="m3k-lin-res">Ganaste <b class="num">{ui.soles(ganado)}</b> de <b class="num">{ui.soles(previsto)}</b> previstos{hasta} '
-               f'(<b>{pct:.0f} %</b>). Faltan <b class="num">{ui.soles(max(0.0, previsto - ganado))}</b>.</div>')
+    resumen = (f'<div class="m3k-lin-res">Ganaste <b class="num">{ui.soles(ganado)}</b> de <b class="num">{ui.soles(previsto)}</b> (<b>{pct:.0f} %</b>)</div>')
     if vencido > 0.004:
-        veredicto = ui.chip(f"Atención: hay {ui.soles(vencido)} vencidos sin cobrar", "malo")
+        veredicto = ui.chip(f"Atención: {ui.soles(vencido)} vencidos", "malo")
     else:
-        veredicto = ui.chip("Vas bien: nadie está atrasado; lo que falta aún no vence", "ok")
+        veredicto = ui.chip("Al día: nadie atrasado", "ok")
     return f'<div class="m3k-lin">{svg}{ejey}</div><div class="m3k-ejex">{rotulos}</div>{leyenda}{resumen}<div style="margin-top:.4rem">{veredicto}</div>'
 
 
