@@ -1325,6 +1325,24 @@ html body .stApp .m3k-kpi .dl {{ white-space:normal; line-height:1.3; border-rad
 @media (max-width: 640px) {{ html body .stApp .m3k-kpi .ic.anillo {{ width:42px; height:42px; top:.5rem; right:.5rem; }}
   html body .stApp .m3k-kpi .ic.anillo b {{ font-size:.62rem; }} }}
 @media (prefers-reduced-motion: reduce) {{ .m3k-kpi .ic.anillo .ar {{ animation:none; }} }}
+/* ── Minibarras en tarjetas, barras del ranking y tablero en una sola pantalla ── */
+.m3k-kpi .ic.minibar {{ background:transparent !important; box-shadow:none !important; width:58px; height:36px; border-radius:0; display:flex; align-items:flex-end; gap:3px; top:.7rem; right:.8rem; }}
+.m3k-kpi .ic.minibar i {{ flex:1; border-radius:3px 3px 0 0; background:linear-gradient(#6CC4E8,#7C6CF0); transform-origin:bottom; animation:m3k-barrita .9s cubic-bezier(.23,1,.32,1) var(--d,0s) both; }}
+@keyframes m3k-barrita {{ from {{ transform:scaleY(0); }} }}
+.m3k-top .barra {{ grid-column:3 / -1; height:7px; border-radius:6px; background:#1B2A4D; overflow:hidden; margin-top:-.15rem; }}
+.m3k-top .barra i {{ display:block; height:100%; border-radius:6px; transform-origin:left; animation:m3k-barra-x 1s cubic-bezier(.23,1,.32,1) var(--d,0s) both; }}
+@keyframes m3k-barra-x {{ from {{ transform:scaleX(0); }} }}
+@media (prefers-reduced-motion: reduce) {{ .m3k-kpi .ic.minibar i, .m3k-top .barra i {{ animation:none; }} }}
+@media (min-width: 641px) {{
+  .st-key-tab_cal .m3k-panel {{ min-height:496px; margin:0; }}
+  .st-key-tab_cal .m3k-cal .dia {{ min-height:52px; }}
+  .st-key-tab_cal .m3k-cal {{ gap:5px; }}
+  .st-key-tab_rank .m3k-panel {{ height:240px; overflow:auto; margin:0; }}
+  .st-key-tab_rank .m3k-top li {{ padding:.4rem 0; row-gap:.2rem; }}
+  .st-key-tablero_kpis .m3k-kpis {{ margin-bottom:.6rem; }}
+  .st-key-tablero_kpis .m3k-kpi {{ padding-top:.75rem; padding-bottom:.75rem; }}
+  .st-key-tab_cols [data-testid="stVerticalBlock"] {{ gap:1rem; }}
+}}
 </style>
 """
 
@@ -1510,6 +1528,10 @@ def kpis(items: list[dict]) -> None:
             pct = max(0.0, min(100.0, float(it["anillo"])))
             adorno = (f'<div class="ic anillo" role="img" aria-label="{pct:.0f} %"><svg viewBox="0 0 60 60"><circle class="fo" cx="30" cy="30" r="24"/>'
                       f'<circle class="ar" cx="30" cy="30" r="24" style="--p:{pct:.1f}"/></svg><b>{pct:.0f}%</b></div>')
+        elif it.get("barritas") and len(it["barritas"]) >= 2:  # minibarras de los últimos meses (misma altura relativa)
+            mx = max(it["barritas"]) or 1
+            barras = "".join(f'<i style="height:{max(8.0, v / mx * 100):.0f}%;--d:{k * 0.08:.2f}s"></i>' for k, v in enumerate(it["barritas"]))
+            adorno = f'<div class="ic minibar" role="img" aria-label="Últimos meses">{barras}</div>'
         else:
             adorno = f'<div class="ic">{_icono_kpi(it["etiqueta"], it.get("icono"))}</div>'
         tarjetas.append(f'<div class="{clase}" style="--tono:{tono}">{adorno}<div class="e">{esc(it["etiqueta"])}</div>'

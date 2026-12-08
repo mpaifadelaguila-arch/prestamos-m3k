@@ -267,13 +267,15 @@ def ranking(filas: list[dict]) -> str:
         return '<div class="m3k-aldia"><span>Nadie te debe en este momento.</span></div>'
     color = {"verde": ui.TONOS["ok"], "amarillo": ui.TONOS["aviso"], "rojo": ui.TONOS["malo"]}
     out = []
+    mayor = max((f["debe"] for f in filas), default=0) or 1
     for i, f in enumerate(filas):
         nota = ("Al día" if f["semaforo"] == "verde" else f'{f["cuotas_vencidas"]} cuota(s) · {f["atraso_max"]} d de atraso')
         c = color[f["semaforo"]]
         out.append(
             f'<li><span class="pos">{i + 1}</span><i class="sem" style="background:{c};box-shadow:0 0 8px {c}"></i>'
             f'<span class="n" title="{ui.esc(f["cliente"])}">{ui.esc(f["cliente"])}<small style="color:{c}">{ui.esc(nota)}</small></span>'
-            f'<b class="num">{ui.soles(f["debe"])}</b></li>')
+            f'<b class="num">{ui.soles(f["debe"])}</b>'
+            f'<span class="barra"><i style="width:{max(4.0, f["debe"] / mayor * 100):.0f}%;background:linear-gradient(90deg,{c},#B8F53A);--d:{i * 0.12:.2f}s"></i></span></li>')
     return f'<ol class="m3k-top">{"".join(out)}</ol>'
 
 

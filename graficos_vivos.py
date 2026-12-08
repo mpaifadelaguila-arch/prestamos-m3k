@@ -10,9 +10,9 @@ import json
 
 CDN = "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"
 
-ALTO_CURVA = 310
-ALTO_MEDIOS = 310
-ALTO_BARRAS = 340
+ALTO_CURVA = 240
+ALTO_MEDIOS = 240
+ALTO_BARRAS = 240
 
 _CSS = """
 html,body{margin:0;height:100%;background:transparent;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#E8ECF5;font-size:13px}
@@ -68,7 +68,7 @@ function deg(c1,c2){{return function(c){{var a=c.chart.chartArea;return a?grad(c
 var ch=new Chart(document.getElementById('c'),{{type:'line',data:{{labels:L,datasets:[
  {{label:'Ganado',data:R,borderColor:'#4CD6A0',backgroundColor:deg('rgba(76,214,160,.45)','rgba(76,214,160,0)'),fill:true,tension:.4,borderWidth:3,pointRadius:4,pointBackgroundColor:'#0A1020',pointBorderColor:'#4CD6A0',pointBorderWidth:2,pointHoverRadius:7}},
  {{label:'Previsto',data:P,borderColor:'#9B7BFF',backgroundColor:deg('rgba(155,123,255,.32)','rgba(155,123,255,0)'),fill:true,borderDash:[7,5],tension:.4,borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#0A1020',pointBorderColor:'#9B7BFF',pointBorderWidth:2,pointHoverRadius:7}}]}},
- options:{{responsive:true,maintainAspectRatio:false,animation:{{duration:ms(1300),easing:'easeOutQuart'}},interaction:{{mode:'index',intersect:false}},
+ options:{{responsive:true,maintainAspectRatio:false,layout:{{padding:{{right:14,top:4}}}},animation:{{duration:ms(1300),easing:'easeOutQuart'}},interaction:{{mode:'index',intersect:false}},
  plugins:{{legend:{{display:false}},tooltip:TIP}},scales:{{x:{{grid:GR,offset:true}},y:{{min:0,grid:GR,border:{{display:false}},ticks:{{callback:function(v){{return 'S/ '+Number(v).toLocaleString('es-PE');}}}}}}}}}}}});
 botones('bt',function(b){{b.classList.toggle('on');ch.setDatasetVisibility(+b.dataset.v,b.classList.contains('on'));ch.update();}});
 """
