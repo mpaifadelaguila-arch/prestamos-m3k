@@ -12,10 +12,11 @@ def test_curva_lleva_los_datos_y_los_dos_botones():
     assert html.count("<button") == 2 and "Ganado" in html and "Previsto" in html
 
 
-def test_barras_tienen_tres_botones_y_ambos_activos_al_abrir():
+def test_barras_tienen_cuatro_botones_y_la_curva_suma_lo_cobrado():
     html = gv.barras(["nov 26", "dic 26"], [2050.0, 0.0], [795.0, 690.0])
-    assert html.count("<button") == 3
-    assert 'data-v="a" class=on' in html
+    assert html.count("<button") == 4
+    assert 'data-v="a" class=on' in html and 'data-v="k" class=on' in html
+    assert "[795.0, 1485.0]" in html  # cobrado acumulado
 
 
 def test_medios_sin_datos_devuelve_vacio_y_con_un_solo_juego_no_pone_botones():

@@ -1326,13 +1326,10 @@ html body .stApp .m3k-kpi .dl {{ white-space:normal; line-height:1.3; border-rad
   html body .stApp .m3k-kpi .ic.anillo b {{ font-size:.62rem; }} }}
 @media (prefers-reduced-motion: reduce) {{ .m3k-kpi .ic.anillo .ar {{ animation:none; }} }}
 /* ── Minibarras en tarjetas, barras del ranking y tablero en una sola pantalla ── */
-.m3k-kpi .ic.minibar {{ background:transparent !important; box-shadow:none !important; width:58px; height:36px; border-radius:0; display:flex; align-items:flex-end; gap:3px; top:.7rem; right:.8rem; }}
-.m3k-kpi .ic.minibar i {{ flex:1; border-radius:3px 3px 0 0; background:linear-gradient(#6CC4E8,#7C6CF0); transform-origin:bottom; animation:m3k-barrita .9s cubic-bezier(.23,1,.32,1) var(--d,0s) both; }}
-@keyframes m3k-barrita {{ from {{ transform:scaleY(0); }} }}
 .m3k-top .barra {{ grid-column:3 / -1; height:7px; border-radius:6px; background:#1B2A4D; overflow:hidden; margin-top:-.15rem; }}
 .m3k-top .barra i {{ display:block; height:100%; border-radius:6px; transform-origin:left; animation:m3k-barra-x 1s cubic-bezier(.23,1,.32,1) var(--d,0s) both; }}
 @keyframes m3k-barra-x {{ from {{ transform:scaleX(0); }} }}
-@media (prefers-reduced-motion: reduce) {{ .m3k-kpi .ic.minibar i, .m3k-top .barra i {{ animation:none; }} }}
+@media (prefers-reduced-motion: reduce) {{ .m3k-top .barra i {{ animation:none; }} }}
 @media (min-width: 641px) {{
   .st-key-tab_cal .m3k-panel {{ min-height:496px; margin:0; }}
   .st-key-tab_cal .m3k-cal .dia {{ min-height:52px; }}
@@ -1343,6 +1340,21 @@ html body .stApp .m3k-kpi .dl {{ white-space:normal; line-height:1.3; border-rad
   .st-key-tablero_kpis .m3k-kpi {{ padding-top:.75rem; padding-bottom:.75rem; }}
   .st-key-tab_cols [data-testid="stVerticalBlock"] {{ gap:1rem; }}
 }}
+/* ── Calendario ordenado: resumen en 4 casillas, próximo cobro y días de la semana próxima ── */
+.st-key-tab_cal .m3k-calres {{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem; margin:.1rem 0 .6rem; }}
+.st-key-tab_cal .m3k-calres span {{ display:flex; flex-direction:column; gap:.1rem; padding:.4rem .6rem; border-radius:10px; background:#0F1830; border:1px solid #1F2B47; font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; color:#9AA3B8; }}
+.st-key-tab_cal .m3k-calres b {{ font-size:1.02rem; text-transform:none; letter-spacing:0; }}
+.m3k-prox {{ display:flex; align-items:center; flex-wrap:wrap; gap:.3rem .9rem; margin:0 0 .7rem; padding:.5rem .75rem; border-radius:10px;
+  background:linear-gradient(135deg,rgba(124,108,240,.28),rgba(124,108,240,.08)); border:1px solid rgba(124,108,240,.55); font-size:.88rem; }}
+.m3k-prox span:first-child {{ color:#C9C2FF; font-weight:600; }} .m3k-prox b {{ color:#F4F4F2; }}
+.m3k-prox em {{ margin-left:auto; font-style:normal; font-size:.76rem; font-weight:700; padding:.1rem .6rem; border-radius:99px; background:#7C6CF0; color:#fff; }}
+.m3k-cal .dia.pronto {{ background:linear-gradient(135deg,#2A3A78,#5B4FD0) !important; border-color:#7C6CF0; }}
+.m3k-cal .dia.hoy.pronto {{ border-color:#B8F53A; box-shadow:0 0 0 1px rgba(184,245,58,.6); }}
+.m3k-cal .dia .l.pro {{ color:#E4E0FF; font-weight:700; }}
+.m3k-cal ~ .leyenda .p7 {{ color:#C9C2FF; }} .m3k-cal ~ .leyenda .p7 i {{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:.3rem; }}
+.m3k-cal ~ .leyenda {{ display:flex; flex-wrap:wrap; gap:.3rem 1rem; margin-top:.6rem; }}
+.st-key-descargar_tablero {{ margin-top:1rem; }}
+@media (max-width: 640px) {{ .st-key-tab_cal .m3k-calres {{ grid-template-columns:repeat(2,minmax(0,1fr)); }} .m3k-prox em {{ margin-left:0; }} }}
 </style>
 """
 
@@ -1528,10 +1540,6 @@ def kpis(items: list[dict]) -> None:
             pct = max(0.0, min(100.0, float(it["anillo"])))
             adorno = (f'<div class="ic anillo" role="img" aria-label="{pct:.0f} %"><svg viewBox="0 0 60 60"><circle class="fo" cx="30" cy="30" r="24"/>'
                       f'<circle class="ar" cx="30" cy="30" r="24" style="--p:{pct:.1f}"/></svg><b>{pct:.0f}%</b></div>')
-        elif it.get("barritas") and len(it["barritas"]) >= 2:  # minibarras de los últimos meses (misma altura relativa)
-            mx = max(it["barritas"]) or 1
-            barras = "".join(f'<i style="height:{max(8.0, v / mx * 100):.0f}%;--d:{k * 0.08:.2f}s"></i>' for k, v in enumerate(it["barritas"]))
-            adorno = f'<div class="ic minibar" role="img" aria-label="Últimos meses">{barras}</div>'
         else:
             adorno = f'<div class="ic">{_icono_kpi(it["etiqueta"], it.get("icono"))}</div>'
         tarjetas.append(f'<div class="{clase}" style="--tono:{tono}">{adorno}<div class="e">{esc(it["etiqueta"])}</div>'

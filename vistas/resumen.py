@@ -85,14 +85,12 @@ def tablero(db: dict, hoy) -> None:
     with st.container(key="tablero_kpis"):
         ui.kpis([
             {"etiqueta": "Capital invertido", "valor": ui.soles(t["invertido"]), "tono": "info", "icono": "📤",
-             "barritas": [m[1] for m in meses_graf[-6:]],
              "nota": f"{t['creditos_nuevos']} crédito(s) entregado(s) {cuando}"},
             {"etiqueta": "Capital recuperado", "valor": ui.soles(t["recuperado"]), "tono": "ok", "icono": "🔁",
              "anillo": (t["recuperado_total"] / t["invertido_total"] * 100 if not mes and t["invertido_total"] else None),
              "nota": (f"{t['recuperado_total'] / t['invertido_total'] * 100:.0f} % de lo prestado en total" if not mes and t["invertido_total"]
                       else f"Capital que volvió {cuando}")},
             {"etiqueta": "Cobros", "valor": ui.soles(t["cobrado"]), "tono": "ok", "icono": "📥",
-             "barritas": [m[2] for m in meses_graf[-6:]],
              "nota": f"{t['cobros']} cobro(s) {cuando}"},
             {"etiqueta": "Ganancia real", "valor": ui.soles(t["ganancia_real"]), "heroe": True, "tono": "ok", "icono": "📈",
              "anillo": (t["avance_ganancia"] * 100 if prev_total > 0 else None),

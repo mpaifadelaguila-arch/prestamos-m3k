@@ -7,6 +7,7 @@ Las animaciones están en estilos.py y se desactivan solas si el sistema pide «
 from __future__ import annotations
 
 import math
+from datetime import date
 
 import estilos as ui
 
@@ -312,6 +313,9 @@ def calendario(anio: int, mes: int, dias: dict, hoy) -> str:
             alfa = 0.0 if not info["esperado"] else (0.55 if pagada_todo else 0.12 + 0.3 * info["cobrado"] / info["esperado"] if info["cobrado"] else 0.0)
             fondo = f"background:rgba(126,220,106,{alfa:.2f});" if alfa else ""
             hoy_cls = " hoy" if (anio, mes, d) == (hoy.year, hoy.month, hoy.day) else ""
+            falta = (date(anio, mes, d) - hoy).days
+            if info["por_vencer"] and 0 <= falta <= 7:  # vence esta semana: se destaca para cobrar pronto
+                hoy_cls += " pronto"
             dom = " dom" if k == 6 else ""
             lineas = ""
             if info["cobrado"]:
@@ -319,7 +323,7 @@ def calendario(anio: int, mes: int, dias: dict, hoy) -> str:
             if info["pendiente"]:
                 lineas += f'<span class="l atr num"><i>Atrasado </i>{_corto(info["pendiente"])}</span>'
             if info["por_vencer"]:
-                lineas += f'<span class="l ven num"><i>Por pagar </i>{_corto(info["por_vencer"])}</span>'
+                lineas += f'<span class="l {"pro" if falta <= 7 and falta >= 0 else "ven"} num"><i>Por pagar </i>{_corto(info["por_vencer"])}</span>'
             lado = " izq" if k <= 1 else (" der" if k >= 5 else "")
             tip = ""
             if info["esperado"]:
@@ -330,13 +334,25 @@ def calendario(anio: int, mes: int, dias: dict, hoy) -> str:
                        + (f'<em>Por pagar (aún no vence)</em><u class="num">{ui.soles(info["por_vencer"])}</u>' if info["por_vencer"] else "") + '</span>')
             celdas.append(f'<div class="dia{hoy_cls}{dom}" style="{fondo}"><b>{d}</b>{lineas}{tip}</div>')
     tot = {c: sum(d.get(c, 0) for d in dias.values()) for c in ("esperado", "cobrado", "pendiente", "por_vencer")}
-    resumen = (f'<div class="m3k-calres"><span>Cuotas de este mes <b class="num">{ui.soles(tot["esperado"])}</b></span>'
-               f'<span class="v">Ya pagado <b class="num">{ui.soles(tot["cobrado"])}</b></span>'
-               f'<span class="r">Atrasado <b class="num">{ui.soles(tot["pendiente"])}</b></span>'
-               f'<span>Por pagar <b class="num">{ui.soles(tot["por_vencer"])}</b></span></div>')
-    leyenda = ('<div class="leyenda"><span><i style="background:rgba(126,220,106,.7)"></i>Verde: cuota ya pagada</span>'
-               '<span class="r">Rojo: venció y no se pagó</span><span>Gris: aún no vence</span></div>')
-    return f'{resumen}<div class="m3k-cal">{cab}{"".join(celdas)}</div>{leyenda}'
+    resumen = (f'<div class="m3k-calres"><span>Cuotas del mes<b class="num">{ui.soles(tot["esperado"])}</b></span>'
+               f'<span class="v">Ya pagado<b class="num">{ui.soles(tot["cobrado"])}</b></span>'
+               f'<span class="r">Atrasado<b class="num">{ui.soles(tot["pendiente"])}</b></span>'
+               f'<span>Por pagar<b class="num">{ui.soles(tot["por_vencer"])}</b></span></div>')
+    prox = ""
+    if (anio, mes) >= (hoy.year, hoy.month):  # siguiente día con cuotas por vencer (hoy o más adelante)
+        sig = next((d for d in sorted(dias) if dias[d].get("por_vencer") and date(anio, mes, d) >= hoy), None)
+        if sig:
+            n = (date(anio, mes, sig) - hoy).days
+            cuando = "hoy" if n == 0 else "mañana" if n == 1 else f"en {n} días"
+            fd = date(anio, mes, sig)
+            prox = (f'<div class="m3k-prox"><span>📅 Próximo cobro</span><b>{DIAS[fd.weekday()]} {sig} {MESES[mes - 1]} · '
+                    f'<span class="num">{ui.soles(dias[sig]["por_vencer"])}</span></b><em>{cuando}</em></div>')
+        else:
+            prox = '<div class="m3k-prox"><span>📅 Próximo cobro</span><b>No quedan cuotas por vencer este mes</b></div>'
+    leyenda = ('<div class="leyenda"><span><i style="background:rgba(126,220,106,.7)"></i>Pagada</span>'
+               '<span class="p7"><i style="background:#7C6CF0"></i>Vence en 7 días</span>'
+               '<span class="r">Venció y no se pagó</span><span>Más adelante</span></div>')
+    return f'{resumen}{prox}<div class="m3k-cal">{cab}{"".join(celdas)}</div>{leyenda}'
 
 
 def alertas(lista: list[dict]) -> str:

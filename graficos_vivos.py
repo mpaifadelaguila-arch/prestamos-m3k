@@ -77,20 +77,29 @@ botones('bt',function(b){{b.classList.toggle('on');ch.setDatasetVisibility(+b.da
 
 
 def barras(meses: list[str], prestado: list[float], cobrado: list[float], sub: str = "") -> str:
-    """Prestado (azul) y cobrado (verde) por mes, con botones Ambos / Prestado / Cobrado."""
+    """Prestado (azul) y cobrado (verde) por mes + curva de lo cobrado acumulado.
+    Botones: Ambos / Prestado / Cobrado (uno a la vez) y Curva (se enciende y apaga aparte)."""
+    acumulado, suma = [], 0.0
+    for v in cobrado:
+        suma += v
+        acumulado.append(round(suma, 2))
     js = f"""
-var L={_json(meses)},A={_json(prestado)},B={_json(cobrado)};
+var L={_json(meses)},A={_json(prestado)},B={_json(cobrado)},C={_json(acumulado)};
 function deg(c1,c2){{return function(c){{var a=c.chart.chartArea;return a?grad(c.chart.ctx,a,c1,c2):c1;}};}}
-var ch=new Chart(document.getElementById('c'),{{type:'bar',data:{{labels:L,datasets:[
- {{label:'Prestaste',data:A,backgroundColor:deg('#6CC4E8','rgba(124,108,240,.35)'),borderRadius:7,maxBarThickness:34}},
- {{label:'Te volvió',data:B,backgroundColor:deg('#B8F53A','rgba(46,163,154,.35)'),borderRadius:7,maxBarThickness:34}}]}},
- options:{{responsive:true,maintainAspectRatio:false,animation:{{duration:ms(1100),easing:'easeOutQuart'}},
+var ch=new Chart(document.getElementById('c'),{{data:{{labels:L,datasets:[
+ {{type:'bar',label:'Prestaste',data:A,backgroundColor:deg('#6CC4E8','rgba(124,108,240,.35)'),borderRadius:7,maxBarThickness:34,order:2}},
+ {{type:'bar',label:'Te volvió',data:B,backgroundColor:deg('#B8F53A','rgba(46,163,154,.35)'),borderRadius:7,maxBarThickness:34,order:2}},
+ {{type:'line',label:'Cobrado acumulado',data:C,borderColor:'#F2B84B',backgroundColor:'#F2B84B',tension:.4,borderWidth:3,pointRadius:5,pointBackgroundColor:'#0A1020',pointBorderColor:'#F2B84B',pointBorderWidth:2,pointHoverRadius:8,order:1}}]}},
+ options:{{responsive:true,maintainAspectRatio:false,layout:{{padding:{{right:12,top:4}}}},animation:{{duration:ms(1200),easing:'easeOutQuart'}},interaction:{{mode:'index',intersect:false}},
  plugins:{{legend:{{display:false}},tooltip:TIP}},scales:{{x:{{grid:{{display:false}}}},y:{{grid:GR,border:{{display:false}},ticks:{{callback:function(v){{return 'S/ '+Number(v).toLocaleString('es-PE');}}}}}}}}}}}});
-botones('bt',function(b,el){{var v=b.dataset.v;el.querySelectorAll('button').forEach(function(x){{x.classList.toggle('on',x===b);}});
+botones('bt',function(b,el){{var v=b.dataset.v;
+ if(v==='k'){{b.classList.toggle('on');ch.setDatasetVisibility(2,b.classList.contains('on'));ch.update();return;}}
+ el.querySelectorAll('button').forEach(function(x){{if(x.dataset.v!=='k')x.classList.toggle('on',x===b);}});
  ch.setDatasetVisibility(0,v!=='c');ch.setDatasetVisibility(1,v!=='p');ch.update();}});
 """
-    return _pagina("Prestado y cobrado por mes", sub, "#7EDC6A", [("a", "Ambos", True), ("p", "Prestado", False), ("c", "Cobrado", False)],
-                   "Dinero prestado y cobrado por mes", js)
+    return _pagina("Prestado y cobrado por mes", sub, "#7EDC6A",
+                   [("a", "Ambos", True), ("p", "Prestado", False), ("c", "Cobrado", False), ("k", "Curva", True)],
+                   "Dinero prestado y cobrado por mes, con la curva de lo cobrado acumulado", js)
 
 
 def medios(cobros: dict[str, float], entregas: dict[str, float], colores: dict[str, str], sub: str = "") -> str:
