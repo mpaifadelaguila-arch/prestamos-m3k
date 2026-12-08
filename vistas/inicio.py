@@ -116,7 +116,7 @@ def mostrar() -> None:
                 cuando = "mañana" if faltan == 1 else f"en {faltan} días"
                 with st.container(key=f"dia_{d['fecha'].isoformat()}"):
                     st.markdown(f'<div class="dia-cab"><b>{g.DIAS[d["fecha"].weekday()].capitalize()} {d["fecha"].day} {g.MESES[d["fecha"].month - 1]}</b>'
-                                f'<span>{cuando}</span><strong class="num">{ui.soles(d["monto"])} · {d["cuotas"]} cuota(s)</strong></div>', unsafe_allow_html=True)
+                                f'<span>{cuando}</span></div>', unsafe_allow_html=True)
                     for x in d["detalle"]:
                         n_col, m_col, b_col = st.columns([4.2, 1.6, 1.3], vertical_alignment="center")
                         n_col.markdown(f'<span class="dia-cli">{ui.esc(x["cliente"])}</span>', unsafe_allow_html=True)
