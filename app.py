@@ -49,6 +49,16 @@ as.forEach(function(a,i){var on=seg(a.href)===ya;a.setAttribute('data-activo',on
 setInterval(f,400);f();}catch(x){}})();</script>"""
 
 
+_CONTEO_JS = r"""<script>(function(){try{var w=window.parent,d=w.document;if(w.__m3kConteo)return;w.__m3kConteo=1;
+if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var RE=/^S\/\s?([\d,]+)(\.\d+)?$/,pend=null;
+function anima(el){if(el.dataset.m3kc)return;var tx=el.textContent.trim(),m=RE.exec(tx);if(!m)return;
+var dec=m[2]?m[2].length-1:0,fin=parseFloat(m[1].replace(/,/g,'')+(m[2]||''));el.dataset.m3kc='1';if(!(fin>0))return;
+var t0=performance.now();(function f(n){var p=Math.min((n-t0)/900,1),v=fin*(1-Math.pow(1-p,3));
+el.textContent='S/ '+v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});if(p<1)w.requestAnimationFrame(f);else el.textContent=tx;})(t0);}
+function barre(){pend=null;d.querySelectorAll('.m3k-kpi .v').forEach(anima);}
+new w.MutationObserver(function(){if(!pend)pend=w.requestAnimationFrame(barre);}).observe(d.body,{childList:true,subtree:true});barre();}catch(x){}})();</script>"""
+
 _LUZ_JS = r"""<script>(function(){try{var w=window.parent,d=w.document;
 if(w.__m3kLuz||!w.matchMedia('(hover: hover)').matches||w.matchMedia('(prefers-reduced-motion: reduce)').matches)return;w.__m3kLuz=1;
 d.addEventListener('pointermove',function(e){d.documentElement.style.setProperty('--gx',e.clientX+'px');d.documentElement.style.setProperty('--gy',e.clientY+'px');},{passive:true});
@@ -96,7 +106,7 @@ def acceso() -> bool:
 
 def _avisar_listo() -> None:
     """Le avisa a la página puente (el icono instalado) que la pantalla ya está dibujada, para que quite su pantalla de carga."""
-    componentes.html("<script>try{window.top.postMessage('m3k-listo','*')}catch(e){}</script>" + _BARRA_JS, height=0)
+    componentes.html("<script>try{window.top.postMessage('m3k-listo','*')}catch(e){}</script>" + _BARRA_JS + _CONTEO_JS, height=0)
 
 
 if not acceso():

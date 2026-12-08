@@ -1,10 +1,12 @@
 """Resultados: un tablero horizontal, filtrable por modalidad y por mes, con cifras, comparaciones, proyección, clientes y calendario."""
 
 import streamlit as st
+import streamlit.components.v1 as componentes
 
 import calculos as calc
 import estilos as ui
 import graficos as g
+import graficos_vivos as gv
 import navegacion as nav
 import tablero_pdf
 
@@ -72,72 +74,59 @@ def tablero(db: dict, hoy) -> None:
     alertas = calc.alertas(db, evals, hoy)
     st.markdown(g.alertas(alertas), unsafe_allow_html=True)
 
+    prev_total = t["ganancia_proyectada"]
     with st.container(key="tablero_kpis"):
         ui.kpis([
             {"etiqueta": "Capital invertido", "valor": ui.soles(t["invertido"]), "tono": "info", "icono": "📤",
              "nota": f"{t['creditos_nuevos']} crédito(s) entregado(s) {cuando}"},
             {"etiqueta": "Capital recuperado", "valor": ui.soles(t["recuperado"]), "tono": "ok", "icono": "🔁",
+             "anillo": (t["recuperado_total"] / t["invertido_total"] * 100 if not mes and t["invertido_total"] else None),
              "nota": (f"{t['recuperado_total'] / t['invertido_total'] * 100:.0f} % de lo prestado en total" if not mes and t["invertido_total"]
                       else f"Capital que volvió {cuando}")},
             {"etiqueta": "Cobros", "valor": ui.soles(t["cobrado"]), "tono": "ok", "icono": "📥",
              "nota": f"{t['cobros']} cobro(s) {cuando}"},
             {"etiqueta": "Ganancia real", "valor": ui.soles(t["ganancia_real"]), "heroe": True, "tono": "ok", "icono": "📈",
-             "nota": f"Intereses y mora cobrados {cuando}, sin descontar gastos"},
-            {"etiqueta": "Ganancia proyectada", "valor": ui.soles(t["ganancia_proyectada"]), "tono": "info", "icono": "🎯",
-             "nota": (f"Interés de las cuotas que vencen {cuando} · cobrado {t['avance_ganancia'] * 100:.0f} %" if t["ganancia_proyectada"] > 0
-                      else f"Sin cuotas que venzan {cuando}")},
-            {"etiqueta": "Morosidad", "valor": f"{t['morosidad'] * 100:.1f} %", "tono": "malo" if t["vencido"] > 0 else "ok", "icono": "⚠️",
-             "nota": (f"{ui.soles(t['vencido'])} vencido · {t['cuotas_vencidas']} cuota(s), hoy" if t["vencido"] > 0 else "Nadie atrasado hoy")},
+             "anillo": (t["avance_ganancia"] * 100 if prev_total > 0 else None),
+             "nota": (f"de {ui.soles(prev_total)} previstos {cuando}" if prev_total > 0 else f"Intereses y mora cobrados {cuando}")},
+            {"etiqueta": "Te deben", "valor": ui.soles(t["por_cobrar"]), "tono": "malo" if t["vencido"] > 0 else "aviso", "icono": "⚠️",
+             "delta": ((f"{ui.soles(t['vencido'])} vencidos · {t['morosidad'] * 100:.0f} %", "baja") if t["vencido"] > 0 else ("Nadie atrasado", "sube")),
+             "nota": "Estado de hoy"},
         ])
-    st.caption(f"Cifras {de_que}. Capital invertido, cobros y ganancias son de {cuando}; la morosidad, lo que te deben y los clientes son del estado de hoy. "
-               + ("Las flechas comparan este mes con el anterior." if not mes else "Las flechas comparan el mes elegido con el anterior."))
+    st.caption(f"Cifras {de_que}. Capital invertido, cobros y ganancias son de {cuando}; lo que te deben y los clientes son del estado de hoy.")
 
-    # ── fila 1: cobros por mes · curva de ganancia · flujo del dinero · cobros esperados ──
+    # ── gráficos interactivos (se mueven, tienen botones y muestran el monto al pasar el mouse) ──
     prestado = calc.prestado_por_mes(db, modalidad)
     meses_graf = []
-    for s in t["serie_mensual"]:
-        clave = (s["anio"], s["mes"])
-        if s["cobrado"] or prestado.get(clave) or clave == periodo_mes:  # solo meses con movimiento: sin huecos vacíos
-            meses_graf.append((f"{MESES_LARGO[s['mes'] - 1]} {str(s['anio'])[2:]}", prestado.get(clave, 0.0), s["cobrado"], clave == periodo_mes))
-    p_cobros = _panel("Prestado y cobrado por mes", g.pares(meses_graf),
-                       "Si la barra verde supera a la azul, entra más dinero del que sale" + (f" ({de_que})." if modalidad else "."))
+    for s_ in t["serie_mensual"]:
+        clave = (s_["anio"], s_["mes"])
+        if s_["cobrado"] or prestado.get(clave) or clave == periodo_mes:  # solo meses con movimiento: sin huecos vacíos
+            meses_graf.append((f"{MESES_LARGO[s_['mes'] - 1][:3]} {str(s_['anio'])[2:]}", prestado.get(clave, 0.0), s_["cobrado"]))
 
     serie = calc.serie_ganancia(db, evals, hoy, modalidad, periodo_mes, n=8, capitales=cap)
-    p_curva = _panel("Ganancia acumulada: real y proyectada",
-                      g.lineas([f"{g.MESES[x['mes'] - 1]} {str(x['anio'])[2:]}" for x in serie], [x["real"] for x in serie], [x["proyectada"] for x in serie],
-                               MESES_LARGO[periodo_mes[1] - 1], t["vencido"]),
-                      "")
+    medios_html = gv.medios(t["medios_cobro"], t["medios_entrega"], COLOR_MEDIO, cuando)
 
-    # ── fila 2: ranking de clientes · cumplimiento · rentabilidad · medios de pago ──
+    col_a, col_b = st.columns([1.7, 1], gap="medium")
+    with col_a:
+        componentes.html(gv.curva([f"{g.MESES[x['mes'] - 1]} {str(x['anio'])[2:]}" for x in serie], [x["real"] for x in serie],
+                                  [x["proyectada"] for x in serie], "Lo ganado hasta hoy y lo que esperas ganar"), height=gv.ALTO_CURVA)
+    with col_b:
+        if medios_html:
+            componentes.html(medios_html, height=gv.ALTO_MEDIOS)
+        else:
+            st.markdown(_panel("Efectivo, Yape y Plin", '<div class="m3k-aldia"><span>Sin movimientos en este periodo.</span></div>'), unsafe_allow_html=True)
+
     p_rank = _panel("Clientes que más te deben", g.ranking(calc.ranking_clientes(db, evals, modalidad)),
                      "Verde: al día · Amarillo: una cuota vencida · Rojo: 2 o más cuotas vencidas o más de 7 días de atraso.")
-
-    medios = ""
-    for titulo_m, datos_m in (("Cobros", t["medios_cobro"]), ("Entregas de préstamos", t["medios_entrega"])):
-        if datos_m:
-            tot_m = sum(datos_m.values())
-            medios += f'<div class="sub">{titulo_m} {cuando}</div>' + g.pastel(
-                [(k, v, COLOR_MEDIO.get(k, ui.TONOS["neutro"])) for k, v in sorted(datos_m.items(), key=lambda kv: -kv[1])], ui.soles(tot_m).replace("S/ ", "S/"), "total")
-    p_medios = _panel("Efectivo, Yape y Plin", medios or '<div class="m3k-aldia"><span>Sin movimientos en este periodo.</span></div>',
-                       "Por qué medio entra y sale tu dinero.")
-
-    # ── fila 3: ganancia real y proyectada · morosidad · calendario ──
-    seg = calc.composicion_cartera({"prestamos": t["prestamos_filtrados"]}, evals)
-    if t["vencido"] > 0 and seg:
-        cuerpo_m = g.dona(seg, f"{t['morosidad'] * 100:.0f} %", "atrasado")
-    elif t["por_cobrar"] > 0:
-        cuerpo_m = g.todo_al_dia(t["por_cobrar"])
-    else:
-        cuerpo_m = '<div class="m3k-aldia"><span>No hay dinero por cobrar en este momento.</span></div>'
-    p_mora = _panel("Morosidad: lo que te deben, por antigüedad", cuerpo_m,
-                     f"Estado de hoy {de_que}. Morosidad = lo vencido ÷ lo que te deben.")
-
     p_cal = _panel(f"Calendario de cobros · {_nombre_mes(*periodo_mes)}",
                     g.calendario(periodo_mes[0], periodo_mes[1], calc.calendario_mes(db, evals, hoy, modalidad, *periodo_mes), hoy),
                     "Cada cuota aparece en su día de vencimiento. Pasa el mouse por un día para ver el detalle.")
-
-    st.markdown(f'<div class="m3k-panelera tres">{p_cobros}{p_curva}{p_medios}</div>'
-                f'<div class="m3k-panelera">{p_rank}{p_mora}<div class="ancho2">{p_cal}</div></div>', unsafe_allow_html=True)
+    col_c, col_d, col_e = st.columns([1, 1, 1.25], gap="medium")
+    with col_c:
+        componentes.html(gv.barras([m[0] for m in meses_graf], [m[1] for m in meses_graf], [m[2] for m in meses_graf]), height=gv.ALTO_BARRAS)
+    with col_d:
+        st.markdown(p_rank, unsafe_allow_html=True)
+    with col_e:
+        st.markdown(p_cal, unsafe_allow_html=True)
 
     # ── PDF del tablero ──
     cifras = [("Capital invertido", ui.soles(t["invertido"]), f"{t['creditos_nuevos']} crédito(s)"), ("Capital recuperado", ui.soles(t["recuperado"]), cuando),

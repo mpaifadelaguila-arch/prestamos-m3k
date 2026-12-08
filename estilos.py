@@ -1310,6 +1310,21 @@ html body .stApp .m3k-kpi .dl {{ white-space:normal; line-height:1.3; border-rad
 .m3k-pares .mes .rot {{ position:static; text-align:center; font-size:.74rem; color:#9AA3B8; margin-top:.3rem; }}
 .m3k-pares .mes.act .rot {{ color:#F4F6FB; font-weight:700; }}
 @media (min-width: 1250px) {{ .m3k-panelera.tres {{ grid-template-columns:repeat(3,minmax(0,1fr)); }} }}
+/* ── Tarjetas con anillo de avance ── */
+.m3k-kpi .ic.anillo {{ background:transparent !important; box-shadow:none !important; width:54px; height:54px; top:.6rem; right:.7rem; border-radius:0; }}
+.m3k-kpi .ic.anillo svg {{ position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }}
+.m3k-kpi .ic.anillo circle {{ fill:none; stroke-width:6; }}
+.m3k-kpi .ic.anillo .fo {{ stroke:rgba(255,255,255,.12); }}
+.m3k-kpi .ic.anillo .ar {{ stroke:var(--tono, #7EDC6A); stroke-linecap:round; stroke-dasharray:150.8; stroke-dashoffset:calc(150.8 * (1 - var(--p) / 100));
+  animation:m3k-anillo 1.2s cubic-bezier(.23,1,.32,1) both; filter:drop-shadow(0 0 3px var(--tono, #7EDC6A)); }}
+.m3k-kpi .ic.anillo b {{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:.74rem; font-weight:700; color:#E8ECF5; }}
+.m3k-kpi.heroe .ic.anillo {{ background:transparent !important; }}
+.m3k-kpi.heroe .ic.anillo .fo {{ stroke:rgba(10,26,5,.22); }} .m3k-kpi.heroe .ic.anillo .ar {{ stroke:#0A1A05; filter:none; }}
+.m3k-kpi.heroe .ic.anillo b {{ color:#0A1A05; }}
+@keyframes m3k-anillo {{ from {{ stroke-dashoffset:150.8; }} }}
+@media (max-width: 640px) {{ html body .stApp .m3k-kpi .ic.anillo {{ width:42px; height:42px; top:.5rem; right:.5rem; }}
+  html body .stApp .m3k-kpi .ic.anillo b {{ font-size:.62rem; }} }}
+@media (prefers-reduced-motion: reduce) {{ .m3k-kpi .ic.anillo .ar {{ animation:none; }} }}
 </style>
 """
 
@@ -1491,7 +1506,13 @@ def kpis(items: list[dict]) -> None:
         clase = "m3k-kpi heroe" if it.get("heroe") else "m3k-kpi"
         nota = f'<div class="nota">{esc(it["nota"])}</div>' if it.get("nota") else ""
         delta = f'<div class="dl {esc(it["delta"][1])}">{esc(it["delta"][0])}</div>' if it.get("delta") else ""
-        tarjetas.append(f'<div class="{clase}" style="--tono:{tono}"><div class="ic">{_icono_kpi(it["etiqueta"], it.get("icono"))}</div><div class="e">{esc(it["etiqueta"])}</div>'
+        if it.get("anillo") is not None:  # anillo de avance (0-100 %) en lugar del icono; se dibuja con animación
+            pct = max(0.0, min(100.0, float(it["anillo"])))
+            adorno = (f'<div class="ic anillo" role="img" aria-label="{pct:.0f} %"><svg viewBox="0 0 60 60"><circle class="fo" cx="30" cy="30" r="24"/>'
+                      f'<circle class="ar" cx="30" cy="30" r="24" style="--p:{pct:.1f}"/></svg><b>{pct:.0f}%</b></div>')
+        else:
+            adorno = f'<div class="ic">{_icono_kpi(it["etiqueta"], it.get("icono"))}</div>'
+        tarjetas.append(f'<div class="{clase}" style="--tono:{tono}">{adorno}<div class="e">{esc(it["etiqueta"])}</div>'
                         f'<div class="v">{esc(it["valor"])}</div>{delta}{nota}</div>')
     st.markdown(f'<div class="m3k-kpis">{"".join(tarjetas)}</div>', unsafe_allow_html=True)
 
