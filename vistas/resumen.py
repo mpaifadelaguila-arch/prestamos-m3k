@@ -32,19 +32,6 @@ def _anterior(m: tuple[int, int]) -> tuple[int, int]:
     return (m[0], m[1] - 1) if m[1] > 1 else (m[0] - 1, 12)
 
 
-def _delta(actual: float, previo: float, previo_txt: str, prefijo: str = "") -> tuple[str, str] | None:
-    """Comparación con el mes anterior, dicha en palabras: ('▼ 13 % menos que en noviembre (S/ 690.00)', 'baja'); None si ambos son cero."""
-    if not previo and not actual:
-        return None
-    antes = f"{previo_txt} ({ui.soles(previo)})"
-    if not previo:
-        return (f"{prefijo}▲ en {previo_txt} fue S/ 0.00", "sube")
-    pct = (actual - previo) / previo * 100
-    if abs(pct) < 0.5:
-        return (f"{prefijo}= igual que en {antes}", "igual")
-    return (f"{prefijo}{'▲' if pct > 0 else '▼'} {abs(pct):.0f} % {'más' if pct > 0 else 'menos'} que en {antes}", "sube" if pct > 0 else "baja")
-
-
 def _filtros(db: dict, hoy) -> tuple[str | None, tuple[int, int] | None]:
     """Modalidad y mes elegidos arriba del tablero (None = sin filtrar)."""
     en_uso = {p["modalidad"] for p in db["prestamos"] if not p.get("anulado")}
@@ -82,33 +69,21 @@ def tablero(db: dict, hoy) -> None:
     de_que = f"de {calc.MODALIDADES[modalidad]['nombre'].lower()}" if modalidad else "de todas las modalidades"
     periodo_mes = mes or (hoy.year, hoy.month)  # mes que se compara con el anterior
 
-    # comparación con el mes anterior (solo flujo: lo que pasa en un mes)
-    actual = t if mes else calc.tablero(db, evals, hoy, modalidad=modalidad, mes=periodo_mes, capitales=cap)
-    previo_m = _anterior(periodo_mes)
-    previo = calc.tablero(db, evals, hoy, modalidad=modalidad, mes=previo_m, capitales=cap)
-    prev_txt = MESES_LARGO[previo_m[1] - 1].lower()
-    mes_corto = g.MESES[periodo_mes[1] - 1]
-
-    def delta(clave: str):
-        # con «Todos los meses» la cifra grande es acumulada: la flecha lleva su propio monto del mes para no confundir
-        pref = "" if mes else f"Este mes ({mes_corto.lower()}): {ui.soles(actual[clave])} · "
-        return _delta(actual[clave], previo[clave], prev_txt, pref)
-
     alertas = calc.alertas(db, evals, hoy)
     st.markdown(g.alertas(alertas), unsafe_allow_html=True)
 
     with st.container(key="tablero_kpis"):
         ui.kpis([
-            {"etiqueta": "Capital invertido", "valor": ui.soles(t["invertido"]), "tono": "info", "icono": "📤", "delta": delta("invertido"),
+            {"etiqueta": "Capital invertido", "valor": ui.soles(t["invertido"]), "tono": "info", "icono": "📤",
              "nota": f"{t['creditos_nuevos']} crédito(s) entregado(s) {cuando}"},
-            {"etiqueta": "Capital recuperado", "valor": ui.soles(t["recuperado"]), "tono": "ok", "icono": "🔁", "delta": delta("recuperado"),
+            {"etiqueta": "Capital recuperado", "valor": ui.soles(t["recuperado"]), "tono": "ok", "icono": "🔁",
              "nota": (f"{t['recuperado_total'] / t['invertido_total'] * 100:.0f} % de lo prestado en total" if not mes and t["invertido_total"]
                       else f"Capital que volvió {cuando}")},
-            {"etiqueta": "Cobros", "valor": ui.soles(t["cobrado"]), "tono": "ok", "icono": "📥", "delta": delta("cobrado"),
+            {"etiqueta": "Cobros", "valor": ui.soles(t["cobrado"]), "tono": "ok", "icono": "📥",
              "nota": f"{t['cobros']} cobro(s) {cuando}"},
-            {"etiqueta": "Ganancia real", "valor": ui.soles(t["ganancia_real"]), "heroe": True, "tono": "ok", "icono": "📈", "delta": delta("ganancia_real"),
+            {"etiqueta": "Ganancia real", "valor": ui.soles(t["ganancia_real"]), "heroe": True, "tono": "ok", "icono": "📈",
              "nota": f"Intereses y mora cobrados {cuando}, sin descontar gastos"},
-            {"etiqueta": "Ganancia proyectada", "valor": ui.soles(t["ganancia_proyectada"]), "tono": "info", "icono": "🎯", "delta": delta("ganancia_proyectada"),
+            {"etiqueta": "Ganancia proyectada", "valor": ui.soles(t["ganancia_proyectada"]), "tono": "info", "icono": "🎯",
              "nota": (f"Interés de las cuotas que vencen {cuando} · cobrado {t['avance_ganancia'] * 100:.0f} %" if t["ganancia_proyectada"] > 0
                       else f"Sin cuotas que venzan {cuando}")},
             {"etiqueta": "Morosidad", "valor": f"{t['morosidad'] * 100:.1f} %", "tono": "malo" if t["vencido"] > 0 else "ok", "icono": "⚠️",
