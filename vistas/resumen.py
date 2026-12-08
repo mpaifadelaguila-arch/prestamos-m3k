@@ -33,15 +33,16 @@ def _anterior(m: tuple[int, int]) -> tuple[int, int]:
 
 
 def _delta(actual: float, previo: float, previo_txt: str, prefijo: str = "") -> tuple[str, str] | None:
-    """Flecha de comparación con el mes anterior: ('▲ 12 % vs noviembre', 'sube'); None si ambos son cero."""
+    """Comparación con el mes anterior, dicha en palabras: ('▼ 13 % menos que en noviembre (S/ 690.00)', 'baja'); None si ambos son cero."""
     if not previo and not actual:
         return None
+    antes = f"{previo_txt} ({ui.soles(previo)})"
     if not previo:
-        return (f"{prefijo}▲ nuevo vs {previo_txt}", "sube")
+        return (f"{prefijo}▲ en {previo_txt} fue S/ 0.00", "sube")
     pct = (actual - previo) / previo * 100
     if abs(pct) < 0.5:
-        return (f"{prefijo}= igual que {previo_txt}", "igual")
-    return (f"{prefijo}{'▲' if pct > 0 else '▼'} {abs(pct):.0f} % vs {previo_txt}", "sube" if pct > 0 else "baja")
+        return (f"{prefijo}= igual que en {antes}", "igual")
+    return (f"{prefijo}{'▲' if pct > 0 else '▼'} {abs(pct):.0f} % {'más' if pct > 0 else 'menos'} que en {antes}", "sube" if pct > 0 else "baja")
 
 
 def _filtros(db: dict, hoy) -> tuple[str | None, tuple[int, int] | None]:
@@ -85,13 +86,13 @@ def tablero(db: dict, hoy) -> None:
     actual = t if mes else calc.tablero(db, evals, hoy, modalidad=modalidad, mes=periodo_mes, capitales=cap)
     previo_m = _anterior(periodo_mes)
     previo = calc.tablero(db, evals, hoy, modalidad=modalidad, mes=previo_m, capitales=cap)
-    prev_txt = MESES_LARGO[previo_m[1] - 1]
+    prev_txt = MESES_LARGO[previo_m[1] - 1].lower()
     mes_corto = g.MESES[periodo_mes[1] - 1]
 
     def delta(clave: str):
         # con «Todos los meses» la cifra grande es acumulada: la flecha lleva su propio monto del mes para no confundir
-        pref = "" if mes else f"{mes_corto}: {ui.soles(actual[clave])} · "
-        return _delta(actual[clave], previo[clave], prev_txt if mes else g.MESES[previo_m[1] - 1].lower(), pref)
+        pref = "" if mes else f"Este mes ({mes_corto.lower()}): {ui.soles(actual[clave])} · "
+        return _delta(actual[clave], previo[clave], prev_txt, pref)
 
     alertas = calc.alertas(db, evals, hoy)
     st.markdown(g.alertas(alertas), unsafe_allow_html=True)

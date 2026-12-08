@@ -1292,6 +1292,8 @@ html body .stApp .st-key-cobro_adelantado button p {{ white-space:nowrap; font-s
   html body .stApp .m3k-hero .mini {{ width:100%; box-sizing:border-box; padding:.8rem 1rem; text-align:left; }}
   html body .stApp .m3k-hero .mini .v2 {{ font-size:1.5rem; }}
 }}
+/* flecha de comparación con el mes anterior: puede ocupar dos líneas para que se lea completa */
+html body .stApp .m3k-kpi .dl {{ white-space:normal; line-height:1.3; border-radius:10px; padding:.2rem .55rem; }}
 </style>
 """
 
