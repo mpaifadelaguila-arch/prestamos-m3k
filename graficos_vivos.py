@@ -10,9 +10,9 @@ import json
 
 CDN = "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"
 
-ALTO_CURVA = 240
-ALTO_MEDIOS = 240
-ALTO_BARRAS = 240
+ALTO_CURVA = 288
+ALTO_MEDIOS = 288
+ALTO_BARRAS = 288
 
 _CSS = """
 html,body{margin:0;height:100%;background:transparent;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#E8ECF5;font-size:13px}

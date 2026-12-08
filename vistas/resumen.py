@@ -72,7 +72,6 @@ def tablero(db: dict, hoy) -> None:
     periodo_mes = mes or (hoy.year, hoy.month)  # mes que se compara con el anterior
 
     alertas = calc.alertas(db, evals, hoy)
-    st.markdown(g.alertas(alertas), unsafe_allow_html=True)
 
     prestado = calc.prestado_por_mes(db, modalidad)
     meses_graf = []

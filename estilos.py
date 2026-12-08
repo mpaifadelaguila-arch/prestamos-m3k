@@ -1331,10 +1331,10 @@ html body .stApp .m3k-kpi .dl {{ white-space:normal; line-height:1.3; border-rad
 @keyframes m3k-barra-x {{ from {{ transform:scaleX(0); }} }}
 @media (prefers-reduced-motion: reduce) {{ .m3k-top .barra i {{ animation:none; }} }}
 @media (min-width: 641px) {{
-  .st-key-tab_cal .m3k-panel {{ min-height:496px; margin:0; }}
+  .st-key-tab_cal .m3k-panel {{ min-height:592px; margin:0; }}
   .st-key-tab_cal .m3k-cal .dia {{ min-height:52px; }}
   .st-key-tab_cal .m3k-cal {{ gap:5px; }}
-  .st-key-tab_rank .m3k-panel {{ height:240px; overflow:auto; margin:0; }}
+  .st-key-tab_rank .m3k-panel {{ height:288px; overflow:auto; margin:0; }}
   .st-key-tab_rank .m3k-top li {{ padding:.4rem 0; row-gap:.2rem; }}
   .st-key-tablero_kpis .m3k-kpis {{ margin-bottom:.6rem; }}
   .st-key-tablero_kpis .m3k-kpi {{ padding-top:.75rem; padding-bottom:.75rem; }}
