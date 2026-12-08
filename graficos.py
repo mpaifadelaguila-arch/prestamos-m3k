@@ -169,6 +169,21 @@ def columnas(datos: list[tuple[str, float, bool]], vacio_txt: str = "") -> str:
     return f'<div class="m3k-sem una" style="grid-template-columns:repeat({max(1, len(datos))},minmax(0,1fr))">{"".join(cols)}</div>'
 
 
+def pares(datos: list[tuple[str, float, float, bool]]) -> str:
+    """Dos barras por mes: lo prestado (azul) y lo cobrado (verde), con su monto encima y una leyenda."""
+    mayor = max((max(a, b) for _, a, b, _ in datos), default=0) or 1
+    cols = []
+    for i, (rotulo, prestado, cobrado, resaltar) in enumerate(datos):
+        def barra(v: float, clase: str) -> str:
+            alto = max(4, v / mayor * 100) if v else 0
+            return (f'<div class="bp {clase}" style="height:{alto:.0f}%"><span class="num">{_corto(v)}</span></div>' if v else f'<div class="bp {clase} cero"><span class="num">0</span></div>')
+        cols.append(f'<div class="mes{" act" if resaltar else ""}" title="{ui.esc(rotulo)}: prestaste {ui.soles(prestado)}, te volvió {ui.soles(cobrado)}">'
+                    f'<div class="par">{barra(prestado, "pre")}{barra(cobrado, "cob")}</div><span class="rot">{ui.esc(rotulo)}</span></div>')
+    leyenda = (f'<div class="leyenda"><span><i style="background:{ui.TONOS["info"]}"></i>Prestaste</span>'
+               f'<span><i style="background:{ui.TONOS["ok"]}"></i>Te volvió (cobros)</span></div>')
+    return f'<div class="m3k-pares" style="grid-template-columns:repeat({max(1, len(datos))},minmax(0,1fr))">{"".join(cols)}</div>{leyenda}'
+
+
 def cascada(filas: list[tuple[str, float, str]]) -> str:
     """Cómo se formó un saldo: filas (nombre, monto, tipo) con tipo «mas», «menos» o «total»; la longitud de cada barra compara los montos."""
     mayor = max((abs(m) for _, m, _ in filas), default=0) or 1

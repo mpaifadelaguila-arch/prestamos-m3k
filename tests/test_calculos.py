@@ -384,3 +384,14 @@ def test_alertas_calendario_y_serie_de_ganancia():
     s = calc.serie_ganancia(db, evals, HOY, None, (2026, 11), n=3)
     assert [(x["anio"], x["mes"]) for x in s] == [(2026, 9), (2026, 10), (2026, 11)] or len(s) <= 3
     assert s[-1]["real"] == 60.0 and s[-1]["proyectada"] >= s[-1]["real"] and s[-1]["real"] >= s[0]["real"]
+
+
+def test_prestado_por_mes_suma_lo_entregado_y_respeta_el_filtro():
+    db = {"prestamos": [
+        {"fecha_desembolso": "2026-11-05", "monto": 1000.0, "modalidad": "semanal"},
+        {"fecha_desembolso": "2026-11-20", "monto": 450.0, "modalidad": "mensual"},
+        {"fecha_desembolso": "2026-12-02", "monto": 600.0, "modalidad": "semanal"},
+        {"fecha_desembolso": "2026-12-03", "monto": 999.0, "modalidad": "semanal", "anulado": True},
+    ]}
+    assert calc.prestado_por_mes(db) == {(2026, 11): 1450.0, (2026, 12): 600.0}
+    assert calc.prestado_por_mes(db, "semanal") == {(2026, 11): 1000.0, (2026, 12): 600.0}

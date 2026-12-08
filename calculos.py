@@ -649,6 +649,17 @@ def tablero(db: dict, evals: dict[str, dict], al_dia, modalidad: str | None = No
     }
 
 
+def prestado_por_mes(db: dict, modalidad: str | None = None) -> dict[tuple[int, int], float]:
+    """Dinero entregado en préstamos cada mes (año, mes), sin los anulados; con `modalidad` solo cuenta esa."""
+    por_mes: dict[tuple[int, int], int] = {}
+    for p in db["prestamos"]:
+        if p.get("anulado") or (modalidad and p.get("modalidad") != modalidad):
+            continue
+        f = fecha(p["fecha_desembolso"])
+        por_mes[(f.year, f.month)] = por_mes.get((f.year, f.month), 0) + a_centimos(p["monto"])
+    return {k: de_centimos(v) for k, v in por_mes.items()}
+
+
 def meses_con_movimiento(db: dict, al_dia) -> list[tuple[int, int]]:
     """Meses (año, mes) con créditos entregados o cobros, del más reciente al más antiguo; siempre incluye el mes actual."""
     al_dia = fecha(al_dia)

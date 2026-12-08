@@ -1299,6 +1299,17 @@ html body .stApp .m3k-kpi .dl {{ white-space:normal; line-height:1.3; border-rad
 .m3k-lin .y {{ position:absolute; left:2px; font-size:.66rem; color:#9AA3B8; transform:translateY(-110%); pointer-events:none; }}
 .m3k-lin-res {{ margin-top:.6rem; font-size:.9rem; color:#C9D0E0; line-height:1.45; }}
 .m3k-lin-res b {{ color:#F4F6FB; }}
+/* Prestado y cobrado por mes: dos barras por mes */
+.m3k-pares {{ display:grid; gap:.9rem; align-items:stretch; height:200px; padding-top:1.4rem; border-bottom:1px solid #1F2B47; margin-bottom:.6rem; }}
+.m3k-pares .mes {{ display:flex; flex-direction:column; justify-content:flex-end; height:100%; min-width:0; }}
+.m3k-pares .par {{ display:flex; align-items:flex-end; justify-content:center; gap:.3rem; flex:1; }}
+.m3k-pares .bp {{ position:relative; width:42%; max-width:46px; border-radius:6px 6px 0 0; animation:m3k-subir .3s cubic-bezier(.23,1,.32,1) both; }}
+.m3k-pares .bp.pre {{ background:#6CC4E8; }} .m3k-pares .bp.cob {{ background:#7EDC6A; }}
+.m3k-pares .bp.cero {{ height:2px; background:#2A3A5E; }}
+.m3k-pares .bp span {{ position:absolute; top:-1.15rem; left:50%; transform:translateX(-50%); font-size:.74rem; font-weight:700; color:#E8ECF5; white-space:nowrap; }}
+.m3k-pares .mes .rot {{ position:static; text-align:center; font-size:.74rem; color:#9AA3B8; margin-top:.3rem; }}
+.m3k-pares .mes.act .rot {{ color:#F4F6FB; font-weight:700; }}
+@media (min-width: 1250px) {{ .m3k-panelera.tres {{ grid-template-columns:repeat(3,minmax(0,1fr)); }} }}
 </style>
 """
 

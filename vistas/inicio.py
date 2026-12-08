@@ -108,7 +108,10 @@ def mostrar() -> None:
     proximos = calc.proximos_cobros(db, evals, hoy + timedelta(days=1))  # lo de hoy ya está en «Cobranza»
     st.subheader("Próximos cobros", anchor=False)
     if any(d["monto"] for d in proximos):
-        st.markdown(g.panel("Lo que vence desde mañana", g.proximos_dias(proximos, hoy), "Lo de hoy está arriba, en Cobranza. No se cuentan los domingos."), unsafe_allow_html=True)
+        esp = calc.cobros_esperados(db, evals, hoy, None)
+        pie = (f"Lo de hoy está arriba, en Cobranza. No se cuentan los domingos. En 28 días entrarían {ui.soles(esp['entra_28'])}: "
+               f"tu caja pasaría de {ui.soles(esp['caja_hoy'])} a {ui.soles(esp['caja_28'])}.")
+        st.markdown(g.panel("Lo que vence desde mañana", g.proximos_dias(proximos, hoy), pie), unsafe_allow_html=True)
         por_adelantado = [(d["fecha"], x) for d in proximos for x in d.get("detalle", [])][:8]
         if por_adelantado:
             st.caption("Si el cliente paga antes de la fecha, cóbralo aquí:")

@@ -93,21 +93,20 @@ def tablero(db: dict, hoy) -> None:
                + ("Las flechas comparan este mes con el anterior." if not mes else "Las flechas comparan el mes elegido con el anterior."))
 
     # ── fila 1: cobros por mes · curva de ganancia · flujo del dinero · cobros esperados ──
-    meses_graf = [(f"{g.MESES[s['mes'] - 1]} {str(s['anio'])[2:]}", s["cobrado"], (s["anio"], s["mes"]) == periodo_mes) for s in t["serie_mensual"]]
-    p_cobros = _panel("Cobros por mes", g.columnas(meses_graf),
-                       "Lo cobrado cada mes (capital más ganancia)" + (f", {de_que}." if modalidad else "."))
+    prestado = calc.prestado_por_mes(db, modalidad)
+    meses_graf = []
+    for s in t["serie_mensual"]:
+        clave = (s["anio"], s["mes"])
+        if s["cobrado"] or prestado.get(clave) or clave == periodo_mes:  # solo meses con movimiento: sin huecos vacíos
+            meses_graf.append((f"{MESES_LARGO[s['mes'] - 1]} {str(s['anio'])[2:]}", prestado.get(clave, 0.0), s["cobrado"], clave == periodo_mes))
+    p_cobros = _panel("Prestado y cobrado por mes", g.pares(meses_graf),
+                       "Si la barra verde supera a la azul, entra más dinero del que sale" + (f" ({de_que})." if modalidad else "."))
 
     serie = calc.serie_ganancia(db, evals, hoy, modalidad, periodo_mes, n=8, capitales=cap)
     p_curva = _panel("Ganancia acumulada: real y proyectada",
                       g.lineas([f"{g.MESES[x['mes'] - 1]} {str(x['anio'])[2:]}" for x in serie], [x["real"] for x in serie], [x["proyectada"] for x in serie],
                                MESES_LARGO[periodo_mes[1] - 1], t["vencido"]),
                       "Suma mes a mes desde que empezaste. Cuanto más cerca la línea llena de la punteada, mejor.")
-
-    esp = calc.cobros_esperados(db, evals, hoy, modalidad)
-    p_esp = _panel("Cobros esperados",
-                    g.columnas([(f["etiqueta"].replace(" días", " d"), f["monto"], f["etiqueta"] in ("Atrasado", "Hoy")) for f in esp["filas"]]),
-                    f"Entrarían {ui.soles(esp['entra_28'])} en 28 días: tu caja pasaría de {ui.soles(esp['caja_hoy'])} a {ui.soles(esp['caja_28'])} "
-                    f"(sin nuevos préstamos). Lo atrasado ({ui.soles(esp['atrasado'])}) no se cuenta.")
 
     # ── fila 2: ranking de clientes · cumplimiento · rentabilidad · medios de pago ──
     p_rank = _panel("Clientes que más te deben", g.ranking(calc.ranking_clientes(db, evals, modalidad)),
@@ -137,7 +136,7 @@ def tablero(db: dict, hoy) -> None:
                     g.calendario(periodo_mes[0], periodo_mes[1], calc.calendario_mes(db, evals, hoy, modalidad, *periodo_mes), hoy),
                     "Cada cuota aparece en su día de vencimiento. Pasa el mouse por un día para ver el detalle.")
 
-    st.markdown(f'<div class="m3k-panelera">{p_cobros}{p_curva}{p_esp}{p_medios}</div>'
+    st.markdown(f'<div class="m3k-panelera tres">{p_cobros}{p_curva}{p_medios}</div>'
                 f'<div class="m3k-panelera">{p_rank}{p_mora}<div class="ancho2">{p_cal}</div></div>', unsafe_allow_html=True)
 
     # ── PDF del tablero ──
