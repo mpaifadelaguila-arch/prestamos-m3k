@@ -1395,6 +1395,19 @@ html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] button p {{ font-size
   html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"]:nth-child(3) {{ flex:0 0 auto !important; }}
   html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] button [data-testid="stIconMaterial"] {{ display:none; }}
 }}
+/* ── Por cobrar: Cobrar y Recordar por WhatsApp, del mismo tamaño y en tonos neutros ── */
+html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] .stButton button {{ min-height:42px; border-radius:11px; background:#16223C !important; border:1px solid #2B3A5F !important; color:#E8ECF5 !important; font-weight:600; }}
+html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] .stButton button p {{ color:#E8ECF5 !important; }}
+html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] .m3k-recordar {{ display:flex; align-items:center; justify-content:center; gap:.5rem; box-sizing:border-box; width:100%; min-height:42px; margin:0; padding:.3rem .8rem;
+  border-radius:11px; background:#16223C; border:1px solid #2B3A5F; color:#E8ECF5 !important; font-size:.88rem; font-weight:600; text-decoration:none; white-space:nowrap; transition:border-color .2s, background .2s; }}
+html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] .m3k-recordar::before {{ content:''; width:20px; height:20px; flex:none; background:{_LOGO_WA} center / contain no-repeat; }}
+@media (hover:hover) {{ html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] .stButton button:hover {{ border-color:#B8F53A !important; background:#1B2A4B !important; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] .m3k-recordar:hover {{ border-color:#25D366; background:#1B2A4B; }} }}
+@media (max-width: 640px) {{ html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] [data-testid="stHorizontalBlock"] {{ flex-direction:row !important; flex-wrap:nowrap !important; gap:.5rem; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] [data-testid="stColumn"] {{ min-width:0 !important; width:auto !important; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] [data-testid="stColumn"]:nth-child(1) {{ flex:1 1 0 !important; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] [data-testid="stColumn"]:nth-child(2) {{ flex:1.7 1 0 !important; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] .m3k-recordar {{ font-size:.8rem; padding:.3rem .5rem; }} }}
 </style>
 """
 

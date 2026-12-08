@@ -101,10 +101,12 @@ def mostrar() -> None:
                     enlace = compartir.enlace_chat(
                         compartir.telefono_wa(fila["cliente"].get("telefono")),
                         compartir.recordatorio(fila["cliente"].get("nombre", ""), ui.soles(fila["vencido"] + fila["hoy"]), fila["vencido"] > 0, pr["numero"]))
+                    b_cobrar, b_wa = st.columns([1, 1.6], gap="small", vertical_alignment="center")
+                    with b_cobrar:
+                        if st.button("Cobrar", key=f"cobrar_{i}_{pr['id']}", icon=":material/payments:", use_container_width=True):
+                            cobros.ventana(pr["id"])
                     if enlace:
-                        st.markdown(f'<a class="m3k-recordar" href="{ui.esc(enlace)}" target="_blank" rel="noopener">Recordar por WhatsApp</a>', unsafe_allow_html=True)
-                    if st.button("Cobrar", key=f"cobrar_{i}_{pr['id']}", icon=":material/payments:", type="primary"):
-                        cobros.ventana(pr["id"])
+                        b_wa.markdown(f'<a class="m3k-recordar" href="{ui.esc(enlace)}" target="_blank" rel="noopener">Recordar por WhatsApp</a>', unsafe_allow_html=True)
             if len(cola) > 6:
                 st.caption(f"Mostrando 6 de {len(cola)}. El detalle completo está en «Préstamos».")
         with c_prox:
