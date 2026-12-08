@@ -1355,6 +1355,46 @@ html body .stApp .m3k-kpi .dl {{ white-space:normal; line-height:1.3; border-rad
 .m3k-cal ~ .leyenda {{ display:flex; flex-wrap:wrap; gap:.3rem 1rem; margin-top:.6rem; }}
 .st-key-descargar_tablero {{ margin-top:1rem; }}
 @media (max-width: 640px) {{ .st-key-tab_cal .m3k-calres {{ grid-template-columns:repeat(2,minmax(0,1fr)); }} .m3k-prox em {{ margin-left:0; }} }}
+/* ── Inicio: una sola banda (título + billetes + capital + figura) y el bloque «Por cobrar» ── */
+html body .stApp .m3k-hero.una {{ grid-template-columns:minmax(0,1fr); gap:.9rem; align-items:center; padding:1rem 1.3rem; margin:.2rem 0 1rem; border-bottom:2px solid #B8F53A;
+  background:linear-gradient(120deg,#14233f,#0E1730 62%,#16301f); }}
+html body .stApp .m3k-hero.una .bg {{ position:absolute; left:min(9%,120px); top:0; bottom:0; width:min(34%,400px); background-image:{_BANNER}; background-size:cover; background-position:right center; pointer-events:none; z-index:0;
+  -webkit-mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,.30) 32%, #000 62%, #000 74%, transparent 100%); mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,.30) 32%, #000 62%, #000 74%, transparent 100%); opacity:.8; }}
+html body .stApp .m3k-hero.una > .tit, html body .stApp .m3k-hero.una > .izq {{ position:relative; z-index:1; }}
+html body .stApp .m3k-hero.una .tit {{ display:flex; align-items:center; gap:.8rem; }}
+html body .stApp .m3k-hero.una .tit .ico {{ width:48px; height:48px; border-radius:13px; flex:none; background:#B8F53A; color:#10210A; display:flex; align-items:center; justify-content:center; font-size:1.5rem;
+  box-shadow:0 0 0 4px rgba(184,245,58,.14), 0 0 22px rgba(184,245,58,.25); }}
+html body .stApp .m3k-hero.una .tit .marca {{ font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; color:#B8F53A; font-weight:700; }}
+html body .stApp .m3k-hero.una .tit h1 {{ font-size:1.35rem; line-height:1.2; margin:0; padding:0; text-shadow:0 1px 8px rgba(8,14,30,.9); }}
+html body .stApp .m3k-hero.una .tit p {{ margin:.1rem 0 0; color:#B6BED0; font-size:.85rem; }}
+html body .stApp .m3k-hero.una .v {{ font-size:2.1rem; margin:.15rem 0 .5rem; }}
+html body .stApp .m3k-hero.una .leyenda {{ margin:.5rem 0 0; font-size:.85rem; }}
+@media (min-width: 760px) {{ html body .stApp .m3k-hero.una {{ grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:1.4rem; }} }}
+@media (min-width: 1100px) {{ html body .stApp .m3k-hero.una.con-fig {{ grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 200px; }}
+  html body .stApp .m3k-hero.una.con-fig .fig {{ height:calc(100% + .6rem); bottom:-.3rem; right:1.2rem; }} }}
+@media (max-width: 640px) {{ html body .stApp .m3k-hero.una .bg {{ left:auto; right:0; bottom:auto; height:64px; width:60%; opacity:.5; }}
+  html body .stApp .m3k-hero.una {{ padding:.8rem .9rem; gap:.7rem; }} html body .stApp .m3k-hero.una .v {{ font-size:1.8rem; }}
+  html body .stApp .m3k-hero.una .tit .ico {{ width:40px; height:40px; font-size:1.25rem; }} html body .stApp .m3k-hero.una .tit h1 {{ font-size:1.15rem; }} }}
+
+html body .stApp .st-key-por_cobrar {{ background:linear-gradient(160deg,#121C36,#0E1730); border:1px solid #22325A; border-radius:14px; padding:.8rem 1rem 1rem; margin:0 0 .6rem; gap:.6rem; }}
+.pc-cab {{ display:flex; justify-content:space-between; align-items:baseline; gap:.6rem; flex-wrap:wrap; }} .pc-cab b {{ font-size:1.05rem; }} .pc-cab span {{ font-size:.78rem; color:#8D9AB8; }}
+.pc-lbl {{ font-size:.7rem; letter-spacing:.07em; text-transform:uppercase; color:#8D9AB8; margin:.1rem 0 .1rem; }}
+.pc-vacio {{ color:#9AA3B8; font-size:.88rem; padding:.5rem 0; }}
+.pc-pie {{ color:#8D9AB8; font-size:.84rem; }} .pc-pie b {{ color:#E8ECF5; }}
+html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] {{ background:#0F1830; border:1px solid #1E2D52; border-radius:10px; padding:.5rem .8rem .35rem; gap:.25rem; margin-bottom:.15rem; }}
+.dia-cab {{ display:flex; align-items:baseline; gap:.7rem; flex-wrap:wrap; }} .dia-cab b {{ font-size:.95rem; }} .dia-cab span {{ color:#8D9AB8; font-size:.78rem; }}
+.dia-cab strong {{ margin-left:auto; font-size:.92rem; }} .dia-cli {{ color:#C9D0E0; font-size:.88rem; }}
+html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stHorizontalBlock"] {{ gap:.6rem; border-top:1px dashed #1E2D52; padding-top:.25rem; }}
+html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] button {{ min-height:34px; padding:.1rem .5rem; white-space:nowrap; }}
+html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] button p {{ font-size:.82rem; white-space:nowrap; }}
+@media (max-width: 640px) {{
+  html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stHorizontalBlock"] {{ flex-direction:row !important; flex-wrap:nowrap !important; align-items:center; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"] {{ min-width:0 !important; width:auto !important; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"]:nth-child(1) {{ flex:3 1 0 !important; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"]:nth-child(2) {{ flex:2 1 0 !important; text-align:right; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"]:nth-child(3) {{ flex:0 0 auto !important; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] button [data-testid="stIconMaterial"] {{ display:none; }}
+}}
 </style>
 """
 
