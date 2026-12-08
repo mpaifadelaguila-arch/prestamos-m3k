@@ -99,8 +99,9 @@ def tablero(db: dict, hoy) -> None:
 
     serie = calc.serie_ganancia(db, evals, hoy, modalidad, periodo_mes, n=8, capitales=cap)
     p_curva = _panel("Ganancia acumulada: real y proyectada",
-                      g.lineas([f"{g.MESES[x['mes'] - 1]} {str(x['anio'])[2:]}" for x in serie], [x["real"] for x in serie], [x["proyectada"] for x in serie]),
-                      "Suma mes a mes. Si la línea llena va pegada a la punteada, cobras al ritmo previsto.")
+                      g.lineas([f"{g.MESES[x['mes'] - 1]} {str(x['anio'])[2:]}" for x in serie], [x["real"] for x in serie], [x["proyectada"] for x in serie],
+                               MESES_LARGO[periodo_mes[1] - 1], t["vencido"]),
+                      "Suma mes a mes desde que empezaste. Cuanto más cerca la línea llena de la punteada, mejor.")
 
     esp = calc.cobros_esperados(db, evals, hoy, modalidad)
     p_esp = _panel("Cobros esperados",

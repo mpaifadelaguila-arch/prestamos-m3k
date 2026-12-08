@@ -1294,6 +1294,11 @@ html body .stApp .st-key-cobro_adelantado button p {{ white-space:nowrap; font-s
 }}
 /* flecha de comparación con el mes anterior: puede ocupar dos líneas para que se lea completa */
 html body .stApp .m3k-kpi .dl {{ white-space:normal; line-height:1.3; border-radius:10px; padding:.2rem .55rem; }}
+/* Ganancia acumulada: montos en el eje y frase de resultado */
+.m3k-lin {{ position:relative; }}
+.m3k-lin .y {{ position:absolute; left:2px; font-size:.66rem; color:#9AA3B8; transform:translateY(-110%); pointer-events:none; }}
+.m3k-lin-res {{ margin-top:.6rem; font-size:.9rem; color:#C9D0E0; line-height:1.45; }}
+.m3k-lin-res b {{ color:#F4F6FB; }}
 </style>
 """
 

@@ -196,7 +196,7 @@ def comparar(filas: list[tuple[str, float, float]]) -> str:
     return f'<div class="m3k-cascada">{"".join(out)}</div>'
 
 
-def lineas(meses: list[str], real: list[float], proyectada: list[float]) -> str:
+def lineas(meses: list[str], real: list[float], proyectada: list[float], fin_mes: str = "", vencido: float = 0.0) -> str:
     """Dos curvas acumuladas mes a mes: la ganancia real (llena) y la proyectada (punteada), con los valores finales debajo."""
     if len(meses) < 2:
         return '<div class="m3k-aldia"><span>Se necesitan al menos dos meses con movimiento para dibujar la curva.</span></div>'
@@ -211,9 +211,20 @@ def lineas(meses: list[str], real: list[float], proyectada: list[float]) -> str:
            f'<path d="{trazo(proyectada)}" fill="none" stroke="{ui.TONOS["info"]}" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>'
            f'<path d="{trazo(real)}" fill="none" stroke="{ui.TONOS["ok"]}" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg>')
     rotulos = "".join(f"<span>{ui.esc(m)}</span>" for m in meses)
-    leyenda = (f'<div class="leyenda"><span><i style="background:{ui.TONOS["ok"]}"></i>Real: <b class="num">{ui.soles(real[-1])}</b></span>'
-               f'<span><i style="background:{ui.TONOS["info"]}"></i>Proyectada: <b class="num">{ui.soles(proyectada[-1])}</b></span></div>')
-    return f'{svg}<div class="m3k-ejex">{rotulos}</div>{leyenda}'
+    # montos en el eje vertical, para saber cuánto vale cada altura
+    ejey = "".join(f'<span class="y" style="top:{y / 140 * 100:.1f}%">{ui.soles(v)}</span>' for y, v in ((20, mayor), (74, mayor / 2), (128, 0)))
+    leyenda = (f'<div class="leyenda"><span><i style="background:{ui.TONOS["ok"]}"></i>Línea llena: lo que ya ganaste</span>'
+               f'<span><i style="background:{ui.TONOS["info"]}"></i>Punteada: lo que ganarías si todos pagan</span></div>')
+    ganado, previsto = real[-1], proyectada[-1]
+    pct = (ganado / previsto * 100) if previsto else 0
+    hasta = f" hasta fin de {fin_mes}" if fin_mes else ""
+    resumen = (f'<div class="m3k-lin-res">Ganaste <b class="num">{ui.soles(ganado)}</b> de <b class="num">{ui.soles(previsto)}</b> previstos{hasta} '
+               f'(<b>{pct:.0f} %</b>). Faltan <b class="num">{ui.soles(max(0.0, previsto - ganado))}</b>.</div>')
+    if vencido > 0.004:
+        veredicto = ui.chip(f"Atención: hay {ui.soles(vencido)} vencidos sin cobrar", "malo")
+    else:
+        veredicto = ui.chip("Vas bien: nadie está atrasado; lo que falta aún no vence", "ok")
+    return f'<div class="m3k-lin">{svg}{ejey}</div><div class="m3k-ejex">{rotulos}</div>{leyenda}{resumen}<div style="margin-top:.4rem">{veredicto}</div>'
 
 
 def anillo(pct: float, color: str, centro: str, sub: str = "", tam: int = 150) -> str:
