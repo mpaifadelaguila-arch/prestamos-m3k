@@ -147,7 +147,7 @@ def tablero(db: dict, hoy) -> None:
     tablas = [
         ("Por modalidad", ["Modalidad", "Invertido (periodo)", "Ganancia real", "Ganancia proyectada", "Ganancia por S/ 100"],
          [[c["nombre"], ui.soles(c["invertido"]), ui.soles(c["ganancia_real"]), ui.soles(c["ganancia_proyectada"]), ui.soles(c["por_cada_100"])] for c in t_all["comparacion"]]),
-        ("Cobros esperados", ["Tramo", "Monto"], [[f["etiqueta"], ui.soles(f["monto"])] for f in esp["filas"]]),
+        ("Cobros esperados", ["Tramo", "Monto"], [[f["etiqueta"], ui.soles(f["monto"])] for f in calc.cobros_esperados(db, evals, hoy, modalidad)["filas"]]),
         ("Clientes que más te deben", ["Cliente", "Debe", "Vencido", "Estado"],
          [[f["cliente"], ui.soles(f["debe"]), ui.soles(f["vencido"]), f["semaforo"].capitalize()] for f in calc.ranking_clientes(db, evals, modalidad, 10)]),
         ("Medios de pago", ["Medio", "Cobros", "Entregas"],
