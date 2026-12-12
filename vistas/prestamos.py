@@ -137,28 +137,21 @@ def _tarjeta_modalidad(clave: str, monto: float, tasa: float) -> str:
             f'<div class="sub">{ui.esc(sub)}</div><ul>{lista}</ul><div class="ej">{ejemplo}</div></div>')
 
 
-def _elegir_modalidad(clave: str) -> None:
-    st.session_state["nc_modalidad"] = clave
-
-
 def _modalidades(monto: float, tasa: float) -> str:
-    """Una imagen central que cambia según la modalidad, con las tres opciones alrededor (en órbita) y el detalle al lado."""
+    """Las tres modalidades en una fila de botones y, debajo, la imagen que cambia según la elegida junto a su detalle.
+
+    Antes los botones flotaban alrededor de la imagen con posiciones fijas y, en pantallas medianas, se salían de la
+    tarjeta o quedaban tapados por el detalle. Ahora la fila de botones y el bloque de abajo se adaptan al ancho.
+    """
     opciones = calc.modalidades_ofrecidas()
-    if st.session_state.get("nc_modalidad") not in opciones:
-        st.session_state["nc_modalidad"] = opciones[0]
-    elegida = st.session_state["nc_modalidad"]
-    c_orb, c_det = st.columns([11, 9], gap="medium", vertical_alignment="center")
-    with c_orb, st.container(key="orbita"):
-        foto = ui.foto_src(FOTOS_MODALIDAD.get(elegida, ""))
-        centro = (f'<img class="centro" alt="{ui.esc(calc.MODALIDADES[elegida]["nombre"])}" src="{foto}">' if foto
-                  else '<div class="centro vacio"></div>')
-        st.markdown(f'<div class="m3k-orbita o-{elegida}"><div class="anillo"></div><div class="puntos"><i></i><i></i><i></i></div>'
-                    f'{centro}</div>', unsafe_allow_html=True)
-        for clave in opciones:
-            st.button(calc.MODALIDADES[clave]["nombre"], key=f"modo_btn_{clave}", icon=ICONOS_MODALIDAD.get(clave),
-                      type="primary" if clave == elegida else "secondary", on_click=_elegir_modalidad, args=(clave,))
-    with c_det:
-        st.markdown(_tarjeta_modalidad(elegida, monto, tasa), unsafe_allow_html=True)
+    elegida = nav.pestanas(opciones, "nc_modalidad", etiquetas={k: calc.MODALIDADES[k]["nombre"] for k in opciones},
+                           iconos=ICONOS_MODALIDAD, ancho_completo=True)
+    foto = ui.foto_src(FOTOS_MODALIDAD.get(elegida, ""))
+    centro = (f'<img class="centro" alt="{ui.esc(calc.MODALIDADES[elegida]["nombre"])}" src="{foto}">' if foto
+              else '<div class="centro vacio"></div>')
+    st.markdown(f'<div class="m3k-modvista"><div class="m3k-giro o-{elegida}" aria-hidden="true"><div class="anillo"></div>'
+                f'<div class="puntos"><i></i><i></i><i></i></div>{centro}</div>{_tarjeta_modalidad(elegida, monto, tasa)}</div>',
+                unsafe_allow_html=True)
     return elegida
 
 
@@ -221,7 +214,7 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
     with col_c:
         with st.container(key="tarj_entrega"):
             _paso(3, "Entrega del dinero")
-            f0 = st.date_input("Fecha de desembolso", value=hoy, format="DD/MM/YYYY", key="nc_fecha")
+            f0 = st.date_input("Fecha de desembolso", value=hoy, max_value=hoy, format="DD/MM/YYYY", key="nc_fecha")
             st.markdown("**¿Cómo se entrega?**")
             entrega = nav.pestanas(list(calc.ENTREGAS), "nc_entrega",
                                    iconos={"Efectivo": ":material/payments:"}, ancho_completo=True)

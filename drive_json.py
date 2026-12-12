@@ -49,6 +49,22 @@ def _buscar(servicio, carpeta: str):
     return archivos[0]["id"] if archivos else None
 
 
+def version() -> str | None:
+    """Número de versión actual del respaldo en Drive (cambia con cada guardado). None si no hay respaldo o no se pudo consultar."""
+    if not configurado():
+        return None
+    try:
+        servicio = _servicio()
+        carpeta = _secreto("prestamos_drive_folder_id")
+        id_archivo = _ID_ARCHIVO.get(carpeta) or _buscar(servicio, carpeta)
+        if not id_archivo:
+            return None
+        _ID_ARCHIVO[carpeta] = id_archivo
+        return str(servicio.files().get(fileId=id_archivo, fields="version", supportsAllDrives=True).execute().get("version") or "") or None
+    except Exception:
+        return None
+
+
 def descargar() -> tuple[bytes | None, str | None]:
     """Devuelve (contenido, error). Contenido None sin error = todavía no hay respaldo."""
     if not configurado():

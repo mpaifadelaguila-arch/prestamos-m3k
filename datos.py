@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+import time
 from datetime import timedelta
 from pathlib import Path
 
@@ -95,7 +96,47 @@ def cargar() -> dict:
             st.error(aviso)
             st.stop()
         st.session_state["_db"] = db or vacio()
+        st.session_state["_drive_version"] = drive_json.version()
+        st.session_state["_drive_revisado"] = time.time()
+    else:
+        _refrescar_si_cambio()
     return st.session_state["_db"]
+
+
+REVISAR_CADA = 20  # segundos entre revisiones de si otro equipo cambió el respaldo
+
+
+def _traer_de_drive(version_nueva: str) -> bool:
+    """Reemplaza la base de la sesión por la del respaldo de Drive. True si se pudo."""
+    import streamlit as st
+
+    import drive_json
+
+    contenido, _ = drive_json.descargar()
+    if not contenido:
+        return False
+    try:
+        fresca = desde_bytes(contenido)
+    except ValueError:
+        return False
+    st.session_state["_db"] = fresca
+    st.session_state["_drive_version"] = version_nueva
+    _escribir_local(fresca)
+    return True
+
+
+def _refrescar_si_cambio() -> None:
+    """Si la app está abierta en dos equipos (p. ej. celular y computadora), trae los cambios del otro cada cierto tiempo."""
+    import streamlit as st
+
+    import drive_json
+
+    if not drive_json.configurado() or time.time() - st.session_state.get("_drive_revisado", 0) < REVISAR_CADA:
+        return
+    st.session_state["_drive_revisado"] = time.time()
+    conocida, actual = st.session_state.get("_drive_version"), drive_json.version()
+    if actual and actual != conocida and _traer_de_drive(actual):
+        st.toast("Se cargaron los cambios hechos desde otro equipo.", icon=":material/sync:")
 
 
 def guardar(db: dict) -> None:
@@ -104,9 +145,20 @@ def guardar(db: dict) -> None:
 
     import drive_json
 
+    if drive_json.configurado():
+        # Si otro equipo guardó después de que esta pantalla leyó los datos, subir ahora borraría ese cambio.
+        # En ese caso no se sube: se traen los datos nuevos y se pide repetir la operación.
+        conocida, actual = st.session_state.get("_drive_version"), drive_json.version()
+        if conocida and actual and actual != conocida and _traer_de_drive(actual):
+            st.session_state["_flash"] = ("aviso", "Mientras tanto se hicieron cambios desde otro equipo. Ya se cargaron los datos al día: "
+                                                   "revisa y vuelve a registrar lo que estabas haciendo.")
+            st.rerun()
     _escribir_local(db)
     error = drive_json.subir(a_bytes(db))
     st.session_state["_error_respaldo"] = error
+    if not error and drive_json.configurado():
+        st.session_state["_drive_version"] = drive_json.version()
+        st.session_state["_drive_revisado"] = time.time()
 
 
 def reemplazar(db_nueva: dict) -> dict:
