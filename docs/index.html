@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Préstamos M3K</title>
 <meta name="theme-color" content="#0B0B0C">
-<link rel="manifest" href="manifest.webmanifest?v=10">
+<link rel="manifest" href="manifest.webmanifest?v=11">
 <link rel="icon" href="iconos/icono-192.png">
 <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -52,9 +52,10 @@
   var instalada = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   // Para volver al comportamiento anterior (saltar a la app sin marco) basta con poner MARCO = false
   var MARCO = true;
-  // La franja «Built with Streamlit / Fullscreen» de Streamlit Cloud mide unos 46 px y queda fuera de la ventana. Si algún día
-  // desaparece, poner RECORTE_PX = 0.
-  var RECORTE_PX = 46;
+  // La franja «Built with Streamlit / Fullscreen» de Streamlit Cloud mide unos 46 px. Se recortan 80 px (más que la franja, para cualquier zoom) y la app
+  // agrega ese mismo espacio abajo (parámetro marco=1) para que ningún botón quede escondido. Si algún día la franja
+  // desaparece, poner RECORTE_PX = 0 y quitar «marco=1».
+  var RECORTE_PX = 80;
   if (instalada) {
     document.getElementById('pagina').style.display = 'none';
     if (!MARCO) { location.replace(URL_APP); }
@@ -65,7 +66,7 @@
       marco.classList.remove('oculto');
       function listo() { carga.style.opacity = 0; setTimeout(function () { carga.style.display = 'none'; }, 300); }
       window.addEventListener('message', function (e) { if (e.data === 'm3k-listo') listo(); });
-      document.getElementById('app').src = URL_APP;
+      document.getElementById('app').src = URL_APP + '&marco=1';
       setTimeout(function () { document.getElementById('sinmarco').style.display = 'inline'; }, 10000);
       setTimeout(listo, 15000);
     }

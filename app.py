@@ -27,6 +27,17 @@ if "paleta" in st.query_params:  # enlaces viejos con ?paleta=…: se ignora y s
     del st.query_params["paleta"]
 estilos.aplicar()
 
+# La página puente (icono instalado) muestra la app en un marco más alto que la ventana para esconder la franja de Streamlit Cloud
+# («Built with Streamlit» / «Fullscreen»). Con marco=1 se deja ese mismo espacio libre abajo para que ningún botón quede tapado.
+if st.query_params.get("marco") == "1":
+    st.session_state["_marco"] = True
+if st.session_state.get("_marco"):
+    st.markdown("""<style>
+[data-testid="stMain"] .block-container, [data-testid="stMainBlockContainer"] { padding-bottom: 96px !important; }
+[data-testid="stSidebarContent"] { padding-bottom: 96px !important; }
+html body .stApp [class*="st-key-barra_movil"] { bottom: 34px !important; }
+</style>""", unsafe_allow_html=True)
+
 _BOTON_JS = r"""<script>(function(){try{var w=window.parent,d=w.document;if(w.__m3kBtn)return;w.__m3kBtn=1;
 var SEL='.st-key-cobro_registrar button,.st-key-np_confirmar button,[data-testid="stFormSubmitButton"] button',act=null,tim=null;
 function marca(){var e=d.querySelector('.m3k-ok');if(!e)return{n:'',t:''};var x=e.textContent,i=x.indexOf('|');return{n:x.slice(0,i),t:x.slice(i+1)};}
