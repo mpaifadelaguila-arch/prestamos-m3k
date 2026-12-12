@@ -11,18 +11,56 @@
 <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Préstamos">
-<!-- si el navegador no ejecuta JavaScript, igual entra a la app -->
-<noscript><meta http-equiv="refresh" content="0; url=https://prestamos-m3k.streamlit.app/?embed=true"></noscript>
 <style>
-  html,body{margin:0;height:100%;background:#0B0B0C}
-  body{display:flex;align-items:center;justify-content:center}
-  img{width:96px;height:96px}
+  html,body{margin:0;height:100%;background:#0B0B0C;color:#E8ECF5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  body{display:flex;align-items:center;justify-content:center;text-align:center}
+  main{max-width:340px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:14px}
+  img{width:120px;height:120px}
+  h1{margin:0;font-size:1.4rem}
+  p{margin:0;color:#9AA3B8;font-size:.95rem;line-height:1.4}
+  .boton{display:block;box-sizing:border-box;width:100%;padding:14px 18px;border-radius:12px;border:1px solid #B8F53A;background:#B8F53A;color:#0A1A05;font:700 1rem inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+  .sec{background:transparent;color:#B8F53A;font-weight:600}
+  #ios{display:none}
+  .oculto{display:none !important}
 </style>
-<script>
-  // Entra a la app de inmediato, sin dejar esta página en el historial (el botón «atrás» no vuelve aquí)
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-  location.replace('https://prestamos-m3k.streamlit.app/?embed=true');
-</script>
 </head>
-<body><img src="iconos/icono-192.png" alt="M3K"></body>
+<body>
+<main id="pagina">
+  <img src="iconos/icono-192.png" alt="M3K">
+  <h1>Préstamos M3K</h1>
+  <p id="texto">Instala la app en tu equipo para abrirla como cualquier programa, con el logo de tu negocio.</p>
+  <button id="instalar" class="boton oculto" type="button">Instalar app</button>
+  <p id="ios">En iPhone o iPad: toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>.</p>
+  <p id="ayuda" class="oculto">Si no ves el botón, abre el menú del navegador (los tres puntos) y busca <b>Instalar Préstamos M3K</b>.</p>
+  <a class="boton sec" id="entrar" href="https://prestamos-m3k.streamlit.app/?embed=true">Entrar sin instalar</a>
+</main>
+<noscript><meta http-equiv="refresh" content="0; url=https://prestamos-m3k.streamlit.app/?embed=true"></noscript>
+<script>
+  var URL_APP = 'https://prestamos-m3k.streamlit.app/?embed=true';
+  var instalada = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (instalada) {
+    // ya corre como app instalada: entra de inmediato, sin dejar esta página en el historial
+    document.getElementById('pagina').style.display = 'none';
+    location.replace(URL_APP);
+  } else {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    var evento = null, boton = document.getElementById('instalar');
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); evento = e;
+      boton.classList.remove('oculto'); document.getElementById('ayuda').classList.add('oculto');
+    });
+    boton.addEventListener('click', function () {
+      if (!evento) return;
+      evento.prompt();
+      evento.userChoice.then(function () { evento = null; boton.classList.add('oculto'); });
+    });
+    window.addEventListener('appinstalled', function () {
+      document.getElementById('texto').textContent = 'Listo. Ya puedes abrir Préstamos M3K desde tu escritorio o tu menú de inicio.';
+      boton.classList.add('oculto');
+    });
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent)) document.getElementById('ios').style.display = 'block';
+    else setTimeout(function () { if (!evento) document.getElementById('ayuda').classList.remove('oculto'); }, 2500);
+  }
+</script>
+</body>
 </html>
