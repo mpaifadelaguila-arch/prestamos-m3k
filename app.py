@@ -13,7 +13,8 @@ from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as componentes
 
-st.set_page_config(page_title="M3K Préstamos", page_icon=":material/payments:", layout="wide", initial_sidebar_state="auto")
+st.set_page_config(page_title="M3K Préstamos", page_icon=":material/payments:", layout="wide", initial_sidebar_state="auto",
+                   menu_items={"Get help": None, "Report a bug": None, "About": "M3K Préstamos: control de préstamos, cobros y caja."})
 
 import calculos as calc  # noqa: E402
 import datos  # noqa: E402
@@ -68,6 +69,18 @@ var el=e.target&&e.target.closest?e.target.closest(sel):null;if(!el)return;var r
 el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px');});},{passive:true});}catch(x){}})();</script>"""
 
 
+# Streamlit declara la página en inglés (lang="en") y el navegador ofrece «¿Traducir página de inglés?». Se corrige en la página
+# que contiene la app y, si existe, en la que la envuelve (Streamlit Cloud).
+_IDIOMA_JS = r"""<script>(function(){function es(w){try{var h=w.document.documentElement;if(h.lang!=='es'){h.lang='es';}
+if(!w.document.querySelector('meta[http-equiv="content-language"]')){var m=w.document.createElement('meta');m.httpEquiv='content-language';m.content='es';w.document.head.appendChild(m);}}catch(e){}}
+es(window);es(window.parent);try{es(window.top);}catch(e){}
+// Textos fijos de Streamlit que no se pueden traducir con la configuración (cuadro para subir un respaldo)
+var T={'Upload':'Subir archivo','Browse files':'Buscar archivos','Drag and drop file here':'Arrastra el archivo aquí','Drag and drop files here':'Arrastra los archivos aquí'};
+function trad(){try{var d=window.parent.document;d.querySelectorAll('[data-testid="stFileUploaderDropzone"] *').forEach(function(e){
+ e.childNodes.forEach(function(n){if(n.nodeType===3){var t=n.nodeValue.trim();if(T[t])n.nodeValue=T[t];else{var m=/^(\d+)\s*(MB|GB|KB) per file(.*)$/.exec(t);if(m)n.nodeValue='Máximo '+m[1]+' '+m[2]+' por archivo'+m[3];}}});});}catch(e){}}
+try{var w=window.parent;if(!w.__m3kTrad){w.__m3kTrad=1;new w.MutationObserver(function(){trad();}).observe(w.document.body,{childList:true,subtree:true});}}catch(e){}trad();})();</script>"""
+
+
 def _clave_configurada() -> str | None:
     try:
         return st.secrets.get("app_password")
@@ -106,7 +119,7 @@ def acceso() -> bool:
 
 def _avisar_listo() -> None:
     """Le avisa a la página puente (el icono instalado) que la pantalla ya está dibujada, para que quite su pantalla de carga."""
-    componentes.html("<script>try{window.top.postMessage('m3k-listo','*')}catch(e){}</script>" + _BARRA_JS + _CONTEO_JS, height=0)
+    componentes.html("<script>try{window.top.postMessage('m3k-listo','*')}catch(e){}</script>" + _BARRA_JS + _CONTEO_JS + _IDIOMA_JS, height=0)
 
 
 if not acceso():
