@@ -1453,6 +1453,8 @@ html body .stApp .st-key-tarj_entrega [class*="st-key-nc_entrega__"] button p {{
   html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] [data-testid="stColumn"]:nth-child(2) {{ flex:1.6 1 200px !important; min-width:200px !important; }}
   html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] .m3k-recordar {{ white-space:nowrap; }}
 }}
+/* Sin botones de Streamlit arriba (Fork, GitHub, menú de tres puntos, Deploy) ni franja de color; el botón para abrir/cerrar la barra lateral se queda */
+[data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], [data-testid="stMainMenu"], [data-testid="stDecoration"], [data-testid="stStatusWidget"], [data-testid="stToolbar"] a, [data-testid="stToolbar"] button:not([data-testid="stExpandSidebarButton"]) {{ display:none !important; }}
 </style>
 """
 
