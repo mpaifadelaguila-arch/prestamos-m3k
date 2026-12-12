@@ -39,7 +39,7 @@ def mostrar() -> None:
             tipo = st.radio("¿Qué pasó?", list(ops.TIPOS_MOVIMIENTO), format_func=lambda t: ops.TIPOS_MOVIMIENTO[t], horizontal=True)
             c1, c2 = st.columns(2)
             monto = c1.number_input("Monto (S/)", min_value=0.0, step=10.0, format="%.2f")
-            fecha = c2.date_input("Fecha", value=hoy, format="DD/MM/YYYY")
+            fecha = c2.date_input("Fecha", value=hoy, max_value=hoy, format="DD/MM/YYYY")
             detalle = st.text_input("Detalle", placeholder="Ej.: aporte del socio, pasajes, internet")
             if st.form_submit_button("Guardar movimiento", type="primary"):
                 try:

@@ -109,10 +109,14 @@ def crear_prestamo(db: dict, cliente_id: str, monto: float, tasa_pct: float, mod
     cliente = buscar(db["clientes"], cliente_id)
     if not cliente or not cliente.get("activo", True):
         raise ValueError("Elige un cliente activo.")
-    if monto <= 0:
+    if calc.a_centimos(monto) <= 0:  # también rechaza montos que al redondear quedan en S/ 0.00
         raise ValueError("El monto debe ser mayor a cero.")
     if tasa_pct < 0:
         raise ValueError("El interés no puede ser negativo.")
+    if tasa_pct > 100:
+        raise ValueError("El interés no puede pasar de 100 %.")
+    if entrega not in calc.ENTREGAS:
+        raise ValueError("Elige cómo se entrega el dinero: Efectivo, Yape o Plin.")
     if modalidad not in calc.MODALIDADES:
         raise ValueError("Modalidad no válida.")
     f0 = calc.fecha(fecha_desembolso)
@@ -167,6 +171,8 @@ def registrar_pago(db: dict, prestamo_id: str, fecha_pago, monto: float, metodo:
     prestamo = buscar(db["prestamos"], prestamo_id)
     if not prestamo or prestamo.get("anulado"):
         raise ValueError("El préstamo no existe o está anulado.")
+    if metodo not in calc.METODOS_COBRO:
+        raise ValueError("Elige cómo se cobró: Efectivo, Yape o Plin.")
     f_pago = calc.fecha(fecha_pago)
     if f_pago > calc.fecha(hoy_ or calc.hoy()):
         raise ValueError("La fecha del cobro no puede ser futura.")
@@ -237,7 +243,7 @@ TIPOS_MOVIMIENTO = {
 def registrar_movimiento(db: dict, tipo: str, monto: float, fecha_mov, detalle: str = "", hoy_=None) -> dict:
     if tipo not in TIPOS_MOVIMIENTO:
         raise ValueError("Tipo de movimiento no válido.")
-    if monto <= 0:
+    if calc.a_centimos(monto) <= 0:
         raise ValueError("El monto debe ser mayor a cero.")
     verificar_no_futura(fecha_mov, hoy_, "La fecha del movimiento")
     verificar_abierto(db, fecha_mov)

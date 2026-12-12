@@ -214,7 +214,7 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
     with col_c:
         with st.container(key="tarj_entrega"):
             _paso(3, "Entrega del dinero")
-            f0 = st.date_input("Fecha de desembolso", value=hoy, format="DD/MM/YYYY", key="nc_fecha")
+            f0 = st.date_input("Fecha de desembolso", value=hoy, max_value=hoy, format="DD/MM/YYYY", key="nc_fecha")
             st.markdown("**¿Cómo se entrega?**")
             entrega = nav.pestanas(list(calc.ENTREGAS), "nc_entrega",
                                    iconos={"Efectivo": ":material/payments:"}, ancho_completo=True)

@@ -66,7 +66,8 @@ def ventana(prestamo_id: str) -> None:
 
     izq, der = st.columns([1.2, 1], gap="medium")
     with izq:
-        f_cobro = st.date_input("Fecha del cobro", value=hoy, max_value=hoy, format="DD/MM/YYYY", key=f"fc_{sel}")
+        f_cobro = st.date_input("Fecha del cobro", value=hoy, min_value=min(hoy, calc.fecha(prestamo["fecha_desembolso"])), max_value=hoy,
+                                format="DD/MM/YYYY", key=f"fc_{sel}")
         pagos = [p for p in db["pagos"] if not p.get("anulado")]
         ev_f = calc.evaluar_prestamo(prestamo, pagos, f_cobro, float(db["config"].get("mora_diaria_pct", 0) or 0))
         pendientes = [c for c in ev_f["cuotas"] if c["saldo"] > 0.004]

@@ -395,3 +395,24 @@ def test_prestado_por_mes_suma_lo_entregado_y_respeta_el_filtro():
     ]}
     assert calc.prestado_por_mes(db) == {(2026, 11): 1450.0, (2026, 12): 600.0}
     assert calc.prestado_por_mes(db, "semanal") == {(2026, 11): 1000.0, (2026, 12): 600.0}
+
+
+# ── validaciones añadidas en la auditoría de dic 2026 ──
+
+def test_validaciones_de_prestamo_y_cobro():
+    import pytest
+
+    import datos
+    import operaciones as ops
+    db = datos.vacio()
+    c = ops.crear_cliente(db, "Cliente Prueba", "00000009", "")
+    with pytest.raises(ValueError, match="mayor a cero"):
+        ops.crear_prestamo(db, c["id"], 0.001, 20, "semanal", "2026-01-05", hoy_="2026-01-05")
+    with pytest.raises(ValueError, match="100 %"):
+        ops.crear_prestamo(db, c["id"], 100, 150, "semanal", "2026-01-05", hoy_="2026-01-05")
+    with pytest.raises(ValueError, match="entrega"):
+        ops.crear_prestamo(db, c["id"], 100, 20, "semanal", "2026-01-05", entrega="Cheque", hoy_="2026-01-05")
+    p = ops.crear_prestamo(db, c["id"], 100, 20, "semanal", "2026-01-05", hoy_="2026-01-05")
+    with pytest.raises(ValueError, match="cobró"):
+        ops.registrar_pago(db, p["id"], "2026-01-06", 10, "Tarjeta", hoy_="2026-01-06")
+    assert db["contadores"]["prestamo"] == 1 and db["pagos"] == []  # lo rechazado no deja rastro

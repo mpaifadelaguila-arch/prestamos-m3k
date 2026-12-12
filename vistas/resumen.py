@@ -98,14 +98,14 @@ def tablero(db: dict, hoy) -> None:
              "delta": ((f"{ui.soles(t['vencido'])} vencidos · {t['morosidad'] * 100:.0f} %", "baja") if t["vencido"] > 0 else ("Nadie atrasado", "sube")),
              "nota": "Estado de hoy"},
         ])
-    st.caption(f"Cifras {de_que}: lo invertido, cobrado y ganado es de {cuando}; lo que te deben, de hoy.")
+    st.caption(f"Cifras {de_que}. Lo invertido, cobrado y ganado cuenta {cuando}; lo que te deben es a hoy.")
 
     # ── gráficos interactivos (se mueven, tienen botones y muestran el monto al pasar el mouse) ──
     serie = calc.serie_ganancia(db, evals, hoy, modalidad, periodo_mes, n=8, capitales=cap)
     medios_html = gv.medios(t["medios_cobro"], t["medios_entrega"], COLOR_MEDIO, cuando)
 
     p_rank = _panel("Clientes que más te deben", g.ranking(calc.ranking_clientes(db, evals, modalidad)),
-                     "Verde: al día · Amarillo: 1 cuota vencida · Rojo: 2 o más.")
+                     "Verde: al día · Amarillo: 1 cuota vencida · Rojo: 2 o más, o más de 7 días de atraso.")
     p_cal = _panel(f"Calendario de cobros · {_nombre_mes(*periodo_mes)}",
                     g.calendario(periodo_mes[0], periodo_mes[1], calc.calendario_mes(db, evals, hoy, modalidad, *periodo_mes), hoy),
                     "Pasa el mouse por un día para ver el detalle.")
