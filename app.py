@@ -75,6 +75,9 @@ _IDIOMA_JS = r"""<script>(function(){function es(w){try{var h=w.document.documen
 if(!w.document.querySelector('meta[http-equiv="content-language"]')){var m=w.document.createElement('meta');m.httpEquiv='content-language';m.content='es';w.document.head.appendChild(m);}}catch(e){}}
 es(window);es(window.parent);try{es(window.top);}catch(e){}
 // Textos fijos de Streamlit que no se pueden traducir con la configuración (cuadro para subir un respaldo)
+// Franja de Streamlit Cloud (avatar y botón rojo «Manage app», abajo a la derecha): viene de la página que envuelve la app. Se intenta ocultar; si el navegador no lo permite, no pasa nada.
+try{var top_=window.top.document;if(!top_.getElementById('m3k-sin-nube')){var st=top_.createElement('style');st.id='m3k-sin-nube';
+st.textContent='[class*="viewerBadge"],[class*="_profileContainer_"],[class*="_profilePreview_"],[class*="_terminalButton_"],[data-testid="manage-app-button"]{display:none !important;}';top_.head.appendChild(st);}}catch(e){}
 var T={'Upload':'Subir archivo','Browse files':'Buscar archivos','Drag and drop file here':'Arrastra el archivo aquí','Drag and drop files here':'Arrastra los archivos aquí'};
 function trad(){try{var d=window.parent.document;d.querySelectorAll('[data-testid="stFileUploaderDropzone"] *').forEach(function(e){
  e.childNodes.forEach(function(n){if(n.nodeType===3){var t=n.nodeValue.trim();if(T[t])n.nodeValue=T[t];else{var m=/^(\d+)\s*(MB|GB|KB) per file(.*)$/.exec(t);if(m)n.nodeValue='Máximo '+m[1]+' '+m[2]+' por archivo'+m[3];}}});});}catch(e){}}

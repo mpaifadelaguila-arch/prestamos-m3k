@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Préstamos">
 <!-- si el navegador no ejecuta JavaScript, igual entra a la app -->
-<noscript><meta http-equiv="refresh" content="0; url=https://prestamos-m3k.streamlit.app/"></noscript>
+<noscript><meta http-equiv="refresh" content="0; url=https://prestamos-m3k.streamlit.app/?embed=true"></noscript>
 <style>
   html,body{margin:0;height:100%;background:#0B0B0C}
   body{display:flex;align-items:center;justify-content:center}
@@ -21,7 +21,7 @@
 <script>
   // Entra a la app de inmediato, sin dejar esta página en el historial (el botón «atrás» no vuelve aquí)
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-  location.replace('https://prestamos-m3k.streamlit.app/');
+  location.replace('https://prestamos-m3k.streamlit.app/?embed=true');
 </script>
 </head>
 <body><img src="iconos/icono-192.png" alt="M3K"></body>
