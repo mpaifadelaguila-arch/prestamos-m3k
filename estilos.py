@@ -1433,6 +1433,19 @@ html body .stApp .st-key-atajos [class*="st-key-nc_rapido_"] button p {{ white-s
 html body .stApp .st-key-tarj_pago [class*="st-key-nc_"][class*="__"] button {{ padding-left:.4rem !important; padding-right:.4rem !important; min-width:0; }}
 html body .stApp .st-key-tarj_pago [class*="st-key-nc_"][class*="__"] button p {{ white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis; }}
 @media (min-width: 641px) and (max-width: 1400px) {{ html body .stApp .st-key-tarj_pago [class*="st-key-nc_modalidad__"] button span:has(> [data-testid="stIconMaterial"]) {{ display:none; }} }}
+/* Cifras de las tarjetas: el tamaño se ajusta al ancho de cada tarjeta (con la barra lateral abierta las tarjetas son más angostas),
+   así «S/ 2,600.00» siempre cabe en una línea sin montarse en nada */
+html body .stApp .m3k-kpi {{ container-type:inline-size; min-width:0; }}
+html body .stApp .m3k-kpi .v, html body .stApp .m3k-kpi.heroe .v {{ white-space:nowrap; font-size:clamp(1rem, 12.5cqi, 1.9rem); }}
+@supports not (font-size:1cqi) {{ html body .stApp .m3k-kpi .v {{ white-space:normal; }} }}
+/* Calendario: si el cuadro del día es angosto (barra lateral abierta) se oculta la palabra y queda solo el monto, sin cortes de palabra */
+html body .stApp .st-key-tab_cal .m3k-cal {{ container-type:inline-size; }}
+.m3k-cal .dia {{ min-width:0; }} .m3k-cal .dia .l {{ white-space:nowrap; overflow:hidden; text-overflow:clip; }}
+@container (max-width: 560px) {{ .m3k-cal .dia .l i {{ display:none; }} }}
+/* Paso 3 «¿Cómo se entrega?»: Efectivo / Yape / Plin sin cortarse; sin icono cuando la tarjeta es angosta */
+html body .stApp .st-key-tarj_entrega [class*="st-key-nc_entrega__"] button {{ padding-left:.35rem !important; padding-right:.35rem !important; min-width:0; }}
+html body .stApp .st-key-tarj_entrega [class*="st-key-nc_entrega__"] button p {{ white-space:nowrap !important; font-size:clamp(.72rem, 1vw, .9rem); }}
+@media (min-width: 641px) and (max-width: 1500px) {{ html body .stApp .st-key-tarj_entrega [class*="st-key-nc_entrega__"] button span:has(> [data-testid="stIconMaterial"]) {{ display:none; }} }}
 </style>
 """
 
