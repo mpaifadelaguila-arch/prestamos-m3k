@@ -1,5 +1,9 @@
 # Tema oscuro igual al de la app (negro verdoso con lima). Se fija aquí para que, al abrir, la página ya nazca oscura
 # y no se vea un destello blanco antes de que se aplique el diseño de estilos.py.
+[client]
+# Oculta el botón «Deploy» y los enlaces de Streamlit (están en inglés y no se pueden traducir)
+toolbarMode = "minimal"
+
 [theme]
 base = "dark"
 primaryColor = "#B8F53A"
