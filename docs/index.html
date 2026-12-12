@@ -10,29 +10,18 @@
 <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Préstamos">
+<!-- si el navegador no ejecuta JavaScript, igual entra a la app -->
+<noscript><meta http-equiv="refresh" content="0; url=https://prestamos-m3k-jczsdgmxtqkx8ppvaut9dc.streamlit.app/"></noscript>
 <style>
-  html,body{margin:0;height:100%;background:#0B0B0C;color:#E8ECF5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0B0B0C}
-  #carga{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:#0B0B0C;z-index:2;transition:opacity .3s}
-  #carga img{width:96px;height:96px;animation:p 1.6s ease-in-out infinite}
-  #carga a{display:none;color:#B8F53A;font-weight:600}
-  @keyframes p{50%{transform:scale(1.06);opacity:.8}}
+  html,body{margin:0;height:100%;background:#0B0B0C}
+  body{display:flex;align-items:center;justify-content:center}
+  img{width:96px;height:96px}
 </style>
-</head>
-<body>
-<div id="carga"><img src="iconos/icono-192.png" alt="M3K"><div>Abriendo Préstamos M3K…</div>
-  <a id="directo" href="https://prestamos-m3k-jczsdgmxtqkx8ppvaut9dc.streamlit.app/">Si no abre, toca aquí</a></div>
-<iframe id="app" title="Préstamos M3K" allow="clipboard-write; web-share"></iframe>
 <script>
-  var URL_APP = 'https://prestamos-m3k-jczsdgmxtqkx8ppvaut9dc.streamlit.app/';
-  var f = document.getElementById('app'), c = document.getElementById('carga');
-  function listo(){ c.style.opacity = 0; setTimeout(function(){ c.style.display = 'none'; }, 350); }
-  // la app avisa con este mensaje cuando ya dibujó su pantalla
-  window.addEventListener('message', function(e){ if (e.data === 'm3k-listo') listo(); });
-  f.src = URL_APP;
-  f.addEventListener('load', function(){ setTimeout(listo, 4000); });
-  setTimeout(function(){ document.getElementById('directo').style.display = 'inline'; }, 9000);
+  // Entra a la app de inmediato, sin dejar esta página en el historial (el botón «atrás» no vuelve aquí)
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  location.replace('https://prestamos-m3k-jczsdgmxtqkx8ppvaut9dc.streamlit.app/');
 </script>
-</body>
+</head>
+<body><img src="iconos/icono-192.png" alt="M3K"></body>
 </html>
