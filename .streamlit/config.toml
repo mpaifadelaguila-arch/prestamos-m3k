@@ -1,12 +1,12 @@
-# Tema claro tipo software contable: fondo blanco, verde sobrio y tablas densas.
-# Los estilos de las piezas propias (tablas, tarjetas, pastillas) están en estilos.py.
+# Tema oscuro igual al de la app (negro verdoso con lima). Se fija aquí para que, al abrir, la página ya nazca oscura
+# y no se vea un destello blanco antes de que se aplique el diseño de estilos.py.
 [theme]
-base = "light"
-primaryColor = "#1F6B4F"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F1F5F3"
-textColor = "#1B2A22"
-linkColor = "#1F6B4F"
-borderColor = "#D3DCD7"
+base = "dark"
+primaryColor = "#B8F53A"
+backgroundColor = "#0B0B0C"
+secondaryBackgroundColor = "#161617"
+textColor = "#F4F4F2"
+linkColor = "#B8F53A"
+borderColor = "#2A2A2D"
 baseRadius = "6px"
 font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap, sans-serif"

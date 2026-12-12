@@ -1446,6 +1446,13 @@ html body .stApp .st-key-tab_cal .m3k-cal {{ container-type:inline-size; }}
 html body .stApp .st-key-tarj_entrega [class*="st-key-nc_entrega__"] button {{ padding-left:.35rem !important; padding-right:.35rem !important; min-width:0; }}
 html body .stApp .st-key-tarj_entrega [class*="st-key-nc_entrega__"] button p {{ white-space:nowrap !important; font-size:clamp(.72rem, 1vw, .9rem); }}
 @media (min-width: 641px) and (max-width: 1500px) {{ html body .stApp .st-key-tarj_entrega [class*="st-key-nc_entrega__"] button span:has(> [data-testid="stIconMaterial"]) {{ display:none; }} }}
+/* «Cobrar» y «Recordar por WhatsApp»: si la tarjeta es angosta (barra lateral abierta) los botones pasan a dos filas en vez de encimarse */
+@media (min-width: 641px) {{
+  html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] [data-testid="stHorizontalBlock"] {{ flex-wrap:wrap !important; gap:.5rem !important; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] [data-testid="stColumn"]:nth-child(1) {{ flex:1 1 120px !important; min-width:120px !important; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] [data-testid="stColumn"]:nth-child(2) {{ flex:1.6 1 200px !important; min-width:200px !important; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] .m3k-recordar {{ white-space:nowrap; }}
+}}
 </style>
 """
 
