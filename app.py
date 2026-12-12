@@ -1,6 +1,6 @@
 """M3K Préstamos Personales: punto de entrada (acceso con clave y menú de navegación).
 
-Ejecutar:  streamlit run prestamos_m3k/app.py
+Ejecutar:  streamlit run app.py
 Clave:     secreto `app_password` (en local, .streamlit/secrets.toml). Solo para pruebas
            locales se puede entrar sin clave con la variable PRESTAMOS_SIN_CLAVE=1.
 """

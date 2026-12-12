@@ -6,7 +6,8 @@ personales: clientes, créditos con simulador, cobros, caja, reportes y recibos.
 ## Cómo ejecutarla
 
 ```bash
-cd prestamos_m3k
+git clone https://github.com/mpaifadelaguila-arch/prestamos-m3k
+cd prestamos-m3k
 pip install -r requirements.txt
 # Para probar sin clave en tu equipo (nunca en la nube):
 PRESTAMOS_SIN_CLAVE=1 streamlit run app.py
@@ -15,9 +16,9 @@ PRESTAMOS_SIN_CLAVE=1 streamlit run app.py
 Con clave: copia `.streamlit/secrets.toml.example` a `.streamlit/secrets.toml` y cambia `app_password`.
 En **Configuración → Datos de ejemplo** puedes cargar una cartera ficticia para recorrer la app.
 
-## Publicarla en Streamlit Community Cloud (segunda app del mismo repositorio)
+## Publicarla en Streamlit Community Cloud
 
-1. Nueva app → repositorio `control-informes` → archivo principal `prestamos_m3k/app.py`.
+1. Nueva app → repositorio `prestamos-m3k`, rama `main`, archivo principal `app.py`.
 2. En *Settings → Secrets* pega el contenido de `secrets.toml.example` ya completado.
 3. **Respaldo obligatorio en la nube:** el disco de Streamlit Cloud se borra al reiniciar. Crea una carpeta
    de Drive solo para préstamos, compártela con la cuenta de servicio y pon su ID en `prestamos_drive_folder_id`.
@@ -49,7 +50,7 @@ Cuentas: 101 Caja, 121 Cartera, 129 Intereses no devengados, 301 Capital, 302 Re
 ## Pruebas
 
 ```bash
-cd prestamos_m3k && python -m pytest -q
+python -m pytest -q
 ```
 
 Las pruebas usan los números de la app anterior (caja 4,380, por cobrar 840, ganancia proyectada 220) y los cuatro

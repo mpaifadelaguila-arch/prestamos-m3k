@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Datos reales y secretos nunca se suben
+data/*.json
+data/*.tmp
+.streamlit/secrets.toml
