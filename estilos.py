@@ -1030,38 +1030,6 @@ html body .stApp [data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria
 [data-testid="stDialog"] .m3k-recibo {{ background:#F4F4F2 !important; }}
 [data-testid="stDialog"] .m3k-recibo .anul {{ color:#B3261E !important; }}
 [data-testid="stDialog"] [data-testid="stCaptionContainer"] * {{ color:#B6BED0 !important; }}
-/* ===== Nuevo préstamo: una imagen central que cambia con la modalidad y las tres opciones alrededor, en órbita ===== */
-html body .stApp .st-key-orbita {{ position:relative; flex:0 0 auto !important; height:340px !important; min-height:340px; gap:0 !important; }}
-.st-key-orbita div:has(.m3k-orbita) {{ height:100%; margin:0 !important; }}
-.st-key-orbita [data-testid="stElementContainer"]:has(.m3k-orbita) {{ position:absolute; inset:0; }}
-.m3k-orbita {{ position:absolute; inset:0; pointer-events:none; }}
-.m3k-orbita .anillo, .m3k-orbita .puntos, .m3k-orbita .centro {{ position:absolute; left:50%; top:50%; border-radius:50%; }}
-.m3k-orbita .anillo {{ width:236px; height:236px; margin:-118px 0 0 -118px; border:2px dashed #34457A; animation:m3k-gira 60s linear infinite; }}
-.m3k-orbita .puntos {{ width:236px; height:236px; margin:-118px 0 0 -118px; animation:m3k-gira 14s linear infinite; }}
-.m3k-orbita .puntos i {{ position:absolute; width:12px; height:12px; border-radius:50%; margin:-6px 0 0 -6px; box-shadow:0 0 12px currentColor; }}
-.m3k-orbita .puntos i:nth-child(1) {{ left:50%; top:0; background:#B8F53A; color:#B8F53A; }}
-.m3k-orbita .puntos i:nth-child(2) {{ left:93.3%; top:75%; background:#7C6CF0; color:#7C6CF0; }}
-.m3k-orbita .puntos i:nth-child(3) {{ left:6.7%; top:75%; background:#F5A524; color:#F5A524; }}
-.m3k-orbita .centro {{ width:172px; height:172px; margin:-86px 0 0 -86px; object-fit:cover; background:#111A2E;
-  box-shadow:0 0 0 6px rgba(124,108,240,.20), 0 0 0 14px rgba(124,108,240,.07), 0 18px 40px rgba(0,0,0,.5); animation:m3k-centro .3s cubic-bezier(.23,1,.32,1) both; }}
-@keyframes m3k-gira {{ to {{ transform:rotate(360deg); }} }}
-@keyframes m3k-centro {{ from {{ opacity:0; transform:scale(.86) rotate(-8deg); }} to {{ opacity:1; transform:none; }} }}
-html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] {{ position:absolute !important; z-index:3; width:max-content !important; margin:0 !important; transform:translate(-50%,-50%); }}
-html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] p {{ white-space:nowrap !important; }}
-html body .stApp .st-key-orbita .st-key-modo_btn_diario {{ left:calc(50% - 105px); top:calc(50% - 132px); }}
-html body .stApp .st-key-orbita .st-key-modo_btn_semanal {{ left:calc(50% + 105px); top:calc(50% - 132px); }}
-html body .stApp .st-key-orbita .st-key-modo_btn_mensual {{ left:50%; top:calc(50% + 152px); }}
-html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] button {{ width:auto !important; white-space:nowrap; border-radius:999px !important; padding:.5rem 1rem !important; min-height:0;
-  box-shadow:0 8px 20px rgba(0,0,0,.4); transition:transform .2s cubic-bezier(.23,1,.32,1), box-shadow .2s cubic-bezier(.23,1,.32,1); }}
-html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] button[kind="secondary"] {{ background:#111A2E !important; border:1px solid #2C3B63 !important; }}
-html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] button[kind="secondary"] * {{ color:#E4E8F2 !important; }}
-html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] button[kind="primary"] {{ background:#B8F53A !important; border:1px solid #B8F53A !important; box-shadow:0 0 0 4px rgba(184,245,58,.18), 0 8px 22px rgba(184,245,58,.25); }}
-html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] button[kind="primary"] * {{ color:#0A1A05 !important; font-weight:700 !important; }}
-@media (hover:hover) {{ html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] button:hover {{ transform:scale(1.06); border-color:#B8F53A !important; }} }}
-@media (prefers-reduced-motion: reduce) {{ .m3k-orbita .anillo, .m3k-orbita .puntos, .m3k-orbita .centro {{ animation:none !important; }} }}
-@media (max-width: 640px) {{
-  html body .stApp .st-key-orbita [class*="st-key-modo_btn_"] button {{ padding:.45rem .8rem !important; }}
-}}
 /* ===== Inicio: figura a la derecha del banner, solo en pantallas anchas ===== */
 .m3k-hero .fig {{ display:none; }}
 @media (min-width: 1100px) {{
@@ -1408,6 +1376,63 @@ html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] .m3k-recordar::b
   html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] [data-testid="stColumn"]:nth-child(1) {{ flex:1 1 0 !important; }}
   html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] [data-testid="stColumn"]:nth-child(2) {{ flex:1.7 1 0 !important; }}
   html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] .m3k-recordar {{ font-size:.8rem; padding:.3rem .5rem; }} }}
+/* ===== Arreglos de maquetación (dic 2026) ===== */
+/* Tarjetas de cifras: el título y su icono (o anillo de %) comparten una fila; la cifra va debajo, a todo el ancho.
+   Antes el icono flotaba en la esquina y, cuando una regla posterior quitó el margen derecho, se encimaba con la cifra. */
+html body .stApp .m3k-kpi {{ padding-right:1.15rem; display:flex; flex-direction:column; }}
+html body .stApp .m3k-kpi .cab {{ display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-height:40px; position:relative; z-index:2; }}
+html body .stApp .m3k-kpi .cab .e {{ padding-right:0; min-width:0; line-height:1.3; }}
+html body .stApp .m3k-kpi .cab .ic {{ position:relative; top:auto; right:auto; flex:none; width:36px; height:36px; font-size:1.1rem; }}
+html body .stApp .m3k-kpi .cab .ic.anillo {{ width:44px; height:44px; margin:-4px 0; }}
+html body .stApp .m3k-kpi .cab .ic.anillo b {{ font-size:.68rem; }}
+html body .stApp .m3k-kpi .v {{ position:relative; z-index:2; }}
+@media (max-width: 640px) {{
+  html body .stApp .m3k-kpi {{ padding-right:.8rem; }}
+  html body .stApp .m3k-kpi .cab {{ min-height:32px; }}
+  html body .stApp .m3k-kpi .cab .ic {{ width:30px; height:30px; font-size:1rem; }}
+  html body .stApp .m3k-kpi .cab .ic.anillo {{ width:38px; height:38px; }}
+  html body .stApp .m3k-kpi .cab .ic.anillo b {{ font-size:.6rem; }}
+}}
+/* Nuevo préstamo, paso 2: botones en fila arriba; debajo la imagen giratoria y el detalle, que se apilan si la tarjeta es angosta */
+.m3k-modvista {{ container-type:inline-size; display:grid; grid-template-columns:minmax(120px,40%) minmax(0,1fr); gap:1rem; align-items:center; margin-top:.4rem; }}
+.m3k-modvista .m3k-modo {{ min-width:0; }}
+@container (max-width: 380px) {{ .m3k-modvista .m3k-giro {{ max-width:170px; }} }}
+@supports not (container-type:inline-size) {{ .m3k-modvista {{ grid-template-columns:1fr; }} }}
+.m3k-giro {{ position:relative; width:100%; max-width:220px; aspect-ratio:1; margin:0 auto; pointer-events:none; }}
+.m3k-giro .anillo, .m3k-giro .puntos {{ position:absolute; inset:0; border-radius:50%; }}
+.m3k-giro .anillo {{ border:2px dashed #34457A; animation:m3k-gira 60s linear infinite; }}
+.m3k-giro .puntos {{ animation:m3k-gira 14s linear infinite; }}
+.m3k-giro .puntos i {{ position:absolute; width:10px; height:10px; border-radius:50%; margin:-5px 0 0 -5px; box-shadow:0 0 10px currentColor; }}
+.m3k-giro .puntos i:nth-child(1) {{ left:50%; top:0; background:#B8F53A; color:#B8F53A; }}
+.m3k-giro .puntos i:nth-child(2) {{ left:93.3%; top:75%; background:#7C6CF0; color:#7C6CF0; }}
+.m3k-giro .puntos i:nth-child(3) {{ left:6.7%; top:75%; background:#F5A524; color:#F5A524; }}
+.m3k-giro .centro {{ position:absolute; inset:13%; width:74%; height:74%; border-radius:50%; object-fit:cover; background:#111A2E;
+  box-shadow:0 0 0 5px rgba(124,108,240,.20), 0 0 0 11px rgba(124,108,240,.07), 0 14px 32px rgba(0,0,0,.5); animation:m3k-centro .3s cubic-bezier(.23,1,.32,1) both; }}
+@keyframes m3k-centro {{ from {{ opacity:0; transform:scale(.86) rotate(-8deg); }} to {{ opacity:1; transform:none; }} }}
+@media (prefers-reduced-motion: reduce) {{ .m3k-giro .anillo, .m3k-giro .puntos, .m3k-giro .centro {{ animation:none !important; }} }}
+@media (max-width: 640px) {{ .m3k-modvista {{ grid-template-columns:1fr; }} .m3k-giro {{ max-width:160px; }} }}
+/* Tablero: los gráficos de la derecha se estiran hasta la altura del calendario, sin dejar un hueco debajo */
+@media (min-width: 641px) {{
+  .st-key-tab_cols [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:has(> iframe) {{ flex:1 1 0; min-height:288px; display:flex; }}
+  .st-key-tab_cols [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:has(> iframe) > iframe {{ height:100% !important; min-height:288px; }}
+}}
+/* Pestañas hechas con botones (modalidad, meses, entrega…): la opción elegida se ve rellena y las demás apagadas.
+   Antes una regla general pintaba igual todos los botones del formulario y no se notaba cuál estaba elegida. */
+html body .stApp [class*="st-key-nc_"][class*="__"] button[kind="secondary"]:not(:disabled) {{ background:#111A2E !important; border:1px solid #2C3B63 !important; }}
+html body .stApp [class*="st-key-nc_"][class*="__"] button[kind="secondary"]:not(:disabled) * {{ color:#E4E8F2 !important; font-weight:500; }}
+html body .stApp [class*="st-key-nc_"][class*="__"] button[kind="secondary"]:not(:disabled):hover {{ border-color:#B8F53A !important; background:#16223C !important; }}
+html body .stApp [class*="st-key-nc_"][class*="__"] button[kind="primary"] {{ background:#B8F53A !important; border:1px solid #B8F53A !important; box-shadow:0 0 0 3px rgba(184,245,58,.16); }}
+html body .stApp [class*="st-key-nc_"][class*="__"] button[kind="primary"] * {{ color:#0A1A05 !important; font-weight:700 !important; }}
+/* Calendario del tablero: los montos del resumen no se parten en dos líneas */
+.st-key-tab_cal .m3k-calres b {{ white-space:nowrap; font-size:.95rem; }}
+@media (max-width: 1400px) {{ .st-key-tab_cal .m3k-calres {{ grid-template-columns:repeat(2,minmax(0,1fr)); }} }}
+/* Atajos de monto: «S/1000» cabe en una línea (antes el último cero bajaba a otra línea) */
+html body .stApp .st-key-atajos [class*="st-key-nc_rapido_"] button {{ padding:0 !important; overflow:visible; }}
+html body .stApp .st-key-atajos [class*="st-key-nc_rapido_"] button p {{ white-space:nowrap !important; letter-spacing:-.02em; font-size:clamp(.64rem, .8vw, .74rem) !important; }}
+/* Botones Diario / Semanal / Mensual: siempre en una línea; en pantallas medianas sin el icono para que quepa el texto */
+html body .stApp .st-key-tarj_pago [class*="st-key-nc_"][class*="__"] button {{ padding-left:.4rem !important; padding-right:.4rem !important; min-width:0; }}
+html body .stApp .st-key-tarj_pago [class*="st-key-nc_"][class*="__"] button p {{ white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis; }}
+@media (min-width: 641px) and (max-width: 1400px) {{ html body .stApp .st-key-tarj_pago [class*="st-key-nc_modalidad__"] button span:has(> [data-testid="stIconMaterial"]) {{ display:none; }} }}
 </style>
 """
 
@@ -1595,7 +1620,8 @@ def kpis(items: list[dict]) -> None:
                       f'<circle class="ar" cx="30" cy="30" r="24" style="--p:{pct:.1f}"/></svg><b>{pct:.0f}%</b></div>')
         else:
             adorno = f'<div class="ic">{_icono_kpi(it["etiqueta"], it.get("icono"))}</div>'
-        tarjetas.append(f'<div class="{clase}" style="--tono:{tono}">{adorno}<div class="e">{esc(it["etiqueta"])}</div>'
+        # el icono (o el anillo) va en la misma fila que el título, nunca encima de la cifra
+        tarjetas.append(f'<div class="{clase}" style="--tono:{tono}"><div class="cab"><div class="e">{esc(it["etiqueta"])}</div>{adorno}</div>'
                         f'<div class="v">{esc(it["valor"])}</div>{delta}{nota}</div>')
     st.markdown(f'<div class="m3k-kpis">{"".join(tarjetas)}</div>', unsafe_allow_html=True)
 
