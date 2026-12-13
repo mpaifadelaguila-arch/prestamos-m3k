@@ -85,6 +85,9 @@ el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my'
 _IDIOMA_JS = r"""<script>(function(){function es(w){try{var h=w.document.documentElement;if(h.lang!=='es'){h.lang='es';}
 if(!w.document.querySelector('meta[http-equiv="content-language"]')){var m=w.document.createElement('meta');m.httpEquiv='content-language';m.content='es';w.document.head.appendChild(m);}}catch(e){}}
 es(window);es(window.parent);try{es(window.top);}catch(e){}
+// Color de la barra de título de la ventana instalada: oscuro, igual que la app (Chrome/Edge usan el de la página abierta)
+function tema(w){try{var d=w.document,m=d.querySelector('meta[name="theme-color"]');if(!m){m=d.createElement('meta');m.name='theme-color';d.head.appendChild(m);}m.content='#0B0B0C';}catch(e){}}
+tema(window.parent);try{tema(window.top);}catch(e){}
 // Textos fijos de Streamlit que no se pueden traducir con la configuración (cuadro para subir un respaldo)
 // Franja de Streamlit Cloud (avatar y botón rojo «Manage app», abajo a la derecha): viene de la página que envuelve la app. Se intenta ocultar; si el navegador no lo permite, no pasa nada.
 try{var top_=window.top.document;if(!top_.getElementById('m3k-sin-nube')){var st=top_.createElement('style');st.id='m3k-sin-nube';
