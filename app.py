@@ -99,6 +99,9 @@ function tema(w){try{var d=w.document,m=d.querySelector('meta[name="theme-color"
 function iconos(w){try{var d=w.document,B='https://mpaifadelaguila-arch.github.io/prestamos-m3k/iconos/';
 [['icon','icono-192.png','192x192'],['icon','icono-512.png','512x512'],['apple-touch-icon','apple-touch-icon.png','180x180']].forEach(function(x){
 var l=d.querySelector('link[data-m3k="'+x[0]+x[2]+'"]');if(l)return;l=d.createElement('link');l.rel=x[0];l.href=B+x[1];l.sizes=x[2];l.setAttribute('data-m3k',x[0]+x[2]);d.head.appendChild(l);});}catch(e){}}
+function metas(w){try{var d=w.document;[['apple-mobile-web-app-capable','yes'],['mobile-web-app-capable','yes'],['apple-mobile-web-app-title','Préstamos M3K'],['apple-mobile-web-app-status-bar-style','black']].forEach(function(x){
+var m=d.querySelector('meta[name="'+x[0]+'"]');if(!m){m=d.createElement('meta');m.name=x[0];d.head.appendChild(m);}m.content=x[1];});}catch(e){}}
+metas(window.parent);
 iconos(window.parent);
 tema(window.parent);try{tema(window.top);}catch(e){}
 // Textos fijos de Streamlit que no se pueden traducir con la configuración (cuadro para subir un respaldo)

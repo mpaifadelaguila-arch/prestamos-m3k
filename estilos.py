@@ -1455,6 +1455,21 @@ html body .stApp .st-key-tarj_entrega [class*="st-key-nc_entrega__"] button p {{
 }}
 /* Sin botones de Streamlit arriba (Fork, GitHub, menú de tres puntos, Deploy) ni franja de color; el botón para abrir/cerrar la barra lateral se queda */
 [data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], [data-testid="stMainMenu"], [data-testid="stDecoration"], [data-testid="stStatusWidget"], [data-testid="stToolbar"] a, [data-testid="stToolbar"] button:not([data-testid="stExpandSidebarButton"]) {{ display:none !important; }}
+/* Teléfono: botones fáciles de tocar (mínimo 44 px) y cifras del calendario que no se cortan */
+@media (max-width: 640px) {{
+  html body .stApp .stButton button, html body .stApp .stDownloadButton button, html body .stApp .stFormSubmitButton button {{ min-height:44px; }}
+  html body .stApp .m3k-cal .dia .m {{ font-size:.58rem; white-space:nowrap; overflow:hidden; text-overflow:clip; letter-spacing:-.02em; }}
+  html body .stApp .m3k-cal .dia {{ padding:.2rem .2rem; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"]:nth-child(1) {{ flex:1 1 0 !important; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"]:nth-child(2) {{ flex:0 0 auto !important; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"]:nth-child(3) {{ flex:0 0 auto !important; min-width:96px !important; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] .num {{ white-space:nowrap; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] button span:has(> [data-testid="stIconMaterial"]) {{ display:none; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] [data-testid="stHorizontalBlock"] {{ flex-wrap:wrap !important; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-tarj_cob_"] [data-testid="stColumn"] {{ flex:1 1 100% !important; min-width:100% !important; }}
+  html body .stApp [data-testid="stSidebar"] {{ max-width:86vw; }}
+  html body .stApp input, html body .stApp textarea {{ font-size:16px !important; }}
+}}
 </style>
 """
 
