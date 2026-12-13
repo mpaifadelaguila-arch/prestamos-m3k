@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Préstamos M3K</title>
 <meta name="theme-color" content="#0B0B0C">
-<link rel="manifest" href="manifest.webmanifest?v=11">
+<link rel="manifest" href="manifest.webmanifest?v=12">
 <link rel="icon" href="iconos/icono-192.png">
 <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -56,22 +56,25 @@
   // agrega ese mismo espacio abajo (parámetro marco=1) para que ningún botón quede escondido. Si algún día la franja
   // desaparece, poner RECORTE_PX = 0 y quitar «marco=1».
   var RECORTE_PX = 80;
-  if (instalada) {
+  function entrarEnMarco() {
     document.getElementById('pagina').style.display = 'none';
-    if (!MARCO) { location.replace(URL_APP); }
-    else {
-      document.body.className = 'app';
-      document.documentElement.style.setProperty('--recorte', RECORTE_PX + 'px');
-      var marco = document.getElementById('marco'), carga = document.getElementById('carga');
-      marco.classList.remove('oculto');
-      function listo() { carga.style.opacity = 0; setTimeout(function () { carga.style.display = 'none'; }, 300); }
-      window.addEventListener('message', function (e) { if (e.data === 'm3k-listo') listo(); });
-      document.getElementById('app').src = URL_APP + '&marco=1';
-      setTimeout(function () { document.getElementById('sinmarco').style.display = 'inline'; }, 10000);
-      setTimeout(listo, 15000);
-    }
+    document.body.className = 'app';
+    document.documentElement.style.setProperty('--recorte', RECORTE_PX + 'px');
+    var marco = document.getElementById('marco'), carga = document.getElementById('carga');
+    marco.classList.remove('oculto');
+    carga.style.display = ''; carga.style.opacity = 1;
+    function listo() { carga.style.opacity = 0; setTimeout(function () { carga.style.display = 'none'; }, 300); }
+    window.addEventListener('message', function (e) { if (e.data === 'm3k-listo') listo(); });
+    document.getElementById('app').src = URL_APP + '&marco=1';
+    setTimeout(function () { document.getElementById('sinmarco').style.display = 'inline'; }, 10000);
+    setTimeout(listo, 15000);
+  }
+  if (instalada) {
+    if (!MARCO) { document.getElementById('pagina').style.display = 'none'; location.replace(URL_APP); }
+    else entrarEnMarco();
   } else {
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    document.getElementById('entrar').addEventListener('click', function (e) { if (MARCO) { e.preventDefault(); entrarEnMarco(); } });
     var evento = null, boton = document.getElementById('instalar');
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault(); evento = e;
