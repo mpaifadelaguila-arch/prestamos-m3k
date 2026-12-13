@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Préstamos M3K</title>
 <meta name="theme-color" content="#0B0B0C">
-<link rel="manifest" href="manifest.webmanifest?v=12">
+<link rel="manifest" href="manifest.webmanifest?v=13">
 <link rel="icon" href="iconos/icono-192.png">
 <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,7 +35,7 @@
 <div id="marco" class="oculto">
   <iframe id="app" title="Préstamos M3K" allow="clipboard-write; fullscreen"
     sandbox="allow-downloads allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>
-  <div id="carga"><img src="iconos/icono-192.png" alt="M3K"><a id="sinmarco" href="https://prestamos-m3k.streamlit.app/?embed=true">Si no abre, toca aquí</a></div>
+  <div id="carga"><img src="iconos/icono-192.png" alt="M3K"><a id="sinmarco" href="https://prestamos-m3k.streamlit.app/">Si no abre, toca aquí</a></div>
 </div>
 <main id="pagina">
   <img src="iconos/icono-192.png" alt="M3K">
@@ -44,11 +44,11 @@
   <button id="instalar" class="boton oculto" type="button">Instalar app</button>
   <p id="ios">En iPhone o iPad: toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>.</p>
   <p id="ayuda" class="oculto">Si no ves el botón, abre el menú del navegador (los tres puntos) y busca <b>Instalar Préstamos M3K</b>.</p>
-  <a class="boton sec" id="entrar" href="https://prestamos-m3k.streamlit.app/?embed=true">Entrar sin instalar</a>
+  <a class="boton sec" id="entrar" href="https://prestamos-m3k.streamlit.app/">Entrar sin instalar</a>
 </main>
-<noscript><meta http-equiv="refresh" content="0; url=https://prestamos-m3k.streamlit.app/?embed=true"></noscript>
+<noscript><meta http-equiv="refresh" content="0; url=https://prestamos-m3k.streamlit.app/"></noscript>
 <script>
-  var URL_APP = 'https://prestamos-m3k.streamlit.app/?embed=true';
+  var URL_APP = 'https://prestamos-m3k.streamlit.app/';
   var instalada = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   // Para volver al comportamiento anterior (saltar a la app sin marco) basta con poner MARCO = false
   var MARCO = true;
@@ -65,7 +65,7 @@
     carga.style.display = ''; carga.style.opacity = 1;
     function listo() { carga.style.opacity = 0; setTimeout(function () { carga.style.display = 'none'; }, 300); }
     window.addEventListener('message', function (e) { if (e.data === 'm3k-listo') listo(); });
-    document.getElementById('app').src = URL_APP + '&marco=1';
+    document.getElementById('app').src = URL_APP + '?marco=1';
     setTimeout(function () { document.getElementById('sinmarco').style.display = 'inline'; }, 10000);
     setTimeout(listo, 15000);
   }
