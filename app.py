@@ -13,7 +13,16 @@ from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as componentes
 
-st.set_page_config(page_title="M3K Préstamos", page_icon=":material/payments:", layout="wide", initial_sidebar_state="auto",
+def _icono():
+    """Logo M3K como icono de la pestaña y del acceso directo (si falta el archivo, un icono genérico)."""
+    try:
+        from PIL import Image
+        return Image.open(Path(__file__).parent / "docs" / "iconos" / "icono-512.png")
+    except Exception:
+        return ":material/payments:"
+
+
+st.set_page_config(page_title="Préstamos M3K", page_icon=_icono(), layout="wide", initial_sidebar_state="auto",
                    menu_items={"Get help": None, "Report a bug": None, "About": "M3K Préstamos: control de préstamos, cobros y caja."})
 
 import calculos as calc  # noqa: E402
@@ -87,6 +96,10 @@ if(!w.document.querySelector('meta[http-equiv="content-language"]')){var m=w.doc
 es(window);es(window.parent);try{es(window.top);}catch(e){}
 // Color de la barra de título de la ventana instalada: oscuro, igual que la app (Chrome/Edge usan el de la página abierta)
 function tema(w){try{var d=w.document,m=d.querySelector('meta[name="theme-color"]');if(!m){m=d.createElement('meta');m.name='theme-color';d.head.appendChild(m);}m.content='#0B0B0C';}catch(e){}}
+function iconos(w){try{var d=w.document,B='https://mpaifadelaguila-arch.github.io/prestamos-m3k/iconos/';
+[['icon','icono-192.png','192x192'],['icon','icono-512.png','512x512'],['apple-touch-icon','apple-touch-icon.png','180x180']].forEach(function(x){
+var l=d.querySelector('link[data-m3k="'+x[0]+x[2]+'"]');if(l)return;l=d.createElement('link');l.rel=x[0];l.href=B+x[1];l.sizes=x[2];l.setAttribute('data-m3k',x[0]+x[2]);d.head.appendChild(l);});}catch(e){}}
+iconos(window.parent);
 tema(window.parent);try{tema(window.top);}catch(e){}
 // Textos fijos de Streamlit que no se pueden traducir con la configuración (cuadro para subir un respaldo)
 // Franja de Streamlit Cloud (avatar y botón rojo «Manage app», abajo a la derecha): viene de la página que envuelve la app. Se intenta ocultar; si el navegador no lo permite, no pasa nada.
