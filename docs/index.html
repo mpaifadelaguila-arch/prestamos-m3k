@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Préstamos M3K</title>
 <meta name="theme-color" content="#0B0B0C">
-<link rel="manifest" href="manifest.webmanifest?v=13">
+<link rel="manifest" href="manifest.webmanifest?v=14">
 <link rel="icon" href="iconos/icono-192.png">
 <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -51,7 +51,7 @@
   var URL_APP = 'https://prestamos-m3k.streamlit.app/';
   var instalada = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   // Para volver al comportamiento anterior (saltar a la app sin marco) basta con poner MARCO = false
-  var MARCO = true;
+  var MARCO = false;
   // La franja «Built with Streamlit / Fullscreen» de Streamlit Cloud mide unos 46 px. Se recortan 80 px (más que la franja, para cualquier zoom) y la app
   // agrega ese mismo espacio abajo (parámetro marco=1) para que ningún botón quede escondido. Si algún día la franja
   // desaparece, poner RECORTE_PX = 0 y quitar «marco=1».
@@ -70,8 +70,17 @@
     setTimeout(listo, 15000);
   }
   if (instalada) {
-    if (!MARCO) { document.getElementById('pagina').style.display = 'none'; location.replace(URL_APP); }
-    else entrarEnMarco();
+    if (!MARCO) {
+      // Protección contra bucles: si ya se redirigió 3 veces en el último minuto, se queda en esta página
+      var h = [];
+      try { h = JSON.parse(sessionStorage.getItem('m3k-saltos') || '[]').filter(function (t) { return Date.now() - t < 60000; }); } catch (e) {}
+      if (h.length < 3) {
+        h.push(Date.now());
+        try { sessionStorage.setItem('m3k-saltos', JSON.stringify(h)); } catch (e) {}
+        document.getElementById('pagina').style.display = 'none';
+        location.replace(URL_APP);
+      }
+    } else entrarEnMarco();
   } else {
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
     document.getElementById('entrar').addEventListener('click', function (e) { if (MARCO) { e.preventDefault(); entrarEnMarco(); } });
