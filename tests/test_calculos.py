@@ -424,3 +424,9 @@ def test_fin_de_mes_domingo_se_cobra_el_sabado_y_no_pasa_al_mes_siguiente():
     assert c[0]["vence"] == "2027-01-30"
     # «mismo día» sigue pasando los domingos al lunes
     assert calc.fechas_vencimiento("mensual", date(2026, 12, 6), meses=1) == [date(2027, 1, 6)]
+
+
+def test_fin_de_mes_sabado_30_con_domingo_31_no_vence_el_dia_de_la_entrega():
+    # entregado el sábado 30/05/2026 (el 31 es domingo): el tramo de 1 día se cobra el lunes 1/06, no el mismo sábado
+    c = calc.generar_cronograma(100, 20, "mensual", date(2026, 5, 30), meses=1, fin_de_mes=True)
+    assert [q["vence"] for q in c] == ["2026-06-01", "2026-06-30"]

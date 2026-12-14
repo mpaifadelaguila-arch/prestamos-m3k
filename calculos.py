@@ -128,7 +128,10 @@ def cronograma_mensual_fin_de_mes(monto, tasa_pct, fecha_desembolso, meses: int)
     cuotas, dias_tramo = [], (ultimo_dia_mes(f0) - f0).days
     if f0.day >= DIA_LIMITE_PRORRATEO and dias_tramo > 0:
         tramo_c = int((Decimal(interes_mes_c) * dias_tramo / DIAS_BASE_MES).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
-        cuotas.append({"n": 1, "vence": fin_de_mes_cobrable(ultimo_dia_mes(f0)).isoformat(), "monto": de_centimos(tramo_c),
+        vence_tramo = fin_de_mes_cobrable(ultimo_dia_mes(f0))
+        if vence_tramo <= f0:  # sábado 30 con el 31 domingo: el sábado ya es el día de la entrega, así que se cobra el lunes
+            vence_tramo = trasladar_domingo(ultimo_dia_mes(f0))
+        cuotas.append({"n": 1, "vence": vence_tramo.isoformat(), "monto": de_centimos(tramo_c),
                        "capital": 0.0, "dias": dias_tramo})
     for i in range(1, meses + 1):
         ultimo = i == meses
