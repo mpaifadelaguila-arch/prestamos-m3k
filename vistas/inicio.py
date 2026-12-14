@@ -109,6 +109,7 @@ def mostrar() -> None:
                         f'<small style="color:{ui.TEXTO_SUAVE}">Préstamo {pr["numero"]:04d} · {ui.esc(comun.nombre_modalidad(pr["modalidad"]))}</small>', unsafe_allow_html=True)
                     c_monto.markdown(f'<div class="num cob-monto">{ui.soles(fila["vencido"] + fila["hoy"])}</div>', unsafe_allow_html=True)
                     if c_cobrar.button("Cobrar", key=f"cobrar_{i}_{pr['id']}", use_container_width=True, type="primary"):
+                        cobros.reiniciar(pr["id"])
                         cobros.ventana(pr["id"])
                     enlace = compartir.enlace_chat(
                         compartir.telefono_wa(fila["cliente"].get("telefono")),
@@ -133,6 +134,7 @@ def mostrar() -> None:
                         m_col.markdown(f'<b class="num">{ui.soles(x["monto"])}</b>', unsafe_allow_html=True)
                         if b_col.button("Adelantar", key=f"adel_{x['prestamo_id']}_{d['fecha'].isoformat()}", use_container_width=True,
                                         help=f"Cobrar por adelantado a {x['cliente']}"):
-                            cobros.ventana(x["prestamo_id"])
+                            cobros.reiniciar(x["prestamo_id"])
+                            cobros.ventana_adelanto(x["prestamo_id"], d["fecha"].isoformat())
 
     resumen.tablero(db, hoy)  # el tablero va al final: lo del día (cobranza y próximos cobros) queda justo bajo la banda
