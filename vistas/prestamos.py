@@ -13,15 +13,69 @@ from vistas import comun, recibos
 FILTROS = {"Todos": None, "Al día": "vigente", "Vencidos": "vencido", "Cancelados": "cancelado", "Anulados": "anulado"}
 
 
-def _proxima(ev: dict) -> str:
-    prox = ev["proxima"]
-    return f"{ui.soles(prox['saldo'])} · {ui.fecha_dia(prox['vence'])}" if prox else "—"
+ORDEN_ESTADO = {"vencido": 0, "vigente": 1, "cancelado": 2, "anulado": 3}
+
+
+def _resumen(db: dict, evals: dict) -> None:
+    """Dos cifras para decidir de un vistazo: lo que falta cobrar y, aparte, lo que ya está atrasado."""
+    activos = [evals[p["id"]] for p in db["prestamos"] if evals[p["id"]]["estado"] in ("vigente", "vencido")]
+    por_cobrar = round(sum(ev["saldo"] for ev in activos), 2)
+    vencido = round(sum(ev["vencido"] for ev in activos), 2)
+    n_venc = sum(1 for ev in activos if ev["estado"] == "vencido")
+    nota_venc = f"{n_venc} crédito(s) con cuotas atrasadas" if vencido else "Nada atrasado"
+    st.markdown(
+        f'<div class="m3k-pfres"><div><small>Por cobrar</small><b>{ui.soles(por_cobrar)}</b><span class="nota">{len(activos)} crédito(s) activo(s)</span></div>'
+        f'<div class="{"malo" if vencido else ""}"><small>Vencido</small><b>{ui.soles(vencido)}</b><span class="nota">{nota_venc}</span></div></div>',
+        unsafe_allow_html=True)
+
+
+def _tabla_cuotas(cuotas: list[dict]) -> str:
+    filas = []
+    for c in cuotas:
+        extra = ""
+        if c["estado"] == "vencida" and c["atraso"]:
+            extra = f' · {c["atraso"]} d'
+        elif c["estado"] == "parcial":
+            extra = f' · pagó {ui.soles(c["pagado"])}'
+        filas.append(f'<tr class="{c["estado"]}"><td>{c["n"]}</td><td>{ui.esc(ui.fecha_dia(c["vence"]))}</td>'
+                     f'<td class="n">{ui.soles(c["monto"])}</td><td>{ui.chip_cuota(c["estado"])}{ui.esc(extra)}</td></tr>')
+    return f'<table><thead><tr><th>N.º</th><th>Vence</th><th class="n">Cuota</th><th>Estado</th></tr></thead><tbody>{"".join(filas)}</tbody></table>'
+
+
+def _fila(db: dict, p: dict, ev: dict, abierta: bool) -> str:
+    """Un crédito en una fila compacta: cuántas cuotas van, cuánto falta, cuándo toca y si hay atraso. Se abre para ver cada cuota."""
+    estado, cuotas = ev["estado"], ev["cuotas"]
+    total = len(cuotas)
+    pagadas = sum(1 for c in cuotas if c["estado"] == "pagada")
+    color = ui.TONOS[ui.ESTADOS_PRESTAMO[estado][1]]
+    if estado == "anulado":
+        progreso = '<span>Crédito anulado</span>'
+        prox = "Sin cobros pendientes"
+    else:
+        progreso = f'<span><b>{pagadas} de {total}</b> pagadas</span>{ui.barra(ev["avance"])}'
+        prox = "Todo cobrado" if estado == "cancelado" else (
+            f'Faltan {total - pagadas} · próxima: {ui.fecha_dia(ev["proxima"]["vence"])} · {ui.soles(ev["proxima"]["saldo"])}' if ev["proxima"] else "—")
+    atraso = ""
+    if ev["vencido"]:
+        venc = [c for c in cuotas if c["estado"] == "vencida"]
+        atraso = (f'<div class="atraso">{len(venc)} vencida(s) · hasta {max(c["atraso"] for c in venc)} días · '
+                  f'{ui.soles(ev["vencido"])}</div>')
+    info = (f'Entregado el {ui.fecha_txt(p["fecha_desembolso"])} en {p["entrega"]} · folio {p["folio_desembolso"]} · '
+            f'interés {comun.texto_interes(p)} · prestado {ui.soles(p["monto"])}')
+    return (f'<details class="m3k-pf"{" open" if abierta else ""} style="--c:{color}"><summary>'
+            f'<div class="quien"><b>{ui.esc(comun.nombre_cliente(db, p["cliente_id"]))}</b><small>N.º {p["numero"]:04d} · {ui.esc(comun.descripcion_credito(p))}</small></div>'
+            f'{ui.chip_prestamo(estado)}'
+            f'<div class="cuotas">{progreso}</div>'
+            f'<div class="saldo">Saldo <b class="num">{ui.soles(ev["saldo"])}</b></div>'
+            f'<div class="prox">{ui.esc(prox)}</div>{atraso}</summary>'
+            f'<div class="det"><div class="info">{ui.esc(info)}</div>{_tabla_cuotas(cuotas)}</div></details>')
 
 
 def _cartera(db: dict, evals: dict) -> None:
     if not db["prestamos"]:
         ui.vacio("Aún no hay créditos", "Crea el primero con el botón «Nuevo préstamo».", "💰")
         return
+    _resumen(db, evals)
     # filtros con su conteo: sirven también de resumen de la cartera
     # «Todos» no incluye los anulados: quedan aparte, en su propia pestaña «Anulados»
     conteo = {k: sum(1 for p in db["prestamos"]
@@ -33,7 +87,7 @@ def _cartera(db: dict, evals: dict) -> None:
     buscar = st.text_input("Buscar cliente", placeholder="Buscar por nombre del cliente", key="buscar_prestamo", label_visibility="collapsed").strip().lower()
 
     lista = []
-    for p in sorted(db["prestamos"], key=lambda x: x["numero"]):
+    for p in db["prestamos"]:
         if FILTROS[filtro] and evals[p["id"]]["estado"] != FILTROS[filtro]:
             continue
         if not FILTROS[filtro] and evals[p["id"]]["estado"] == "anulado":
@@ -45,46 +99,23 @@ def _cartera(db: dict, evals: dict) -> None:
         ui.vacio("Sin créditos con ese filtro", "Cambia el estado o borra la búsqueda para ver más.", "🔍")
         return
 
-    sel_actual = st.session_state.get("prestamo_sel")
-    tarjetas = []
-    for p in lista:
+    # lo más urgente arriba: vencidos, luego los que vencen antes, después cancelados y anulados
+    def urgencia(p: dict):
         ev = evals[p["id"]]
-        pend = "—" if not ev["proxima"] else f"{ui.soles(ev['proxima']['saldo'])} · {ui.fecha_dia(ev['proxima']['vence'])}"
-        tarjetas.append(
-            f'<div class="m3k-cred{" sel" if p["id"] == sel_actual else ""}">'
-            f'<div class="cab"><b>{ui.esc(comun.nombre_cliente(db, p["cliente_id"]))}</b>{ui.chip_prestamo(ev["estado"])}</div>'
-            f'<div class="sub">Préstamo {p["numero"]:04d} · {ui.esc(comun.descripcion_credito(p))}</div>'
-            f'<div class="saldo"><small>Saldo</small><span class="num">{ui.soles(ev["saldo"])}</span></div>'
-            f'{ui.barra(ev["avance"])}'
-            f'<div class="pie"><span>Próxima cuota</span><b class="num">{ui.esc(pend)}</b></div>'
-            f'<div class="pie"><span>Prestado {ui.soles(p["monto"])}</span><span>{ui.fecha_txt(p["fecha_desembolso"])}</span></div>'
-            f'</div>')
-    st.markdown(f'<div class="m3k-creds">{"".join(tarjetas)}</div>', unsafe_allow_html=True)
-    with st.expander("Ver tabla completa", icon=":material/table_rows:"):
-        ui.tabla(
-            ["N.º", "Cliente", "Modalidad", "Desembolso", "Capital", "Próxima cuota", "Cobrado", "Saldo", "Estado"],
-            [[f"{p['numero']:04d}", comun.nombre_cliente(db, p["cliente_id"]),
-              comun.descripcion_credito(p), ui.fecha_txt(p["fecha_desembolso"]),
-              ui.soles(p["monto"]), _proxima(evals[p["id"]]), ui.barra(evals[p["id"]]["avance"]), ui.soles(evals[p["id"]]["saldo"]),
-              ui.chip_prestamo(evals[p["id"]]["estado"])] for p in lista],
-            numericas=(4, 7), sin_corte=(0, 1, 3, 5), etiqueta="Cartera de créditos", apilar=True,
-        )
+        prox = ev["proxima"]["vence"] if ev["proxima"] and ev["estado"] in ("vigente", "vencido") else None
+        return (ORDEN_ESTADO.get(ev["estado"], 9), prox is None, prox or "", p["numero"])
+    lista.sort(key=urgencia)
 
+    sel_actual = st.session_state.get("prestamo_sel")
+    st.markdown(f'<div class="m3k-pfs">{"".join(_fila(db, p, evals[p["id"]], p["id"] == sel_actual) for p in lista)}</div>', unsafe_allow_html=True)
+    st.caption("Toca un crédito para ver sus cuotas.")
 
-    st.subheader("Detalle del crédito", anchor=False)
+    st.subheader("Acciones del crédito", anchor=False)
     ids = [p["id"] for p in lista]
     if st.session_state.get("prestamo_sel") not in ids:
         st.session_state.pop("prestamo_sel", None)
     sel = st.selectbox("Crédito", ids, format_func=lambda i: comun.etiqueta_prestamo(db, ops.buscar(db["prestamos"], i)), key="prestamo_sel", label_visibility="collapsed")
-    p, ev = ops.buscar(db["prestamos"], sel), evals[sel]
-
-    # lo que ya está en la tabla (capital, total, cobrado, saldo) no se repite: aquí va lo que la tabla no dice
-    st.markdown(g.panel(f"Préstamo {p['numero']:04d} · {comun.nombre_cliente(db, p['cliente_id'])}",
-                        g.avance(ev["pagado"], p["total"], detalle="del total a pagar" + (f" · {ui.soles(ev['vencido'])} vencido" if ev["vencido"] else "")),
-                        f"Entregado el {ui.fecha_txt(p['fecha_desembolso'])} en {p['entrega']} · folio {p['folio_desembolso']} · "
-                        + f"interés {comun.texto_interes(p)}"), unsafe_allow_html=True)
-    st.markdown(g.cuotas(ev["cuotas"]), unsafe_allow_html=True)
-    st.markdown('<div style="height:.6rem"></div>', unsafe_allow_html=True)
+    ev = evals[sel]
 
     if st.button("Ver recibo del desembolso", icon=":material/receipt_long:"):
         recibos.ventana(sel)
