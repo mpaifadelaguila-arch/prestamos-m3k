@@ -106,7 +106,7 @@ def mostrar() -> None:
                         if st.button("Cobrar", key=f"cobrar_{i}_{pr['id']}", icon=":material/payments:", use_container_width=True):
                             cobros.ventana(pr["id"])
                     if enlace:
-                        b_wa.markdown(f'<a class="m3k-recordar" href="{ui.esc(enlace)}" target="_blank" rel="noopener">Recordar por WhatsApp</a>', unsafe_allow_html=True)
+                        b_wa.markdown(f'<a class="m3k-recordar" href="{ui.esc(enlace)}" target="_blank" rel="noopener noreferrer">Recordar por WhatsApp</a>', unsafe_allow_html=True)
             if len(cola) > 6:
                 st.caption(f"Mostrando 6 de {len(cola)}. El detalle completo está en «Préstamos».")
         with c_prox:
