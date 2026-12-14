@@ -119,19 +119,18 @@ def _cartera(db: dict, evals: dict) -> None:
 
     if st.button("Ver recibo del desembolso", icon=":material/receipt_long:"):
         recibos.ventana(sel)
-    if ev["estado"] != "anulado":
-        with st.expander("Anular este crédito"):
-            st.caption("Solo se puede anular si no tiene cobros vigentes. El dinero vuelve a la caja y el folio queda registrado.")
-            motivo = st.text_input("Motivo de la anulación", key=f"mot_anul_{sel}")
-            if st.button("Anular crédito", key=f"anul_{sel}"):
-                try:
-                    ops.anular_prestamo(db, sel, motivo)
-                except ValueError as e:
-                    st.error(str(e))
-                else:
-                    datos.guardar(db)
-                    ui.avisar("ok", "Crédito anulado.")
-                    st.rerun()
+    with st.expander("Eliminar este crédito"):
+        st.caption("Se borra por completo y no deja registro; la numeración se ajusta sola. Solo se puede si no tiene cobros vigentes.")
+        if st.button("Eliminar crédito", key=f"elim_{sel}"):
+            try:
+                ops.eliminar_prestamo(db, sel)
+            except ValueError as e:
+                st.error(str(e))
+            else:
+                st.session_state.pop("prestamo_sel", None)
+                datos.guardar(db)
+                ui.avisar("ok", "Crédito eliminado.")
+                st.rerun()
 
 
 MONTOS_RAPIDOS = (100, 200, 300, 400, 500, 600, 700, 800, 900, 1000)
@@ -314,6 +313,8 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
 
 def mostrar() -> None:
     db = datos.cargar()
+    if ops.eliminar_anulados(db):  # limpieza de los créditos que ya estaban anulados
+        datos.guardar(db)
     hoy = calc.hoy()
     evals = calc.evaluar_cartera(db, hoy)
     ui.encabezado("Préstamos", f"{sum(1 for p in db['prestamos'] if evals[p['id']]['estado'] != 'anulado')} crédito(s) registrado(s)")

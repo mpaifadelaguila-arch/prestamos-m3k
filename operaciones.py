@@ -163,6 +163,37 @@ def anular_prestamo(db: dict, prestamo_id: str, motivo: str, hoy_=None) -> dict:
     return prestamo
 
 
+def _quitar_prestamos(db: dict, ids: set) -> int:
+    """Borra por completo los créditos indicados (y sus cobros anulados), limpia su rastro y vuelve a numerar el resto sin huecos."""
+    if not ids:
+        return 0
+    borrados = [p for p in db["prestamos"] if p["id"] in ids]
+    textos = {f"Préstamo {p['numero']:04d}" for p in borrados}
+    db["prestamos"] = [p for p in db["prestamos"] if p["id"] not in ids]
+    db["pagos"] = [p for p in db["pagos"] if p["prestamo_id"] not in ids]
+    db["auditoria"] = [a for a in db["auditoria"]
+                       if not (a["accion"] in ("Crédito creado", "Crédito anulado") and any(a["detalle"].startswith(t) for t in textos))]
+    for i, p in enumerate(sorted(db["prestamos"], key=lambda x: x["numero"]), start=1):
+        p["numero"] = i  # el correlativo cuenta solo los créditos que existen
+    db["contadores"]["prestamo"] = len(db["prestamos"])
+    return len(borrados)
+
+
+def eliminar_prestamo(db: dict, prestamo_id: str) -> None:
+    """Elimina un crédito para siempre (no deja registro). Solo si no tiene cobros vigentes."""
+    prestamo = buscar(db["prestamos"], prestamo_id)
+    if not prestamo:
+        raise ValueError("El préstamo no existe.")
+    if any(p["prestamo_id"] == prestamo_id and not p.get("anulado") for p in db["pagos"]):
+        raise ValueError("Tiene cobros registrados: anúlalos primero en Recibos.")
+    _quitar_prestamos(db, {prestamo_id})
+
+
+def eliminar_anulados(db: dict) -> int:
+    """Borra de una vez los créditos que ya estaban anulados; devuelve cuántos eran."""
+    return _quitar_prestamos(db, {p["id"] for p in db["prestamos"] if p.get("anulado")})
+
+
 # ───────────────────────── cobros ─────────────────────────
 
 def registrar_pago(db: dict, prestamo_id: str, fecha_pago, monto: float, metodo: str = "Efectivo",
