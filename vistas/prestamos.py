@@ -10,7 +10,7 @@ import graficos as g
 import operaciones as ops
 from vistas import comun, recibos
 
-FILTROS = {"Todos": None, "Al día": "vigente", "Vencidos": "vencido", "Cancelados": "cancelado", "Anulados": "anulado"}
+FILTROS = {"Todos": None, "Al día": "vigente", "Vencidos": "vencido", "Cancelados": "cancelado"}
 
 
 ORDEN_ESTADO = {"vencido": 0, "vigente": 1, "cancelado": 2, "anulado": 3}
@@ -77,7 +77,7 @@ def _cartera(db: dict, evals: dict) -> None:
         return
     _resumen(db, evals)
     # filtros con su conteo: sirven también de resumen de la cartera
-    # «Todos» no incluye los anulados: quedan aparte, en su propia pestaña «Anulados»
+    # los créditos anulados no se muestran en esta pantalla (siguen guardados en el registro)
     conteo = {k: sum(1 for p in db["prestamos"]
                      if (evals[p["id"]]["estado"] != "anulado" if v is None else evals[p["id"]]["estado"] == v)) for k, v in FILTROS.items()}
     visibles = [k for k in FILTROS if k == "Todos" or conteo[k]]
@@ -316,14 +316,14 @@ def mostrar() -> None:
     db = datos.cargar()
     hoy = calc.hoy()
     evals = calc.evaluar_cartera(db, hoy)
-    ui.encabezado("Préstamos", f"{len(db['prestamos'])} crédito(s) registrado(s)")
+    ui.encabezado("Préstamos", f"{sum(1 for p in db['prestamos'] if evals[p['id']]['estado'] != 'anulado')} crédito(s) registrado(s)")
 
     destino = st.session_state.pop("_vista_prestamos", None)
     if destino:
         st.session_state["vista_prestamos"] = destino
     # primero el nuevo préstamo (lo que más se hace); después la lista y el detalle de los préstamos
     vista = nav.pestanas(["Nuevo crédito", "Cartera"], "vista_prestamos",
-                         etiquetas={"Nuevo crédito": "Nuevo préstamo", "Cartera": f"Mis préstamos ({len(db['prestamos'])})"},
+                         etiquetas={"Nuevo crédito": "Nuevo préstamo", "Cartera": f"Mis préstamos ({sum(1 for p in db['prestamos'] if evals[p['id']]['estado'] != 'anulado')})"},
                          iconos={"Nuevo crédito": ":material/add_circle:", "Cartera": ":material/list_alt:"})
     st.divider()
     if vista == "Cartera":
