@@ -1470,6 +1470,38 @@ html body .stApp .st-key-tarj_entrega [class*="st-key-nc_entrega__"] button p {{
   html body .stApp [data-testid="stSidebar"] {{ max-width:86vw; }}
   html body .stApp input, html body .stApp textarea {{ font-size:16px !important; }}
 }}
+
+/* Mis préstamos: resumen arriba y una fila compacta por crédito (se abre para ver las cuotas en tabla) */
+.m3k-pfres {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; margin:.2rem 0 .9rem; }}
+.m3k-pfres > div {{ background:#141516; border:1px solid #25282A; border-radius:12px; padding:.6rem .85rem; }}
+.m3k-pfres small {{ display:block; color:#8E949A; font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; }}
+.m3k-pfres b {{ display:block; font-size:1.45rem; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }}
+.m3k-pfres .nota {{ color:#8E949A; font-size:.75rem; }}
+.m3k-pfres .malo {{ border-color:rgba(255,122,107,.55); }} .m3k-pfres .malo b {{ color:#FF7A6B; }}
+.m3k-pfs {{ display:flex; flex-direction:column; gap:.5rem; margin:.4rem 0 1rem; }}
+.m3k-pf {{ background:#141516; border:1px solid #25282A; border-left:4px solid var(--c, #4A4A4F); border-radius:12px; }}
+.m3k-pf[open] {{ border-color:#3A3F32; border-left-color:var(--c, #4A4A4F); }}
+.m3k-pf summary {{ list-style:none; cursor:pointer; padding:.6rem .8rem; display:grid; gap:.3rem .8rem; grid-template-columns:minmax(0,1fr) auto; align-items:center; }}
+.m3k-pf summary::-webkit-details-marker {{ display:none; }}
+.m3k-pf .quien {{ min-width:0; }}
+.m3k-pf .quien b {{ display:block; font-size:1rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }}
+.m3k-pf .quien small {{ display:block; color:#8E949A; font-size:.76rem; }}
+.m3k-pf .cuotas {{ display:flex; align-items:center; gap:.55rem; font-size:.84rem; color:#C9CDD1; }}
+.m3k-pf .cuotas .m3k-barra {{ flex:1; min-width:50px; max-width:140px; }}
+.m3k-pf .saldo {{ text-align:right; font-size:.8rem; color:#8E949A; }} .m3k-pf .saldo b {{ color:#F4F4F2; font-size:1rem; }}
+.m3k-pf .prox {{ grid-column:1 / -1; font-size:.8rem; color:#9AA0A6; }}
+.m3k-pf .atraso {{ grid-column:1 / -1; font-size:.8rem; font-weight:600; color:#FF7A6B; }}
+.m3k-pf .det {{ border-top:1px solid #25282A; padding:.55rem .8rem .7rem; }}
+.m3k-pf .info {{ color:#8E949A; font-size:.78rem; margin-bottom:.45rem; }}
+.m3k-pf table {{ width:100%; border-collapse:collapse; font-size:.84rem; }}
+.m3k-pf th {{ text-align:left; color:#8E949A; font-weight:600; font-size:.7rem; letter-spacing:.05em; text-transform:uppercase; padding:.25rem .3rem; }}
+.m3k-pf td {{ padding:.34rem .3rem; border-top:1px solid #25282A; white-space:nowrap; }}
+.m3k-pf th.n, .m3k-pf td.n {{ text-align:right; font-variant-numeric:tabular-nums; }}
+.m3k-pf tr.vencida td {{ background:rgba(255,122,107,.07); }}
+@media (min-width: 900px) {{
+  .m3k-pf summary {{ grid-template-columns:minmax(0,2fr) auto minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.5fr); }}
+  .m3k-pf .saldo {{ text-align:left; }} .m3k-pf .prox {{ grid-column:auto; }}
+}}
 </style>
 """
 
