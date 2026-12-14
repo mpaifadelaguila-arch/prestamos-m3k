@@ -688,8 +688,6 @@ html body .stApp [class*="st-key-barra_movil"] {{ display:none !important; }}
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_cuando__"]) > [data-testid="stColumn"],
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-mp_"]) > [data-testid="stColumn"],
   html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-vc_"]) > [data-testid="stColumn"] {{ min-width:0 !important; width:auto !important; flex:1 1 0 !important; }}
-  html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_rapido_"]) {{ flex-direction:row !important; flex-wrap:wrap !important; gap:.4rem !important; }}
-  html body .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [class*="st-key-nc_rapido_"]) > [data-testid="stColumn"] {{ min-width:0 !important; width:auto !important; flex:1 1 30% !important; }}
   html body .stApp [class*="st-key-nc_"] button p, html body .stApp [class*="st-key-mp_"] button p, html body .stApp [class*="st-key-vc_"] button p {{ font-size:.8rem !important; white-space:normal; }}
   html body .stApp [class*="st-key-ficha_"] {{ margin-bottom:.8rem; }}
   html body .stApp [data-testid="stColumn"]:has([class*="st-key-cobro_resumen"]) {{ order:-1; }}
@@ -1493,14 +1491,32 @@ html body .stApp .st-key-tarj_entrega [class*="st-key-nc_entrega__"] button p {{
 .m3k-pf .atraso {{ grid-column:1 / -1; font-size:.8rem; font-weight:600; color:#FF7A6B; }}
 .m3k-pf .det {{ border-top:1px solid #25282A; padding:.55rem .8rem .7rem; }}
 .m3k-pf .info {{ color:#8E949A; font-size:.78rem; margin-bottom:.45rem; }}
-.m3k-pf table {{ width:100%; border-collapse:collapse; font-size:.84rem; }}
-.m3k-pf th {{ text-align:left; color:#8E949A; font-weight:600; font-size:.7rem; letter-spacing:.05em; text-transform:uppercase; padding:.25rem .3rem; }}
-.m3k-pf td {{ padding:.34rem .3rem; border-top:1px solid #25282A; white-space:nowrap; }}
-.m3k-pf th.n, .m3k-pf td.n {{ text-align:right; font-variant-numeric:tabular-nums; }}
+.m3k-pf table, .m3k-tcuo table {{ width:100%; border-collapse:collapse; font-size:.84rem; }}
+.m3k-pf th, .m3k-tcuo th {{ text-align:left; color:#8E949A; font-weight:600; font-size:.7rem; letter-spacing:.05em; text-transform:uppercase; padding:.25rem .3rem; }}
+.m3k-pf td, .m3k-tcuo td {{ padding:.34rem .3rem; border-top:1px solid #25282A; white-space:nowrap; }}
+.m3k-pf th.n, .m3k-pf td.n, .m3k-tcuo th.n, .m3k-tcuo td.n {{ text-align:right; font-variant-numeric:tabular-nums; }}
 .m3k-pf tr.vencida td {{ background:rgba(255,122,107,.07); }}
 @media (min-width: 900px) {{
   .m3k-pf summary {{ grid-template-columns:minmax(0,2fr) auto minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.5fr); }}
   .m3k-pf .saldo {{ text-align:left; }} .m3k-pf .prox {{ grid-column:auto; }}
+}}
+/* Nuevo préstamo: interés fijo, montos en cuadrícula pareja, cronograma en tabla y resumen legible */
+.m3k-fijo {{ display:inline-block; margin:.1rem 0 .55rem; padding:.2rem .7rem; border-radius:999px; background:rgba(184,245,58,.1); border:1px solid rgba(184,245,58,.35); color:#C9CDD1; font-size:.82rem; }}
+.m3k-fijo b {{ color:#B8F53A; }}
+html body .stApp .st-key-montos [data-testid="stHorizontalBlock"] {{ flex-direction:row !important; flex-wrap:nowrap !important; gap:.4rem !important; margin-bottom:.4rem; }}
+html body .stApp .st-key-montos [data-testid="stColumn"] {{ flex:1 1 0 !important; min-width:0 !important; width:auto !important; }}
+html body .stApp .st-key-montos button {{ min-height:44px; height:44px; padding:0 !important; width:100%; }}
+html body .stApp .st-key-montos button p {{ white-space:nowrap !important; font-size:clamp(.7rem,1.5vw,.9rem) !important; font-weight:600; margin:0; letter-spacing:-.01em; }}
+html body .stApp .st-key-montos button[kind="primary"] {{ background:#B8F53A !important; border-color:#B8F53A !important; }}
+html body .stApp .st-key-montos button[kind="primary"] p {{ color:#0A1A05 !important; }}
+html body .stApp .st-key-nc_modalidad__2 button {{ opacity:.7; }}
+html body .stApp .st-key-nc_modalidad__2 button[kind="primary"] {{ opacity:1; }}
+.m3k-tcuo {{ margin:.2rem 0 .3rem; }}
+.m3k-tcuo td small {{ color:#8E949A; font-size:.72rem; }}
+html body .stApp .m3k-recibo.sim .fila small {{ color:#B5BBC1 !important; }}
+@media (max-width: 640px) {{
+  html body .stApp .m3k-modvista {{ grid-template-columns:1fr; }}
+  html body .stApp .m3k-modvista .m3k-giro {{ display:none; }}
 }}
 </style>
 """

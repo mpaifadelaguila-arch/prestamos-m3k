@@ -6,7 +6,6 @@ import calculos as calc
 import datos
 import estilos as ui
 import navegacion as nav
-import graficos as g
 import operaciones as ops
 from vistas import comun, recibos
 
@@ -134,7 +133,8 @@ def _cartera(db: dict, evals: dict) -> None:
 
 
 MONTOS_RAPIDOS = (100, 200, 300, 400, 500, 600, 700, 800, 900, 1000)
-CLAVES_NUEVO = ("nc_monto", "nc_tasa", "nc_modalidad", "nc_meses", "nc_cuando", "nc_fecha", "nc_entrega", "nc_forzar")
+MONTO_MAXIMO = 1000.0
+CLAVES_NUEVO = ("nc_monto", "nc_modalidad", "nc_meses", "nc_cuando", "nc_fecha", "nc_entrega", "nc_forzar")
 
 
 def _poner_monto(valor: float) -> None:
@@ -152,7 +152,7 @@ ICONOS_MODALIDAD = {"diario": ":material/today:", "semanal": ":material/date_ran
 def _tarjeta_modalidad(clave: str, monto: float, tasa: float) -> str:
     """Detalle de la modalidad elegida, con un ejemplo calculado sobre el monto escrito."""
     datos = {
-        "diario": ("📅", "Lunes a sábado", ["24 cuotas, una por día de trabajo", f"{tasa:g} % en total", "Los domingos no se cuentan"]),
+        "diario": ("📅", "Lunes a sábado", ["24 cuotas, una por día", f"{tasa:g} % en total", "Los domingos no se cuentan"]),
         "semanal": ("🗓️", "Cada 7 días", ["4 cuotas semanales", f"{tasa:g} % en total", "Cuotas iguales"]),
         "mensual": ("🌙", "De 1 a 3 meses", [f"{tasa:g} % por mes", "Solo interés; el capital va en la última cuota", "Se elige al entregar"]),
     }
@@ -168,12 +168,9 @@ def _tarjeta_modalidad(clave: str, monto: float, tasa: float) -> str:
 
 
 def _modalidades(monto: float, tasa: float) -> str:
-    """Las tres modalidades en una fila de botones y, debajo, la imagen que cambia según la elegida junto a su detalle.
-
-    Antes los botones flotaban alrededor de la imagen con posiciones fijas y, en pantallas medianas, se salían de la
-    tarjeta o quedaban tapados por el detalle. Ahora la fila de botones y el bloque de abajo se adaptan al ancho.
-    """
-    opciones = calc.modalidades_ofrecidas()
+    """Semanal y mensual primero (las que se usan); Diario queda al final, más discreto. Debajo, la imagen animada y el detalle de la elegida."""
+    ofrecidas = calc.modalidades_ofrecidas()
+    opciones = [k for k in ("semanal", "mensual", "diario") if k in ofrecidas]
     elegida = nav.pestanas(opciones, "nc_modalidad", etiquetas={k: calc.MODALIDADES[k]["nombre"] for k in opciones},
                            iconos=ICONOS_MODALIDAD, ancho_completo=True)
     foto = ui.foto_src(FOTOS_MODALIDAD.get(elegida, ""))
@@ -183,6 +180,18 @@ def _modalidades(monto: float, tasa: float) -> str:
                 f'<div class="puntos"><i></i><i></i><i></i></div>{centro}</div>{_tarjeta_modalidad(elegida, monto, tasa)}</div>',
                 unsafe_allow_html=True)
     return elegida
+
+
+def _tabla_cronograma(plan: list[dict], mensual: bool) -> str:
+    """Cuándo se cobra, en tabla (el mismo formato que las cuotas de Mis préstamos)."""
+    filas = []
+    for q in plan:
+        nota = ""
+        if mensual and len(plan) > 1:
+            nota = f'<br><small>{"interés y capital" if q.get("capital") else "solo interés"}</small>'
+        filas.append(f'<tr><td>{q["n"]}</td><td>{ui.esc(ui.fecha_dia(q["vence"]))}</td><td class="n">{ui.soles(q["monto"])}{nota}</td></tr>')
+    return (f'<div class="m3k-tcuo"><table><thead><tr><th>N.º</th><th>Vence</th><th class="n">Cuota</th></tr></thead>'
+            f'<tbody>{"".join(filas)}</tbody></table></div>')
 
 
 def _nuevo(db: dict, hoy, evals: dict) -> None:
@@ -199,37 +208,35 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
         st.session_state["nc_cliente"] = previo
     if st.session_state.get("nc_cliente") not in ids:
         st.session_state.pop("nc_cliente", None)
-    # valores iniciales en el estado de la sesión (así los atajos de monto pueden cambiarlos)
     st.session_state.setdefault("nc_monto", 0.0)
-    st.session_state.setdefault("nc_tasa", float(db["config"].get("tasa_default", 20.0)))
+    tasa = float(db["config"].get("tasa_default", 20.0))  # el interés es el mismo para todos; se cambia en Configuración
 
-    # tres columnas, todo a la vista: 1 cliente y monto · 2 cómo se paga · 3 entrega y 4 resumen (en celular se apilan en ese orden)
-    col_ab, col_c = st.columns([2.75, 1.25], gap="medium")
-    with col_ab:
-        col_a, col_b = st.columns([1.05, 1.6], gap="medium")
-        hueco = st.container()  # debajo de los pasos 1 y 2: la simulación o el calendario de cobros, para no dejar el espacio vacío
+    # a la izquierda los pasos 1 a 3; a la derecha el resumen con las fechas de cobro (en celular se apilan en ese orden)
+    col_pasos, col_res = st.columns([1.7, 1], gap="medium")
 
-    with col_a:
+    with col_pasos:
         with st.container(key="tarj_cliente"):
             _paso(1, "Cliente y monto")
             nombres = {c["id"]: f"{c['nombre']} · DNI {c['dni']}" for c in activos}
             cliente_id = st.selectbox("Cliente", ids, format_func=nombres.get, key="nc_cliente")
-            c_monto, c_tasa = st.columns([3, 2])
-            monto = c_monto.number_input("Monto (S/)", min_value=0.0, step=50.0, format="%.2f", key="nc_monto")
-            tasa = c_tasa.number_input("Interés %", min_value=0.0, max_value=100.0, step=1.0, key="nc_tasa")
-            with st.container(key="atajos"):
-                for ini in range(0, len(MONTOS_RAPIDOS), 5):  # atajos de 5 en 5: dos filas ordenadas
+            actual = float(st.session_state.get("nc_monto", 0.0))
+            st.markdown(f'<div class="m3k-fijo">Interés fijo: <b>{tasa:g} %</b></div>', unsafe_allow_html=True)
+            with st.container(key="montos"):
+                for ini in range(0, len(MONTOS_RAPIDOS), 5):  # dos filas parejas de cinco
                     fila = st.columns(5)
                     for col, v in zip(fila, MONTOS_RAPIDOS[ini:ini + 5]):
-                        col.button(f"S/{v}", key=f"nc_rapido_{v}", on_click=_poner_monto, args=(v,), use_container_width=True)
+                        col.button(f"S/{v}", key=f"nc_rapido_{v}", on_click=_poner_monto, args=(v,), use_container_width=True,
+                                   type="primary" if actual == v else "secondary")
+            with st.expander("Otro monto"):
+                monto = st.number_input("Monto (S/)", min_value=0.0, max_value=MONTO_MAXIMO, step=50.0, format="%.2f", key="nc_monto",
+                                        help=f"El máximo es S/ {MONTO_MAXIMO:,.0f}.")
             vigentes = [p for p in db["prestamos"] if p["cliente_id"] == cliente_id and evals[p["id"]]["estado"] in ("vigente", "vencido")]
             if any(evals[p["id"]]["estado"] == "vencido" for p in vigentes):  # solo se avisa si el cliente ya está atrasado
                 st.warning("Este cliente tiene cuotas vencidas en otro crédito.")
 
-    with col_b:
         with st.container(key="tarj_pago"):
             _paso(2, "¿Cómo se paga?")
-            modalidad = _modalidades(monto if monto > 0 else 1000.0, tasa)
+            modalidad = _modalidades(monto if monto > 0 else 500.0, tasa)
             meses, fin_de_mes = None, False
             if modalidad == "mensual":
                 st.markdown("**¿Cuántos meses?**")
@@ -240,75 +247,74 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
                                           etiquetas={"mismo_dia": "Mismo día", "fin_de_mes": "Fin de mes"},
                                           iconos={"mismo_dia": ":material/event_repeat:", "fin_de_mes": ":material/event:"}) == "fin_de_mes"
 
-    # ---------------- columna derecha: entrega del dinero y resumen en vivo con la confirmación ----------------
-    with col_c:
         with st.container(key="tarj_entrega"):
-            _paso(3, "Entrega del dinero")
+            _paso(3, "Desembolso")
             f0 = st.date_input("Fecha de desembolso", value=hoy, max_value=hoy, format="DD/MM/YYYY", key="nc_fecha")
-            st.markdown("**¿Cómo se entrega?**")
-            entrega = nav.pestanas(list(calc.ENTREGAS), "nc_entrega",
-                                   iconos={"Efectivo": ":material/payments:"}, ancho_completo=True)
+            with st.expander(f"Entrega: {st.session_state.get('nc_entrega', 'Efectivo')} · cambiar"):
+                entrega = nav.pestanas(list(calc.ENTREGAS), "nc_entrega", iconos={"Efectivo": ":material/payments:"}, ancho_completo=True)
 
-        if monto <= 0:
-            with hueco:
-                st.markdown(ui.con_iconos('<div class="m3k-simula"><div class="gran">🧮</div><b>Aquí verás la simulación</b>'
-                            '<p>Escribe el monto, o elige uno de los atajos, y verás al instante:</p>'
-                            '<ul><li>💵 cuánto paga el cliente en cada cuota</li><li>🧾 el total a pagar y el interés</li>'
-                            '<li>📅 las fechas de cobro, antes de confirmar</li></ul></div>'), unsafe_allow_html=True)
-            return
-        _paso(4, "Resumen del crédito")
+    with col_res:
+        with st.container(key="tarj_resumen"):
+            _paso(4, "Resumen del crédito")
+            if monto <= 0:
+                st.markdown('<div class="m3k-recibo sim"><div class="gran"><span>Cuota</span><b class="num">S/ —</b><small>Elige un monto</small></div>'
+                            '<div class="fila"><div><span>Total a pagar</span></div><b class="num">S/ —</b></div>'
+                            '<div class="fila"><div><span>Interés</span></div><b class="num">S/ —</b></div></div>', unsafe_allow_html=True)
+                st.caption("Elige un monto arriba y aquí verás la cuota, el total y las fechas de cobro.")
+                return
 
-        plan = calc.generar_cronograma(monto, tasa, modalidad, f0, None, meses, fin_de_mes)
-        total = calc.de_centimos(sum(calc.a_centimos(q["monto"]) for q in plan))
-        if modalidad == "mensual":
-            nota_cuota = (f"{len(plan)} cuota(s): solo interés, y en la última el capital" if len(plan) > 1 else "1 cuota: interés y capital")
-            nota_interes = f"{tasa:g} % por mes" + (f" × {meses} meses" if meses > 1 else "") + (", primer tramo prorrateado" if plan[0].get("dias") else "")
-            pie = ("Cada cuota vence el último día del mes; si cae domingo, pasa al lunes." if fin_de_mes
-                   else "Cada cuota vence el mismo día de cada mes; si cae domingo, pasa al lunes.")
-        else:
-            iguales = len({q["monto"] for q in plan[:-1]}) <= 1
-            nota_cuota = f"{len(plan)} cuota(s)" + ("" if iguales else " · la última ajusta céntimos")
-            nota_interes = f"{tasa:g} % sobre el capital"
-            pie = "Los domingos no se cuentan: el plazo son 24 días de trabajo (lunes a sábado)."
-        etiqueta_cuota = "Cuota" if modalidad != "mensual" or len(plan) == 1 else "Cuota mensual"
-        st.markdown(
-            f'<div class="m3k-recibo"><div class="gran"><span>{etiqueta_cuota}</span><b class="num">{ui.esc(ui.soles(plan[0]["monto"]))}</b>'
-            f'<small>{ui.esc(nota_cuota)}</small></div>'
-            f'<div class="fila"><div><span>Total a pagar</span><small>Hasta el {ui.esc(ui.fecha_txt(plan[-1]["vence"]))}</small></div><b class="num">{ui.esc(ui.soles(total))}</b></div>'
-            f'<div class="fila"><div><span>Interés</span><small>{ui.esc(nota_interes)}</small></div><b class="num ok">{ui.esc(ui.soles(total - monto))}</b></div></div>',
-            unsafe_allow_html=True)
-        tarjetas = g.panel("Cuándo se cobra", g.cuotas([{**q, "pagado": 0.0, "estado": "pendiente", "atraso": 0} for q in plan]), pie)
-        with hueco:
+            plan = calc.generar_cronograma(monto, tasa, modalidad, f0, None, meses, fin_de_mes)
+            total = calc.de_centimos(sum(calc.a_centimos(q["monto"]) for q in plan))
+            if modalidad == "mensual":
+                nota_cuota = (f"{len(plan)} cuota(s): solo interés, y en la última el capital" if len(plan) > 1 else "1 cuota: interés y capital")
+                nota_interes = f"{tasa:g} % por mes" + (f" × {meses} meses" if meses > 1 else "") + (", primer tramo prorrateado" if plan[0].get("dias") else "")
+                pie = ("Cada cuota vence el último día del mes; si cae domingo, pasa al lunes." if fin_de_mes
+                       else "Cada cuota vence el mismo día de cada mes; si cae domingo, pasa al lunes.")
+            else:
+                iguales = len({q["monto"] for q in plan[:-1]}) <= 1
+                nota_cuota = f"{len(plan)} cuota(s)" + ("" if iguales else " · la última ajusta céntimos")
+                nota_interes = f"{tasa:g} % sobre el capital"
+                pie = "Los domingos no se cuentan: el plazo son 24 días de trabajo (lunes a sábado)." if modalidad == "diario" else "Una cuota cada 7 días."
+            etiqueta_cuota = "Cuota" if modalidad != "mensual" or len(plan) == 1 else "Cuota mensual"
+            st.markdown(
+                f'<div class="m3k-recibo sim"><div class="gran"><span>{etiqueta_cuota}</span><b class="num">{ui.esc(ui.soles(plan[0]["monto"]))}</b>'
+                f'<small>{ui.esc(nota_cuota)}</small></div>'
+                f'<div class="fila"><div><span>Total a pagar</span><small>Hasta el {ui.esc(ui.fecha_txt(plan[-1]["vence"]))}</small></div><b class="num">{ui.esc(ui.soles(total))}</b></div>'
+                f'<div class="fila"><div><span>Interés</span><small>{ui.esc(nota_interes)}</small></div><b class="num ok">{ui.esc(ui.soles(total - monto))}</b></div></div>',
+                unsafe_allow_html=True)
             if plan[0].get("dias"):
                 tramo = plan[0]
                 st.info(f"**Primera cuota ({ui.fecha_dia(tramo['vence'])}): solo {tramo['dias']} días de interés.** "
                         f"{tramo['dias']} días × {tasa / calc.DIAS_BASE_MES:.3f} % por día = {tasa * tramo['dias'] / calc.DIAS_BASE_MES:.2f} % del capital = {ui.soles(tramo['monto'])}.")
-            if len(plan) > 8:  # 24 tarjetas seguidas cansan: se resumen y se pueden desplegar
+            st.markdown("**Cuándo se cobra**")
+            tabla = _tabla_cronograma(plan, modalidad == "mensual")
+            if len(plan) > 8:  # 24 filas seguidas cansan: se resumen y se pueden desplegar
                 st.markdown(f"**{len(plan)} cuotas de {ui.soles(plan[0]['monto'])}**, de lunes a sábado: del {ui.fecha_dia(plan[0]['vence'])} al {ui.fecha_dia(plan[-1]['vence'])}.")
                 with st.expander("Ver todas las fechas de cobro"):
-                    st.markdown(tarjetas, unsafe_allow_html=True)
+                    st.markdown(tabla, unsafe_allow_html=True)
             else:
-                st.markdown(tarjetas, unsafe_allow_html=True)
+                st.markdown(tabla, unsafe_allow_html=True)
+            st.caption(pie)
 
-        liquidez = calc.resumen_caja(db)["liquidez"]
-        quedara = round(liquidez - monto, 2)
-        forzar = True
-        if quedara < 0:
-            st.warning(f"La caja tiene {ui.soles(liquidez)}, menos que el monto a entregar. Revisa la caja o registra un aporte de capital.")
-            forzar = st.checkbox("Entregar de todos modos", key="nc_forzar")
-        if st.button(f"Confirmar y entregar {ui.soles(monto)}", key="np_confirmar", type="primary", disabled=not forzar, icon=":material/check_circle:", use_container_width=True):
-            try:
-                p = ops.crear_prestamo(db, cliente_id, monto, tasa, modalidad, f0, entrega, meses=meses, fin_de_mes=fin_de_mes)
-            except ValueError as e:
-                st.error(str(e))
-            else:
-                datos.guardar(db)
-                for k in CLAVES_NUEVO:  # el próximo crédito empieza con el formulario limpio
-                    st.session_state.pop(k, None)
-                st.session_state["_vista_prestamos"] = "Cartera"
-                st.session_state["prestamo_sel"] = p["id"]
-                ui.avisar("ok", f"Crédito {p['numero']:04d} registrado ({p['folio_desembolso']}).")
-                st.rerun()
+            liquidez = calc.resumen_caja(db)["liquidez"]
+            quedara = round(liquidez - monto, 2)
+            forzar = True
+            if quedara < 0:
+                st.warning(f"La caja tiene {ui.soles(liquidez)}, menos que el monto a entregar. Revisa la caja o registra un aporte de capital.")
+                forzar = st.checkbox("Entregar de todos modos", key="nc_forzar")
+            if st.button(f"Confirmar y entregar {ui.soles(monto)}", key="np_confirmar", type="primary", disabled=not forzar, icon=":material/check_circle:", use_container_width=True):
+                try:
+                    p = ops.crear_prestamo(db, cliente_id, monto, tasa, modalidad, f0, entrega, meses=meses, fin_de_mes=fin_de_mes)
+                except ValueError as e:
+                    st.error(str(e))
+                else:
+                    datos.guardar(db)
+                    for k in CLAVES_NUEVO:  # el próximo crédito empieza con el formulario limpio
+                        st.session_state.pop(k, None)
+                    st.session_state["_vista_prestamos"] = "Cartera"
+                    st.session_state["prestamo_sel"] = p["id"]
+                    ui.avisar("ok", f"Crédito {p['numero']:04d} registrado ({p['folio_desembolso']}).")
+                    st.rerun()
 
 
 def mostrar() -> None:
