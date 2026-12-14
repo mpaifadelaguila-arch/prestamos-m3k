@@ -78,39 +78,47 @@ def mostrar() -> None:
     cola = calc.cola_cobranza(db, evals, hoy)
     proximos = [d for d in calc.proximos_cobros(db, evals, hoy + timedelta(days=1)) if d["cuotas"]]  # solo días con cobros; lo de hoy va a la izquierda
     esp = calc.cobros_esperados(db, evals, hoy, None)
+    venc_total = round(sum(f["vencido"] for f in cola), 2)
+    hoy_total = round(sum(f["hoy"] for f in cola), 2)
+    n_venc = sum(1 for f in cola if f["vencido"] > 0)
+    n_hoy = sum(1 for f in cola if f["hoy"] > 0)
+    cobrado_hoy = round(sum(p["monto_cuota"] + p.get("monto_mora", 0) for p in db["pagos"]
+                            if not p.get("anulado") and calc.fecha(p["fecha"]) == hoy), 2)
+    meta_hoy = round(cobrado_hoy + venc_total + hoy_total, 2)
     with st.container(key="por_cobrar"):
-        st.markdown('<div class="pc-cab"><b>Por cobrar</b><span>No se cuentan los domingos</span></div>', unsafe_allow_html=True)
-        c_hoy, c_prox = st.columns([1, 1.9], gap="medium")
+        st.markdown('<div class="pc-cab"><b>Cobros del día</b><span>No se cuentan los domingos</span></div>', unsafe_allow_html=True)
+        st.markdown(
+            f'<div class="m3k-pfres tres"><div class="{"malo" if venc_total else ""}"><small>Vencido</small><b class="num">{ui.soles(venc_total)}</b>'
+            f'<span class="nota">{n_venc} cliente(s)</span></div>'
+            f'<div><small>Vence hoy</small><b class="num">{ui.soles(hoy_total)}</b><span class="nota">{n_hoy} cliente(s)</span></div>'
+            f'<div><small>Cobrado hoy</small><b class="num">{ui.soles(cobrado_hoy)}</b><span class="nota">de {ui.soles(meta_hoy)}</span>'
+            f'{ui.barra(cobrado_hoy / meta_hoy if meta_hoy else 0)}</div></div>', unsafe_allow_html=True)
+        c_hoy, c_prox = st.container(), st.container()
         with c_hoy:
-            st.markdown(f'<div class="pc-lbl">Hoy · {g.DIAS[hoy.weekday()]} {hoy.day} {g.MESES[hoy.month - 1]}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="pc-lbl">Para cobrar hoy · {g.DIAS[hoy.weekday()]} {hoy.day} {g.MESES[hoy.month - 1]}</div>', unsafe_allow_html=True)
             if not cola:
                 st.markdown('<div class="pc-vacio">✅ Nada vence hoy ni está vencido.</div>', unsafe_allow_html=True)
-            for i, fila in enumerate(cola[:6]):
+            for i, fila in enumerate(cola[:10]):
                 pr = fila["prestamo"]
-                detalle = []
-                if fila["vencido"] > 0:
-                    detalle.append(f"{ui.soles(fila['vencido'])} vencido · {fila['cuotas_vencidas']} cuota(s) · {fila['atraso']} días de atraso")
-                if fila["hoy"] > 0:
-                    detalle.append(f"{ui.soles(fila['hoy'])} vence hoy")
-                with st.container(key=f"tarj_cob_{i}"):
-                    st.markdown(
-                        f'<b>{ui.esc(fila["cliente"].get("nombre", "—"))}</b><br><small style="color:{ui.TEXTO_SUAVE}">Préstamo {pr["numero"]:04d} · '
-                        f'{ui.esc(comun.nombre_modalidad(pr["modalidad"]))} · {ui.esc(fila["cliente"].get("telefono") or "sin teléfono")}</small><br>'
-                        f'{ui.chip("Vencido" if fila["vencido"] > 0 else "Vence hoy", "malo" if fila["vencido"] > 0 else "info")} '
-                        f'<span class="num">{ui.esc(" · ".join(detalle))}</span>', unsafe_allow_html=True)
+                vencido = fila["vencido"] > 0
+                estado = ui.chip(f"Vencido {fila['atraso']} días", "malo") if vencido else ui.chip("Vence hoy", "info")
+                with st.container(key=f"cob_{i}"):
+                    c_info, c_monto, c_cobrar, c_wa = st.columns([3.4, 1.5, 1.2, 1.5], vertical_alignment="center")
+                    c_info.markdown(
+                        f'<b>{ui.esc(fila["cliente"].get("nombre", "—"))}</b><br>{estado} '
+                        f'<small style="color:{ui.TEXTO_SUAVE}">Préstamo {pr["numero"]:04d} · {ui.esc(comun.nombre_modalidad(pr["modalidad"]))}</small>', unsafe_allow_html=True)
+                    c_monto.markdown(f'<div class="num cob-monto">{ui.soles(fila["vencido"] + fila["hoy"])}</div>', unsafe_allow_html=True)
+                    if c_cobrar.button("Cobrar", key=f"cobrar_{i}_{pr['id']}", use_container_width=True, type="primary"):
+                        cobros.ventana(pr["id"])
                     enlace = compartir.enlace_chat(
                         compartir.telefono_wa(fila["cliente"].get("telefono")),
-                        compartir.recordatorio(fila["cliente"].get("nombre", ""), ui.soles(fila["vencido"] + fila["hoy"]), fila["vencido"] > 0, pr["numero"]))
-                    b_cobrar, b_wa = st.columns([1, 1.6], gap="small", vertical_alignment="center")
-                    with b_cobrar:
-                        if st.button("Cobrar", key=f"cobrar_{i}_{pr['id']}", icon=":material/payments:", use_container_width=True):
-                            cobros.ventana(pr["id"])
+                        compartir.recordatorio(fila["cliente"].get("nombre", ""), ui.soles(fila["vencido"] + fila["hoy"]), vencido, pr["numero"]))
                     if enlace:
-                        b_wa.markdown(f'<a class="m3k-recordar" href="{ui.esc(enlace)}" target="_blank" rel="noopener">Recordar por WhatsApp</a>', unsafe_allow_html=True)
-            if len(cola) > 6:
-                st.caption(f"Mostrando 6 de {len(cola)}. El detalle completo está en «Préstamos».")
+                        c_wa.markdown(f'<a class="m3k-recordar" href="{ui.esc(enlace)}" target="_blank" rel="noopener">WhatsApp</a>', unsafe_allow_html=True)
+            if len(cola) > 10:
+                st.caption(f"Mostrando 10 de {len(cola)}. El detalle completo está en «Préstamos».")
         with c_prox:
-            st.markdown('<div class="pc-lbl">Lo que viene · solo días con cobros</div>', unsafe_allow_html=True)
+            st.markdown('<div class="pc-lbl">Próximos días · solo días con cobros</div>', unsafe_allow_html=True)
             if not proximos:
                 st.markdown('<div class="pc-vacio">No hay cuotas que venzan en los próximos días.</div>', unsafe_allow_html=True)
             for d in proximos:
@@ -118,12 +126,12 @@ def mostrar() -> None:
                 cuando = "mañana" if faltan == 1 else f"en {faltan} días"
                 with st.container(key=f"dia_{d['fecha'].isoformat()}"):
                     st.markdown(f'<div class="dia-cab"><b>{g.DIAS[d["fecha"].weekday()].capitalize()} {d["fecha"].day} {g.MESES[d["fecha"].month - 1]}</b>'
-                                f'<span>{cuando}</span></div>', unsafe_allow_html=True)
+                                f'<span>{cuando}</span><strong class="num">{ui.soles(d["monto"])}</strong></div>', unsafe_allow_html=True)
                     for x in d["detalle"]:
-                        n_col, m_col, b_col = st.columns([4.2, 1.6, 1.3], vertical_alignment="center")
+                        n_col, m_col, b_col = st.columns([3.6, 1.5, 1.9], vertical_alignment="center")
                         n_col.markdown(f'<span class="dia-cli">{ui.esc(x["cliente"])}</span>', unsafe_allow_html=True)
                         m_col.markdown(f'<b class="num">{ui.soles(x["monto"])}</b>', unsafe_allow_html=True)
-                        if b_col.button("Cobrar", key=f"adel_{x['prestamo_id']}_{d['fecha'].isoformat()}", icon=":material/payments:", use_container_width=True,
+                        if b_col.button("Adelantar", key=f"adel_{x['prestamo_id']}_{d['fecha'].isoformat()}", use_container_width=True,
                                         help=f"Cobrar por adelantado a {x['cliente']}"):
                             cobros.ventana(x["prestamo_id"])
         if any(d["monto"] for d in proximos):

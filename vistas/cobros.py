@@ -92,19 +92,18 @@ def ventana(prestamo_id: str) -> None:
             vence = c["vence"] if not isinstance(c["vence"], str) else calc.fecha(c["vence"])
             dias = (vence - f_cobro).days
             if dias < 0:
-                cuando, tono = f"venció hace {-dias} día(s)", ui.TONOS["malo"]
+                cuando, tono = f"vencida hace {-dias} día(s)", ui.TONOS["malo"]
             elif dias == 0:
                 cuando, tono = "vence hoy", ui.TONOS["aviso"]
             else:
                 cuando, tono = f"vence en {dias} día(s)", ui.TEXTO_SUAVE
-            with st.container(key=f"tarj_cuota_{c['n']}"):
-                fila = st.columns([2.2, 2.6, 1.8, 1.6], vertical_alignment="center")
-                fila[0].checkbox(f"Cuota {c['n']} de {len(ev_f['cuotas'])}", key=_clave(sel, c["n"]), on_change=_al_marcar, args=(sel, pendientes, c["n"]))
-                fila[1].markdown(f'<b>{ui.fecha_dia(c["vence"])}</b><br><small style="color:{tono};font-weight:600">{cuando}</small>', unsafe_allow_html=True)
-                detalle = f"Pagado {ui.soles(c['pagado'])} de {ui.soles(c['monto'])}" if c["pagado"] > 0.004 else ""
-                fila[2].markdown(f'{ui.chip_cuota(c["estado"])}' + (f'<br><small style="color:{ui.TEXTO_SUAVE}">{ui.esc(detalle)}</small>' if detalle else ""),
-                                 unsafe_allow_html=True)
-                fila[3].markdown(f'<div class="num" style="text-align:right;font-size:1.15rem"><b>{ui.soles(c["saldo"])}</b></div>', unsafe_allow_html=True)
+            if c["pagado"] > 0.004:
+                cuando += f" · ya pagó {ui.soles(c['pagado'])}"
+            with st.container(key=f"tarj_cuota_{c['n']}"):  # una fila compacta: casilla · fecha y estado · saldo
+                fila = st.columns([0.7, 3.2, 1.5], vertical_alignment="center")
+                fila[0].checkbox(f"Cuota {c['n']}", key=_clave(sel, c["n"]), on_change=_al_marcar, args=(sel, pendientes, c["n"]), label_visibility="collapsed")
+                fila[1].markdown(f'<b>Cuota {c["n"]} de {len(ev_f["cuotas"])} · {ui.fecha_dia(c["vence"])}</b><br><small style="color:{tono};font-weight:600">{cuando}</small>', unsafe_allow_html=True)
+                fila[2].markdown(f'<div class="num" style="text-align:right;font-size:1.1rem"><b>{ui.soles(c["saldo"])}</b></div>', unsafe_allow_html=True)
 
         marcadas = [c for c in pendientes if st.session_state.get(_clave(sel, c["n"]))]
         suma_cuotas = round(sum(c["saldo"] for c in marcadas), 2)
@@ -113,6 +112,7 @@ def ventana(prestamo_id: str) -> None:
 
     with der:
         with st.container(key="cobro_resumen"):
+            caja = st.container()  # «Vas a cobrar» y el botón van arriba, aunque se calculan al final
             st.markdown('<div style="font-size:.875rem;margin-bottom:.3rem">Medio de pago</div>', unsafe_allow_html=True)
             metodo = nav.pestanas(list(calc.METODOS_COBRO), f"mp_{sel}", ancho_completo=True,
                                   iconos={"Efectivo": ":material/payments:"})
@@ -132,23 +132,22 @@ def ventana(prestamo_id: str) -> None:
             a_mora = min(monto, mora)
             a_cuotas = round(monto - a_mora, 2)
             detalle_cuotas = f"{len(marcadas)} cuota(s) marcada(s)" if not parcial else "abono parcial"
-            st.markdown(
-                f'<div class="m3k-fila" style="--tono:{ui.TONOS["ok"] if monto > 0 else ui.TONOS["neutro"]}"><div>'
-                f'<small>Vas a cobrar</small><b class="num" style="font-size:1.5rem">{ui.soles(monto)}</b>'
-                f'<small>{"Mora " + ui.soles(a_mora) + " + " if a_mora else ""}cuotas {ui.soles(a_cuotas)} · {detalle_cuotas}</small></div>'
-                f'<div class="num"><small style="white-space:nowrap">Quedará pendiente</small><b style="display:block">{ui.soles(max(0.0, round(deuda_total - monto, 2)))}</b></div></div>',
-                unsafe_allow_html=True,
-            )
-
-            st.markdown('<div style="height:.9rem"></div>', unsafe_allow_html=True)
-            if st.button("Registrar cobro", key="cobro_registrar", type="primary", disabled=monto <= 0, icon=":material/check_circle:", use_container_width=True):
-                try:
-                    pago = ops.registrar_pago(db, sel, f_cobro, monto, metodo, nota, hoy_=hoy)
-                except ValueError as e:
-                    st.error(str(e))
-                else:
-                    datos.guardar(db)
-                    _limpiar_seleccion(sel)
-                    st.session_state["ultimo_pago"] = {"id": pago["id"], "folio": pago["folio"], "total": round(pago["monto_cuota"] + pago["monto_mora"], 2)}
-                    ui.avisar("ok", f"Cobro {pago['folio']} registrado.")
-                    st.rerun()  # cierra la ventana; Inicio muestra el aviso con el botón «Ver recibo»
+            with caja:
+                st.markdown(
+                    f'<div class="m3k-fila" style="--tono:{ui.TONOS["ok"] if monto > 0 else ui.TONOS["neutro"]}"><div>'
+                    f'<small>Vas a cobrar</small><b class="num" style="font-size:1.5rem">{ui.soles(monto)}</b>'
+                    f'<small>{"Mora " + ui.soles(a_mora) + " + " if a_mora else ""}cuotas {ui.soles(a_cuotas)} · {detalle_cuotas}</small></div>'
+                    f'<div class="num"><small style="white-space:nowrap">Quedará pendiente</small><b style="display:block">{ui.soles(max(0.0, round(deuda_total - monto, 2)))}</b></div></div>',
+                    unsafe_allow_html=True,
+                )
+                if st.button("Registrar cobro", key="cobro_registrar", type="primary", disabled=monto <= 0, icon=":material/check_circle:", use_container_width=True):
+                    try:
+                        pago = ops.registrar_pago(db, sel, f_cobro, monto, metodo, nota, hoy_=hoy)
+                    except ValueError as e:
+                        st.error(str(e))
+                    else:
+                        datos.guardar(db)
+                        _limpiar_seleccion(sel)
+                        st.session_state["ultimo_pago"] = {"id": pago["id"], "folio": pago["folio"], "total": round(pago["monto_cuota"] + pago["monto_mora"], 2)}
+                        ui.avisar("ok", f"Cobro {pago['folio']} registrado.")
+                        st.rerun()  # cierra la ventana; Inicio muestra el aviso con el botón «Ver recibo»

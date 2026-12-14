@@ -1518,6 +1518,53 @@ html body .stApp .m3k-recibo.sim .fila small {{ color:#B5BBC1 !important; }}
   html body .stApp .m3k-modvista {{ grid-template-columns:1fr; }}
   html body .stApp .m3k-modvista .m3k-giro {{ display:none; }}
 }}
+/* Cobros del día: resumen, filas con Cobrar y WhatsApp, y ventana de cobro que cabe en el celular */
+.m3k-pfres.tres {{ grid-template-columns:repeat(2,minmax(0,1fr)); }}
+.m3k-pfres.tres > div:nth-child(3) {{ grid-column:1 / -1; }}
+.m3k-pfres .m3k-barra {{ margin-top:.4rem; }}
+@media (min-width: 900px) {{ .m3k-pfres.tres {{ grid-template-columns:repeat(3,minmax(0,1fr)); }} .m3k-pfres.tres > div:nth-child(3) {{ grid-column:auto; }} }}
+html body .stApp [class*="st-key-cob_"] {{ background:#0F1830; border:1px solid #1E2D52; border-radius:10px; padding:.55rem .75rem; margin-bottom:.45rem; }}
+html body .stApp [class*="st-key-cob_"] .cob-monto {{ text-align:right; font-weight:700; font-size:1.05rem; white-space:nowrap; }}
+html body .stApp [class*="st-key-cob_"] .stButton button {{ min-height:40px; white-space:nowrap; }}
+html body .stApp [class*="st-key-cob_"] .stButton button p {{ white-space:nowrap; font-weight:700; }}
+html body .stApp [class*="st-key-cob_"] .m3k-recordar {{ display:flex; align-items:center; justify-content:center; gap:.4rem; box-sizing:border-box; width:100%; min-height:40px; margin:0; padding:.3rem .5rem;
+  border-radius:11px; background:#16223C; border:1px solid #2B3A5F; color:#E8ECF5 !important; font-size:.84rem; font-weight:600; text-decoration:none; white-space:nowrap; }}
+html body .stApp [class*="st-key-cob_"] .m3k-recordar::before {{ content:''; width:18px; height:18px; flex:none; background:{_LOGO_WA} center / contain no-repeat; }}
+html body .stApp [class*="st-key-cob_"] [data-testid="stColumn"]:nth-child(3) {{ min-width:5.6rem; }}
+html body .stApp [class*="st-key-cob_"] [data-testid="stColumn"]:nth-child(4) {{ min-width:7.6rem; }}
+html body .stApp [class*="st-key-cob_"] [data-testid="stColumn"]:nth-child(2) {{ min-width:6.2rem; }}
+html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"]:nth-child(2) {{ min-width:5.6rem; }}
+html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"]:nth-child(2) b {{ white-space:nowrap; }}
+html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"]:nth-child(3) {{ min-width:6.6rem; }}
+@media (min-width: 641px) {{
+  html body .stApp [class*="st-key-cob_"] [data-testid="stHorizontalBlock"], html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stHorizontalBlock"] {{ flex-wrap:nowrap !important; }}
+  html body .stApp [class*="st-key-cob_"] [data-testid="stColumn"], html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"] {{ min-width:0; }}
+  html body .stApp [class*="st-key-cob_"] [data-testid="stColumn"]:nth-child(1) {{ flex:1 1 0 !important; }}
+  html body .stApp [class*="st-key-cob_"] [data-testid="stColumn"]:nth-child(2) {{ flex:0 0 6.2rem !important; }}
+  html body .stApp [class*="st-key-cob_"] [data-testid="stColumn"]:nth-child(3) {{ flex:0 0 5.6rem !important; }}
+  html body .stApp [class*="st-key-cob_"] [data-testid="stColumn"]:nth-child(4) {{ flex:0 0 7.6rem !important; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"]:nth-child(1) {{ flex:1 1 0 !important; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"]:nth-child(2) {{ flex:0 0 5.6rem !important; text-align:right; }}
+  html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"]:nth-child(3) {{ flex:0 0 6.6rem !important; }}
+}}
+@media (max-width: 640px) {{
+  html body .stApp [class*="st-key-cob_"] [data-testid="stHorizontalBlock"] {{ flex-direction:row !important; flex-wrap:wrap !important; gap:.45rem .5rem !important; }}
+  html body .stApp [class*="st-key-cob_"] [data-testid="stColumn"] {{ min-width:0 !important; width:auto !important; }}
+  html body .stApp [class*="st-key-cob_"] [data-testid="stColumn"]:nth-child(1) {{ flex:1 1 60% !important; }}
+  html body .stApp [class*="st-key-cob_"] [data-testid="stColumn"]:nth-child(2) {{ flex:0 0 auto !important; }}
+  html body .stApp [class*="st-key-cob_"] [data-testid="stColumn"]:nth-child(3) {{ flex:1 1 55% !important; }}
+  html body .stApp [class*="st-key-cob_"] [data-testid="stColumn"]:nth-child(4) {{ flex:0 0 auto !important; min-width:7.5rem !important; }}
+  /* ventana de cobro: una sola columna; primero «Vas a cobrar» y el botón, después fecha y cuotas */
+  html body [data-testid="stDialog"] [data-testid="stHorizontalBlock"]:has(.st-key-cobro_resumen) {{ flex-direction:column !important; flex-wrap:nowrap !important; gap:.8rem !important; }}
+  html body [data-testid="stDialog"] [data-testid="stHorizontalBlock"]:has(.st-key-cobro_resumen) > [data-testid="stColumn"] {{ width:100% !important; min-width:100% !important; flex:0 0 auto !important; }}
+  html body [data-testid="stDialog"] [data-testid="stHorizontalBlock"]:has(.st-key-cobro_resumen) > [data-testid="stColumn"]:has(.st-key-cobro_resumen) {{ order:-1; }}
+}}
+/* cada cuota del cobro: casilla, fecha y estado, saldo; siempre en una fila */
+html body [data-testid="stDialog"] [class*="st-key-tarj_cuota_"] [data-testid="stHorizontalBlock"] {{ flex-direction:row !important; flex-wrap:nowrap !important; gap:.5rem !important; align-items:center; }}
+html body [data-testid="stDialog"] [class*="st-key-tarj_cuota_"] [data-testid="stColumn"] {{ width:auto !important; min-width:0 !important; order:0 !important; }}
+html body [data-testid="stDialog"] [class*="st-key-tarj_cuota_"] [data-testid="stColumn"]:nth-child(1) {{ flex:0 0 2rem !important; }}
+html body [data-testid="stDialog"] [class*="st-key-tarj_cuota_"] [data-testid="stColumn"]:nth-child(2) {{ flex:1 1 0 !important; }}
+html body [data-testid="stDialog"] [class*="st-key-tarj_cuota_"] [data-testid="stColumn"]:nth-child(3) {{ flex:0 0 auto !important; text-align:right; }}
 </style>
 """
 
