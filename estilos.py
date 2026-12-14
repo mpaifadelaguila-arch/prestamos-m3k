@@ -1569,6 +1569,33 @@ html body [data-testid="stDialog"] [class*="st-key-tarj_cuota_"] [data-testid="s
 html body [data-testid="stDialog"] [class*="st-key-tarj_cuota_"] [data-testid="stColumn"]:nth-child(1) {{ flex:0 0 2rem !important; }}
 html body [data-testid="stDialog"] [class*="st-key-tarj_cuota_"] [data-testid="stColumn"]:nth-child(2) {{ flex:1 1 0 !important; }}
 html body [data-testid="stDialog"] [class*="st-key-tarj_cuota_"] [data-testid="stColumn"]:nth-child(3) {{ flex:0 0 auto !important; text-align:right; }}
+/* Resultados del negocio: en celular una sección a la vez; en computadora todo en una pantalla */
+@media (min-width: 641px) {{ html body .stApp .st-key-tab_sec {{ display:none !important; }} }}
+html body .stApp .st-key-tab_sec [data-testid="stHorizontalBlock"] {{ flex-wrap:nowrap !important; gap:.3rem !important; }}
+html body .stApp .st-key-tab_sec [data-testid="stColumn"] {{ min-width:0 !important; flex:1 1 0 !important; }}
+html body .stApp .st-key-tab_sec button {{ min-height:38px; padding:.2rem .1rem; }}
+html body .stApp .st-key-tab_sec button p {{ font-size:.78rem; white-space:nowrap; }}
+html body .stApp .st-key-tab_rank .m3k-panel {{ height:auto !important; min-height:288px; overflow:visible !important; }}
+html body .stApp .st-key-tab_filtros [data-testid="stHorizontalBlock"] {{ flex-direction:row !important; flex-wrap:nowrap !important; gap:.6rem !important; }}
+html body .stApp .st-key-tab_filtros [data-testid="stColumn"] {{ min-width:0 !important; width:auto !important; flex:1 1 0 !important; }}
+html body .stApp .st-key-tab_rank .m3k-top .n {{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.25; font-size:.9rem; }}
+html body .stApp .st-key-tab_rank .m3k-top li {{ grid-template-columns:12px 1fr auto; gap:.5rem; }}
+html body .stApp .st-key-tab_rank .m3k-top .pos {{ display:none; }}
+html body .stApp .st-key-tab_rank .m3k-top .barra {{ grid-column:2 / -1; }}
+@media (min-width: 641px) {{ html body .stApp .st-key-tab_rank .m3k-top .barra {{ display:none; }} }}
+@media (max-width: 640px) {{
+  html body .stApp .st-key-tablero_kpis .m3k-kpis {{ grid-template-columns:repeat(2,minmax(0,1fr)); }}
+  html body .stApp .st-key-tablero_kpis .m3k-kpi.heroe {{ grid-column:1 / -1; order:-1; }}
+  html body .stApp .st-key-tablero_sec_gan [data-testid="stColumn"]:has(.st-key-tab_cal),
+  html body .stApp .st-key-tablero_sec_gan [data-testid="stColumn"]:has(.st-key-sec_med),
+  html body .stApp .st-key-tablero_sec_cal [data-testid="stColumn"]:has(.st-key-sec_gan),
+  html body .stApp .st-key-tablero_sec_cal [data-testid="stColumn"]:has(.st-key-sec_med),
+  html body .stApp .st-key-tablero_sec_cli [data-testid="stColumn"]:has(.st-key-tab_cal),
+  html body .stApp .st-key-tablero_sec_cli [data-testid="stColumn"]:has(.st-key-sec_gan),
+  html body .stApp .st-key-tablero_sec_med [data-testid="stColumn"]:has(.st-key-tab_cal),
+  html body .stApp .st-key-tablero_sec_med [data-testid="stColumn"]:has(.st-key-sec_gan) {{ display:none !important; }}
+  html body .stApp .st-key-tablero_sec_cli .st-key-sec_med, html body .stApp .st-key-tablero_sec_med .st-key-tab_rank {{ display:none !important; }}
+}}
 </style>
 """
 
