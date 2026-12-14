@@ -107,6 +107,11 @@ def ultimo_dia_mes(d: date) -> date:
     return date(d.year, d.month, monthrange(d.year, d.month)[1])
 
 
+def fin_de_mes_cobrable(dia: date) -> date:
+    """Último día cobrable del mes: si el fin de mes cae domingo, se cobra el sábado anterior para no pasar al mes siguiente."""
+    return dia - timedelta(days=1) if dia.weekday() == 6 else dia
+
+
 DIAS_BASE_MES = 30  # el interés de un tramo corto se prorratea con meses de 30 días
 DIA_LIMITE_PRORRATEO = 20  # «a fin de mes»: solo se cobra el tramo corto si el préstamo se entrega desde este día; antes, la primera cuota es un mes completo
 
@@ -123,11 +128,11 @@ def cronograma_mensual_fin_de_mes(monto, tasa_pct, fecha_desembolso, meses: int)
     cuotas, dias_tramo = [], (ultimo_dia_mes(f0) - f0).days
     if f0.day >= DIA_LIMITE_PRORRATEO and dias_tramo > 0:
         tramo_c = int((Decimal(interes_mes_c) * dias_tramo / DIAS_BASE_MES).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
-        cuotas.append({"n": 1, "vence": trasladar_domingo(ultimo_dia_mes(f0)).isoformat(), "monto": de_centimos(tramo_c),
+        cuotas.append({"n": 1, "vence": fin_de_mes_cobrable(ultimo_dia_mes(f0)).isoformat(), "monto": de_centimos(tramo_c),
                        "capital": 0.0, "dias": dias_tramo})
     for i in range(1, meses + 1):
         ultimo = i == meses
-        cuotas.append({"n": len(cuotas) + 1, "vence": trasladar_domingo(ultimo_dia_mes(sumar_meses(f0.replace(day=1), i))).isoformat(),
+        cuotas.append({"n": len(cuotas) + 1, "vence": fin_de_mes_cobrable(ultimo_dia_mes(sumar_meses(f0.replace(day=1), i))).isoformat(),
                        "monto": de_centimos(interes_mes_c + (capital_c if ultimo else 0)), "capital": de_centimos(capital_c) if ultimo else 0.0})
     return cuotas
 

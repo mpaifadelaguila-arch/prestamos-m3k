@@ -266,8 +266,8 @@ def test_mensual_a_fin_de_mes_prorratea_el_primer_tramo():
     c = calc.generar_cronograma(1000, 20, "mensual", date(2026, 11, 21), meses=3, fin_de_mes=True)
     assert [q["monto"] for q in c] == [60.0, 200.0, 200.0, 1200.0]
     assert [q["capital"] for q in c] == [0.0, 0.0, 0.0, 1000.0] and c[0]["dias"] == 9
-    # 31/01/2027 y 28/02/2027 son domingo: pasan al lunes
-    assert [calc.fecha(q["vence"]) for q in c] == [date(2026, 11, 30), date(2026, 12, 31), date(2027, 2, 1), date(2027, 3, 1)]
+    # 31/01/2027 y 28/02/2027 son domingo: se cobra el sábado anterior, dentro del mismo mes
+    assert [calc.fecha(q["vence"]) for q in c] == [date(2026, 11, 30), date(2026, 12, 31), date(2027, 1, 30), date(2027, 2, 27)]
     for meses, interes in ((1, 260.0), (2, 460.0), (3, 660.0)):
         c = calc.generar_cronograma(1000, 20, "mensual", date(2026, 11, 21), meses=meses, fin_de_mes=True)
         assert sum(q["monto"] for q in c) == 1000 + interes and len(c) == meses + 1
@@ -282,7 +282,7 @@ def test_fin_de_mes_antes_del_dia_limite_no_prorratea():
     # entregado el 6/12 (antes del día 20): sin tramo corto; la primera cuota es un mes completo a fin del mes siguiente
     c = calc.generar_cronograma(1000, 20, "mensual", date(2026, 12, 6), meses=2, fin_de_mes=True)
     assert [q["monto"] for q in c] == [200.0, 1200.0] and not any(q.get("dias") for q in c)
-    assert [calc.fecha(q["vence"]) for q in c] == [date(2027, 1, 31) if date(2027, 1, 31).weekday() != 6 else date(2027, 2, 1), date(2027, 2, 28) if date(2027, 2, 28).weekday() != 6 else date(2027, 3, 1)]
+    assert [calc.fecha(q["vence"]) for q in c] == [date(2027, 1, 30), date(2027, 2, 27)]
     # el día límite (20) sí prorratea: 11 días
     assert calc.generar_cronograma(1000, 20, "mensual", date(2026, 12, 20), meses=1, fin_de_mes=True)[0]["dias"] == 11
 
@@ -416,3 +416,11 @@ def test_validaciones_de_prestamo_y_cobro():
     with pytest.raises(ValueError, match="cobró"):
         ops.registrar_pago(db, p["id"], "2026-01-06", 10, "Tarjeta", hoy_="2026-01-06")
     assert db["contadores"]["prestamo"] == 1 and db["pagos"] == []  # lo rechazado no deja rastro
+
+
+def test_fin_de_mes_domingo_se_cobra_el_sabado_y_no_pasa_al_mes_siguiente():
+    # 31/01/2027 es domingo: la cuota vence el sábado 30, dentro de enero
+    c = calc.generar_cronograma(300, 20, "mensual", date(2026, 12, 13), meses=1, fin_de_mes=True)
+    assert c[0]["vence"] == "2027-01-30"
+    # «mismo día» sigue pasando los domingos al lunes
+    assert calc.fechas_vencimiento("mensual", date(2026, 12, 6), meses=1) == [date(2027, 1, 6)]
