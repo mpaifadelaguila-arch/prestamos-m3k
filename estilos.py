@@ -1536,6 +1536,10 @@ html body .stApp [class*="st-key-cob_"] [data-testid="stColumn"]:nth-child(2) {{
 html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"]:nth-child(2) {{ min-width:5.6rem; }}
 html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"]:nth-child(2) b {{ white-space:nowrap; }}
 html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"]:nth-child(3) {{ min-width:6.6rem; }}
+html body .stApp .st-key-por_cobrar {{ padding:1rem 1.1rem !important; }}
+html body .stApp .st-key-por_cobrar .pc-cab {{ margin-bottom:.5rem; }}
+html body .stApp .st-key-por_cobrar .dia-cab strong {{ padding-right:.1rem; }}
+html body .stApp .st-key-por_cobrar .pc-lbl {{ margin-top:.8rem; }}
 @media (min-width: 641px) {{
   html body .stApp [class*="st-key-cob_"] [data-testid="stHorizontalBlock"], html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stHorizontalBlock"] {{ flex-wrap:nowrap !important; }}
   html body .stApp [class*="st-key-cob_"] [data-testid="stColumn"], html body .stApp .st-key-por_cobrar [class*="st-key-dia_"] [data-testid="stColumn"] {{ min-width:0; }}

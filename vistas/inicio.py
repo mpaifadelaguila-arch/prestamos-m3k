@@ -126,7 +126,7 @@ def mostrar() -> None:
                 cuando = "mañana" if faltan == 1 else f"en {faltan} días"
                 with st.container(key=f"dia_{d['fecha'].isoformat()}"):
                     st.markdown(f'<div class="dia-cab"><b>{g.DIAS[d["fecha"].weekday()].capitalize()} {d["fecha"].day} {g.MESES[d["fecha"].month - 1]}</b>'
-                                f'<span>{cuando}</span><strong class="num">{ui.soles(d["monto"])}</strong></div>', unsafe_allow_html=True)
+                                f'<span>{cuando}</span>' + (f'<strong class="num">{ui.soles(d["monto"])}</strong>' if len(d["detalle"]) > 1 else '') + '</div>', unsafe_allow_html=True)
                     for x in d["detalle"]:
                         n_col, m_col, b_col = st.columns([3.6, 1.5, 1.9], vertical_alignment="center")
                         n_col.markdown(f'<span class="dia-cli">{ui.esc(x["cliente"])}</span>', unsafe_allow_html=True)
@@ -134,8 +134,5 @@ def mostrar() -> None:
                         if b_col.button("Adelantar", key=f"adel_{x['prestamo_id']}_{d['fecha'].isoformat()}", use_container_width=True,
                                         help=f"Cobrar por adelantado a {x['cliente']}"):
                             cobros.ventana(x["prestamo_id"])
-        if any(d["monto"] for d in proximos):
-            st.markdown(f'<div class="pc-pie">En 28 días entrarían <b class="num">{ui.soles(esp["entra_28"])}</b>: '
-                        f'tu caja pasaría de {ui.soles(esp["caja_hoy"])} a {ui.soles(esp["caja_28"])}.</div>', unsafe_allow_html=True)
 
     resumen.tablero(db, hoy)  # el tablero va al final: lo del día (cobranza y próximos cobros) queda justo bajo la banda
