@@ -339,20 +339,10 @@ def calendario(anio: int, mes: int, dias: dict, hoy) -> str:
                f'<span class="r">Atrasado<b class="num">{ui.soles(tot["pendiente"])}</b></span>'
                f'<span>Por pagar<b class="num">{ui.soles(tot["por_vencer"])}</b></span></div>')
     prox = ""
-    if (anio, mes) >= (hoy.year, hoy.month):  # siguiente día con cuotas por vencer (hoy o más adelante)
-        sig = next((d for d in sorted(dias) if dias[d].get("por_vencer") and date(anio, mes, d) >= hoy), None)
-        if sig:
-            n = (date(anio, mes, sig) - hoy).days
-            cuando = "hoy" if n == 0 else "mañana" if n == 1 else f"en {n} días"
-            fd = date(anio, mes, sig)
-            prox = (f'<div class="m3k-prox"><span>📅 Próximo cobro</span><b>{DIAS[fd.weekday()]} {sig} {MESES[mes - 1]} · '
-                    f'<span class="num">{ui.soles(dias[sig]["por_vencer"])}</span></b><em>{cuando}</em></div>')
-        else:
-            prox = '<div class="m3k-prox"><span>📅 Próximo cobro</span><b>No quedan cuotas por vencer este mes</b></div>'
     leyenda = ('<div class="leyenda"><span><i style="background:rgba(126,220,106,.7)"></i>Pagada</span>'
                '<span class="p7"><i style="background:#7C6CF0"></i>Vence en 7 días</span>'
-               '<span class="r">Venció y no se pagó</span><span>Más adelante</span></div>')
-    return f'{resumen}{prox}<div class="m3k-cal">{cab}{"".join(celdas)}</div>{leyenda}'
+               '<span class="r">Atrasada</span></div>')
+    return f'{resumen}<div class="m3k-cal">{cab}{"".join(celdas)}</div>{leyenda}'
 
 
 def alertas(lista: list[dict]) -> str:
