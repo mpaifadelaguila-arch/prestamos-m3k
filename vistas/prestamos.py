@@ -133,7 +133,7 @@ def _cartera(db: dict, evals: dict) -> None:
 
 
 MONTOS_RAPIDOS = (100, 200, 300, 400, 500, 600, 700, 800, 900, 1000)
-MONTO_MAXIMO = 1000.0
+MONTO_MAXIMO = 3000.0  # los botones rápidos llegan a S/ 1,000; «Otro monto» permite hasta aquí
 CLAVES_NUEVO = ("nc_monto", "nc_modalidad", "nc_meses", "nc_cuando", "nc_fecha", "nc_entrega", "nc_forzar")
 
 
@@ -227,9 +227,11 @@ def _nuevo(db: dict, hoy, evals: dict) -> None:
                     for col, v in zip(fila, MONTOS_RAPIDOS[ini:ini + 5]):
                         col.button(f"S/{v}", key=f"nc_rapido_{v}", on_click=_poner_monto, args=(v,), use_container_width=True,
                                    type="primary" if actual == v else "secondary")
-            with st.expander("Otro monto"):
-                monto = st.number_input("Monto (S/)", min_value=0.0, max_value=MONTO_MAXIMO, step=50.0, format="%.2f", key="nc_monto",
-                                        help=f"El máximo es S/ {MONTO_MAXIMO:,.0f}.")
+            with st.expander("Otro monto", expanded=actual > MONTOS_RAPIDOS[-1]):
+                monto = st.number_input(f"Monto (S/) · hasta S/ {MONTO_MAXIMO:,.0f}", min_value=0.0, step=50.0, format="%.2f", key="nc_monto")
+                if monto > MONTO_MAXIMO:  # aviso claro debajo del campo, en vez del iconito del navegador
+                    st.error(f"El máximo es S/ {MONTO_MAXIMO:,.0f}.")
+                    monto = 0.0
             vigentes = [p for p in db["prestamos"] if p["cliente_id"] == cliente_id and evals[p["id"]]["estado"] in ("vigente", "vencido")]
             if any(evals[p["id"]]["estado"] == "vencido" for p in vigentes):  # solo se avisa si el cliente ya está atrasado
                 st.warning("Este cliente tiene cuotas vencidas en otro crédito.")
