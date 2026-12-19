@@ -85,13 +85,38 @@ def mostrar() -> None:
     cobrado_hoy = round(sum(p["monto_cuota"] + p.get("monto_mora", 0) for p in db["pagos"]
                             if not p.get("anulado") and calc.fecha(p["fecha"]) == hoy), 2)
     meta_hoy = round(cobrado_hoy + venc_total + hoy_total, 2)
-    st.markdown(g.alertas(calc.alertas(db, evals, hoy)), unsafe_allow_html=True)
+    avisos = calc.alertas(db, evals, hoy)
+    # lo vencido y lo de hoy ya están en la tarjeta «Cobros del día»: arriba quedan solo los demás avisos
+    otros = [a for a in avisos if not a["texto"].startswith(("Cuotas vencidas:", "Hoy vencen"))]
+    if otros or not avisos:
+        st.markdown(g.alertas(otros), unsafe_allow_html=True)
     with st.container(key="por_cobrar"):
         st.markdown('<div class="pc-cab"><b>Cobros del día</b><span>No se cuentan los domingos</span></div>', unsafe_allow_html=True)
+        vencidas = [f for f in cola if f["vencido"] > 0]
+        if vencidas:
+            with st.container(key="alerta_venc"):
+                n_cuotas = sum(f["cuotas_vencidas"] for f in vencidas)
+                nombres = [f["cliente"].get("nombre", "—") for f in vencidas]
+                atraso_max = max(f["atraso"] for f in vencidas)
+                titulo = f'{n_cuotas} cuota{"s" if n_cuotas != 1 else ""} vencida{"s" if n_cuotas != 1 else ""} · {ui.soles(venc_total)}'
+                quien = nombres[0] if len(nombres) == 1 else f'{nombres[0]} y {len(nombres) - 1} más'
+                cola_txt = f'{atraso_max} día{"s" if atraso_max != 1 else ""} de atraso' if len(nombres) == 1 else f'hasta {atraso_max} días de atraso'
+                st.markdown(f'<div class="av-t">⚠️ {ui.esc(titulo)}</div><div class="av-s">{ui.esc(quien)} · {cola_txt}</div>', unsafe_allow_html=True)
+                if len(vencidas) == 1:
+                    fila = vencidas[0]
+                    pr = fila["prestamo"]
+                    with st.container(key="cob_venc"):
+                        c_cobrar, c_wa = st.columns(2, vertical_alignment="center")
+                        if c_cobrar.button("Cobrar", key=f"cobrar_venc_{pr['id']}", use_container_width=True, type="primary"):
+                            cobros.reiniciar(pr["id"])
+                            cobros.ventana(pr["id"])
+                        enlace = compartir.enlace_chat(
+                            compartir.telefono_wa(fila["cliente"].get("telefono")),
+                            compartir.recordatorio(fila["cliente"].get("nombre", ""), ui.soles(fila["vencido"] + fila["hoy"]), True, pr["numero"], fila["atraso"], fila["cuotas_vencidas"]))
+                        if enlace:
+                            c_wa.markdown(f'<a class="m3k-recordar" href="{ui.esc(enlace)}" target="_blank" rel="noopener">Recordar</a>', unsafe_allow_html=True)
         st.markdown(
-            f'<div class="m3k-pfres tres"><div class="{"malo" if venc_total else ""}"><small>Vencido</small><b class="num">{ui.soles(venc_total)}</b>'
-            f'<span class="nota">{n_venc} cliente(s)</span></div>'
-            f'<div><small>Vence hoy</small><b class="num">{ui.soles(hoy_total)}</b><span class="nota">{n_hoy} cliente(s)</span></div>'
+            f'<div class="m3k-pfres"><div><small>Vence hoy</small><b class="num">{ui.soles(hoy_total)}</b><span class="nota">{n_hoy} cliente(s)</span></div>'
             f'<div><small>Cobrado hoy</small><b class="num">{ui.soles(cobrado_hoy)}</b><span class="nota">de {ui.soles(meta_hoy)}</span>'
             f'{ui.barra(cobrado_hoy / meta_hoy if meta_hoy else 0)}</div></div>', unsafe_allow_html=True)
         c_hoy, c_prox = st.container(), st.container()
