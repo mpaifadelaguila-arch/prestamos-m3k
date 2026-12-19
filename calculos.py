@@ -785,6 +785,11 @@ def alertas(db: dict, evals: dict[str, dict], al_dia) -> list[dict]:
         out.append({"tono": "info", "texto": f"Hoy vencen {nh} cuota(s) por S/ {de_centimos(hoy_c):,.2f}"})
     if nm:
         out.append({"tono": "info", "texto": f"Mañana vencen {nm} cuota(s) por S/ {de_centimos(man_c):,.2f}"})
+    venc_c = sum(a_centimos(c["saldo"]) for pr in _activos_propios(db, evals, None) for c in evals[pr["id"]]["cuotas"] if c["estado"] == "vencida" and c["saldo"] > 0)
+    if venc_c:
+        n_cli = len({pr["cliente_id"] for pr in _activos_propios(db, evals, None) if evals[pr["id"]]["cuotas_vencidas"]})
+        atraso = max(evals[pr["id"]]["atraso_max"] for pr in _activos_propios(db, evals, None))
+        out.insert(0, {"tono": "malo", "texto": f"Cuotas vencidas: S/ {de_centimos(venc_c):,.2f} de {n_cli} cliente(s), hasta {atraso} día(s) de atraso"})
     graves = sorted((nombres.get(k, "—") for k, v in por_cliente.items() if v >= 2))
     if graves:
         out.append({"tono": "malo", "texto": f"{len(graves)} cliente(s) con 2 o más cuotas atrasadas: " + ", ".join(graves[:3]) + ("…" if len(graves) > 3 else "")})
