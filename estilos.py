@@ -1079,8 +1079,12 @@ button.m3k-exito::after {{ content:"✓"; position:absolute; inset:0; display:gr
 .m3k-kpi .dl.sube {{ background:rgba(126,220,106,.16); color:#8CE87A; }} .m3k-kpi .dl.baja {{ background:rgba(255,90,74,.16); color:#FF8A7C; }}
 .m3k-kpi .dl.igual {{ background:rgba(160,170,190,.16); color:#B6BED0; }}
 .m3k-kpi.heroe .dl {{ background:rgba(6,36,15,.18); color:#06240F; }}
-.m3k-alertas {{ display:flex; flex-wrap:wrap; gap:.5rem; margin:.1rem 0 .9rem; }}
-.m3k-alertas .al {{ padding:.38rem .8rem; border-radius:99px; font-size:.86rem; font-weight:600; border:1px solid #2B3A5F; background:#111A2E; color:#E4E4E7; }}
+.m3k-alertas {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:.6rem; margin:.1rem 0 1rem; }}
+.m3k-alertas .al {{ display:flex; align-items:center; gap:.65rem; padding:.7rem .9rem; border-radius:12px; border-left:4px solid #2B3A5F; line-height:1.3; }}
+.m3k-alertas .al i {{ font-style:normal; font-size:1.25rem; flex:none; }}
+.m3k-alertas .al span {{ min-width:0; overflow-wrap:anywhere; }}
+.m3k-alertas .al.malo {{ border-left-color:#FF5A4A; }} .m3k-alertas .al.aviso {{ border-left-color:#F2B84B; }} .m3k-alertas .al.ok {{ border-left-color:#7EDC6A; }}
+.m3k-alertas .al {{ font-size:.88rem; font-weight:600; border:1px solid #2B3A5F; background:#111A2E; color:#E4E4E7; }}
 .m3k-alertas .al.malo {{ border-color:rgba(255,90,74,.55); background:rgba(255,90,74,.10); color:#FFB3AA; }}
 .m3k-alertas .al.aviso {{ border-color:rgba(242,184,75,.55); background:rgba(242,184,75,.10); color:#F6D58F; }}
 .m3k-alertas .al.ok {{ border-color:rgba(126,220,106,.5); background:rgba(126,220,106,.10); color:#A8EE9A; }}

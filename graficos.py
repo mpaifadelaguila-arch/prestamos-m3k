@@ -346,11 +346,12 @@ def calendario(anio: int, mes: int, dias: dict, hoy) -> str:
 
 
 def alertas(lista: list[dict]) -> str:
-    """Franja de avisos para actuar hoy; si no hay ninguno, un mensaje de que todo está en orden."""
+    """Avisos para actuar hoy, uno por tarjeta con franja de color (rojo urgente, ámbar atención, azul informativo)."""
     if not lista:
-        return '<div class="m3k-alertas"><span class="al ok">✓ Todo en orden: nada urgente hoy</span></div>'
+        return '<div class="m3k-alertas"><div class="al ok"><i>✓</i><span>Todo en orden: nada urgente hoy</span></div></div>'
     iconos = {"malo": "⚠️", "aviso": "🔔", "info": "📅"}
-    return '<div class="m3k-alertas">' + "".join(f'<span class="al {a["tono"]}">{iconos.get(a["tono"], "•")} {ui.esc(a["texto"])}</span>' for a in lista) + "</div>"
+    tarjetas = "".join(f'<div class="al {ui.esc(a["tono"])}" role="alert"><i>{iconos.get(a["tono"], "•")}</i><span>{ui.esc(a["texto"])}</span></div>' for a in lista)
+    return f'<div class="m3k-alertas">{tarjetas}</div>'
 
 
 def cuotas(lista: list[dict]) -> str:

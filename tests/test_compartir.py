@@ -36,3 +36,9 @@ def test_recordatorio_de_pago():
     assert v.startswith("Hola Ana,") and "S/ 180.00" in v and "vencido" in v and "0003" in v
     h = compartir.recordatorio("", "S/ 75.00", False)
     assert h.startswith("Hola,") and "hoy" in h and "préstamo" not in h
+
+
+def test_recordatorio_vencido_con_atraso():
+    v = compartir.recordatorio("Ana", "S/ 360.00", True, 3, atraso=5, cuotas_vencidas=2)
+    assert "2 cuotas" in v and "5 días de atraso" in v and "¿a qué hora" in v
+    assert "1 día de atraso" in compartir.recordatorio("Ana", "S/ 1.00", True, None, 1, 1)

@@ -79,10 +79,20 @@ document.getElementById("b").onclick=async()=>{{
 </script>"""
 
 
-def recordatorio(nombre_cliente: str, monto: str, vencido: bool, numero_prestamo: int | None = None) -> str:
-    """Mensaje corto de recordatorio de pago para mandar por WhatsApp (el monto ya viene con formato, p. ej. «S/ 180.00»)."""
+def recordatorio(nombre_cliente: str, monto: str, vencido: bool, numero_prestamo: int | None = None,
+                 atraso: int = 0, cuotas_vencidas: int = 0) -> str:
+    """Mensaje de recordatorio de pago para WhatsApp (el monto ya viene con formato, p. ej. «S/ 180.00»).
+    Si está vencido y se conoce el atraso, lo dice con cortesía; siempre pide una hora para pagar."""
     primero = (nombre_cliente or "").split()[0].capitalize() if nombre_cliente else ""
     saludo = f"Hola {primero}, " if primero else "Hola, "
     credito = f" de tu préstamo {numero_prestamo:04d}" if numero_prestamo else ""
-    cuando = "tienes vencido" if vencido else "te toca pagar hoy"
-    return f"{saludo}te escribo de M3K Préstamos: {cuando} {monto}{credito}. ¿A qué hora puedes pagarlo? Gracias."
+    if not vencido:
+        return f"{saludo}te escribo de M3K Préstamos: hoy te toca pagar {monto}{credito}. ¿A qué hora puedes pagarlo? Gracias."
+    detalle = ""
+    if cuotas_vencidas > 1:
+        detalle = f" ({cuotas_vencidas} cuotas"
+        detalle += f", {atraso} días de atraso)" if atraso > 1 else ")"
+    elif atraso > 0:
+        detalle = f" ({atraso} día{'s' if atraso != 1 else ''} de atraso)"
+    return (f"{saludo}te escribo de M3K Préstamos: tienes vencido {monto}{credito}{detalle}. "
+            "Para ponerte al día, ¿a qué hora puedes pagarlo? Si ya lo hiciste, avísame y lo verifico. Gracias.")

@@ -85,6 +85,7 @@ def mostrar() -> None:
     cobrado_hoy = round(sum(p["monto_cuota"] + p.get("monto_mora", 0) for p in db["pagos"]
                             if not p.get("anulado") and calc.fecha(p["fecha"]) == hoy), 2)
     meta_hoy = round(cobrado_hoy + venc_total + hoy_total, 2)
+    st.markdown(g.alertas(calc.alertas(db, evals, hoy)), unsafe_allow_html=True)
     with st.container(key="por_cobrar"):
         st.markdown('<div class="pc-cab"><b>Cobros del día</b><span>No se cuentan los domingos</span></div>', unsafe_allow_html=True)
         st.markdown(
@@ -113,7 +114,7 @@ def mostrar() -> None:
                         cobros.ventana(pr["id"])
                     enlace = compartir.enlace_chat(
                         compartir.telefono_wa(fila["cliente"].get("telefono")),
-                        compartir.recordatorio(fila["cliente"].get("nombre", ""), ui.soles(fila["vencido"] + fila["hoy"]), vencido, pr["numero"]))
+                        compartir.recordatorio(fila["cliente"].get("nombre", ""), ui.soles(fila["vencido"] + fila["hoy"]), vencido, pr["numero"], fila["atraso"], fila["cuotas_vencidas"]))
                     if enlace:
                         c_wa.markdown(f'<a class="m3k-recordar" href="{ui.esc(enlace)}" target="_blank" rel="noopener">WhatsApp</a>', unsafe_allow_html=True)
             if len(cola) > 10:
