@@ -350,7 +350,7 @@ def alertas(lista: list[dict]) -> str:
     if not lista:
         return '<div class="m3k-alertas"><div class="al ok"><i>✓</i><span>Todo en orden: nada urgente hoy</span></div></div>'
     iconos = {"malo": "⚠️", "aviso": "🔔", "info": "📅"}
-    tarjetas = "".join(f'<div class="al {ui.esc(a["tono"])}" role="alert"><i>{iconos.get(a["tono"], "•")}</i><span>{ui.esc(a["texto"])}</span></div>' for a in lista)
+    tarjetas = "".join(f'<div class="al {ui.esc(a["tono"])}"><i>{iconos.get(a["tono"], "•")}</i><span>{ui.esc(a["texto"])}</span></div>' for a in lista)
     return f'<div class="m3k-alertas">{tarjetas}</div>'
 
 

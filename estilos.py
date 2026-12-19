@@ -1088,6 +1088,10 @@ button.m3k-exito::after {{ content:"✓"; position:absolute; inset:0; display:gr
 .m3k-alertas .al.malo {{ border-color:rgba(255,90,74,.55); background:rgba(255,90,74,.10); color:#FFB3AA; }}
 .m3k-alertas .al.aviso {{ border-color:rgba(242,184,75,.55); background:rgba(242,184,75,.10); color:#F6D58F; }}
 .m3k-alertas .al.ok {{ border-color:rgba(126,220,106,.5); background:rgba(126,220,106,.10); color:#A8EE9A; }}
+html body .stApp .m3k-alertas .al {{ border:1px solid #2B3A5F; border-left:5px solid #5B8DEF; background:#111A2E; color:#E4E4E7; }}
+html body .stApp .m3k-alertas .al.malo {{ border-color:rgba(255,90,74,.45); border-left:5px solid #FF5A4A; background:rgba(255,90,74,.12); color:#FFD0CA; }}
+html body .stApp .m3k-alertas .al.aviso {{ border-color:rgba(242,184,75,.45); border-left:5px solid #F2B84B; background:rgba(242,184,75,.12); color:#F6D58F; }}
+html body .stApp .m3k-alertas .al.ok {{ border-color:rgba(126,220,106,.45); border-left:5px solid #7EDC6A; background:rgba(126,220,106,.10); color:#A8EE9A; }}
 .m3k-ejex {{ display:flex; justify-content:space-between; font-size:.72rem; color:#9AA3B8; margin-top:.15rem; }}
 .m3k-panel .leyenda {{ display:flex; flex-wrap:wrap; gap:.4rem 1rem; margin-top:.5rem; font-size:.82rem; color:#B6BED0; }}
 .m3k-panel .leyenda i {{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:.35rem; vertical-align:-1px; }}
