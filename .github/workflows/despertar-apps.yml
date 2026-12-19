@@ -1,0 +1,25 @@
+name: Mantener apps despiertas
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # cada 6 horas
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  visitar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python scripts/despertar_app.py
+        env:
+          # Agrega aquí más apps, una por línea.
+          APP_URLS: |
+            https://prestamos-m3k.streamlit.app
