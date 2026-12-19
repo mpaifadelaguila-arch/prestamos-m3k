@@ -1527,9 +1527,9 @@ html body .stApp .m3k-recibo.sim .fila small {{ color:#B5BBC1 !important; }}
   html body .stApp .m3k-modvista .m3k-giro {{ display:none; }}
 }}
 /* Cobros del día: resumen, filas con Cobrar y WhatsApp, y ventana de cobro que cabe en el celular */
-/* alerta de cuotas vencidas, dentro de Cobros del día */
-html body .stApp .st-key-alerta_venc {{ background:rgba(255,90,74,.10); border:1px solid rgba(255,90,74,.5); border-radius:12px; padding:.7rem .9rem; margin:.3rem 0 .8rem; gap:.5rem; }}
-.st-key-alerta_venc .av-t {{ font-weight:700; color:#FFB3AA; font-size:1rem; }} .st-key-alerta_venc .av-s {{ color:#E8B4AE; font-size:.85rem; }}
+/* filas de cobro: borde de color a la izquierda (rojo si está atrasado, azul si vence hoy) */
+html body .stApp [class*="st-key-cob_"] {{ border-left:3px solid #5B8DEF; }}
+html body .stApp [class*="st-key-cob_"][class*="_venc"] {{ border-color:rgba(255,90,74,.5); border-left:3px solid #FF5A4A; background:#1A1424; }}
 .m3k-pfres.tres {{ grid-template-columns:repeat(2,minmax(0,1fr)); }}
 .m3k-pfres.tres > div:nth-child(3) {{ grid-column:1 / -1; }}
 .m3k-pfres .m3k-barra {{ margin-top:.4rem; }}

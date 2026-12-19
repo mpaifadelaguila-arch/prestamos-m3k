@@ -92,31 +92,10 @@ def mostrar() -> None:
         st.markdown(g.alertas(otros), unsafe_allow_html=True)
     with st.container(key="por_cobrar"):
         st.markdown('<div class="pc-cab"><b>Cobros del día</b><span>No se cuentan los domingos</span></div>', unsafe_allow_html=True)
-        vencidas = [f for f in cola if f["vencido"] > 0]
-        if vencidas:
-            with st.container(key="alerta_venc"):
-                n_cuotas = sum(f["cuotas_vencidas"] for f in vencidas)
-                nombres = [f["cliente"].get("nombre", "—") for f in vencidas]
-                atraso_max = max(f["atraso"] for f in vencidas)
-                titulo = f'{n_cuotas} cuota{"s" if n_cuotas != 1 else ""} vencida{"s" if n_cuotas != 1 else ""} · {ui.soles(venc_total)}'
-                quien = nombres[0] if len(nombres) == 1 else f'{nombres[0]} y {len(nombres) - 1} más'
-                cola_txt = f'{atraso_max} día{"s" if atraso_max != 1 else ""} de atraso' if len(nombres) == 1 else f'hasta {atraso_max} días de atraso'
-                st.markdown(f'<div class="av-t">⚠️ {ui.esc(titulo)}</div><div class="av-s">{ui.esc(quien)} · {cola_txt}</div>', unsafe_allow_html=True)
-                if len(vencidas) == 1:
-                    fila = vencidas[0]
-                    pr = fila["prestamo"]
-                    with st.container(key="cob_venc"):
-                        c_cobrar, c_wa = st.columns(2, vertical_alignment="center")
-                        if c_cobrar.button("Cobrar", key=f"cobrar_venc_{pr['id']}", use_container_width=True, type="primary"):
-                            cobros.reiniciar(pr["id"])
-                            cobros.ventana(pr["id"])
-                        enlace = compartir.enlace_chat(
-                            compartir.telefono_wa(fila["cliente"].get("telefono")),
-                            compartir.recordatorio(fila["cliente"].get("nombre", ""), ui.soles(fila["vencido"] + fila["hoy"]), True, pr["numero"], fila["atraso"], fila["cuotas_vencidas"]))
-                        if enlace:
-                            c_wa.markdown(f'<a class="m3k-recordar" href="{ui.esc(enlace)}" target="_blank" rel="noopener">Recordar</a>', unsafe_allow_html=True)
         st.markdown(
-            f'<div class="m3k-pfres"><div><small>Vence hoy</small><b class="num">{ui.soles(hoy_total)}</b><span class="nota">{n_hoy} cliente(s)</span></div>'
+            f'<div class="m3k-pfres tres"><div class="{"malo" if venc_total else ""}"><small>Vencido</small><b class="num">{ui.soles(venc_total)}</b>'
+            f'<span class="nota">{n_venc} cliente(s)</span></div>'
+            f'<div><small>Vence hoy</small><b class="num">{ui.soles(hoy_total)}</b><span class="nota">{n_hoy} cliente(s)</span></div>'
             f'<div><small>Cobrado hoy</small><b class="num">{ui.soles(cobrado_hoy)}</b><span class="nota">de {ui.soles(meta_hoy)}</span>'
             f'{ui.barra(cobrado_hoy / meta_hoy if meta_hoy else 0)}</div></div>', unsafe_allow_html=True)
         c_hoy, c_prox = st.container(), st.container()
@@ -127,8 +106,8 @@ def mostrar() -> None:
             for i, fila in enumerate(cola[:10]):
                 pr = fila["prestamo"]
                 vencido = fila["vencido"] > 0
-                estado = ui.chip(f"Vencido {fila['atraso']} días", "malo") if vencido else ui.chip("Vence hoy", "info")
-                with st.container(key=f"cob_{i}"):
+                estado = ui.chip(f"Atrasado {fila['atraso']} día{'s' if fila['atraso'] != 1 else ''}", "malo") if vencido else ui.chip("Vence hoy", "info")
+                with st.container(key=f"cob_{i}_venc" if vencido else f"cob_{i}"):
                     c_info, c_monto, c_cobrar, c_wa = st.columns([3.4, 1.5, 1.2, 1.5], vertical_alignment="center")
                     c_info.markdown(
                         f'<b>{ui.esc(fila["cliente"].get("nombre", "—"))}</b><br>{estado} '
